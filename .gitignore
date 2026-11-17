@@ -81,14 +81,3 @@ $RECYCLE.BIN/
 # Environment variables
 .env
 .env.local
-
-# Force track empty directories
-!server/src/main/java/com/alexu/cse223/labyrinth/api/
-!server/src/main/java/com/alexu/cse223/labyrinth/facade/
-!server/src/main/java/com/alexu/cse223/labyrinth/domain/
-!client/src/app/components/
-!client/src/app/services/
-!client/src/app/models/
-!docs/uml/
-!docs/javadoc/
-!docs/coverage/
