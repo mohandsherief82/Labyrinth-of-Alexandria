@@ -107,6 +107,9 @@
             <mxPoint x="920" y="720" as="targetPoint" />
           </mxGeometry>
         </mxCell>
+        <mxCell id="nUC-DESC" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffe0;strokeColor=#000000;" value="&lt;b&gt;Play One Turn — Main Scenario&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;Player chooses a direction. Hero moves one cell. Effects of the new cell are applied (WELL: lose life → entrance; LOOPHOLE: teleport to pair; GEM: gain life, cap 5; FLOOR: no effect). Every enemy moves per its strategy. Collisions are re-checked (enemy on hero cell → lose life → entrance). A gem may spawn (probability p, max G on board). Turn events are published; HUD observers are notified. If lives reach 0 or hero stands on EXIT, the game ends (LOST or WON). No further moves are accepted after the game ends.&lt;br/&gt;&lt;hr size=&quot;1&quot;/&gt;&lt;b&gt;Alternative Flows&lt;/b&gt;&lt;br/&gt;• Illegal move (WALL or off-grid): rejected, turn not consumed.&lt;br/&gt;• Hero arrives through a LOOPHOLE: does not re-trigger the partner.&lt;br/&gt;• Lives reach 0: game ends in LOST.&lt;br/&gt;• Hero steps on EXIT: game ends in WON." vertex="1">
+          <mxGeometry height="260" width="340" x="1000" y="40" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
