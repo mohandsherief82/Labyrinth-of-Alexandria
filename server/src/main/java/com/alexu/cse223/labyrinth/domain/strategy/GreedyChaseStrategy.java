@@ -4,13 +4,22 @@ import com.alexu.cse223.labyrinth.domain.model.Enemy;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * {@link EnemyMovementStrategy} implementation that greedily reduces Manhattan
- * distance to the hero within sensing radius {@code R} (defined by {@link #R}),
+ * distance to the hero within sensing radius {@code R} (defined by {@link #senseRadius}),
  * and falls back to a random valid step otherwise.
  */
 class GreedyChaseStrategy implements EnemyMovementStrategy {
-    private static final int R = 5;
+    private final int senseRadius;
+    private final RandomSeedSource randomizer;
+
+    public GreedyChaseStrategy(int r, RandomSeedSource randomizer) {
+        this.senseRadius = r;
+        this.randomizer = randomizer;
+    }
 
     /**
      * Computes the next {@link Position} for the given {@link Enemy} inside the
@@ -29,7 +38,7 @@ class GreedyChaseStrategy implements EnemyMovementStrategy {
             return currEnemyPosition;
         }
 
-        if (currEnemyPosition.getSquareDistance(heroPosition) > R * R) {
+        if (currEnemyPosition.getSquareDistance(heroPosition) > senseRadius * senseRadius) {
             // Move randomly.
             return null;  // placeholder for now.
         }
@@ -55,5 +64,28 @@ class GreedyChaseStrategy implements EnemyMovementStrategy {
         }
 
         return bestPosition;
+    }
+
+    /** */
+    private Position getRandomMove(Position currEnemyPosition, Maze maze, Position heroPosition) {
+        List<Position> candidates = new ArrayList<>();
+
+        for (int[] direction : CARDINAL_DIRECTIONS) {
+            Position candidate = new Position(
+                    currEnemyPosition.getX() + direction[0],
+                    currEnemyPosition.getY() + direction[1]
+            );
+
+            if (maze.isWalkable(candidate)) {
+                candidates.add(candidate);
+            }
+        }
+
+        if (candidates.isEmpty()) {
+            return currEnemyPosition;
+        }
+
+        // TODO: Verify that it won't take bound in the choice of the random number.
+        return candidates.get(randomizer.nextInt(candidates.size()));
     }
 }
