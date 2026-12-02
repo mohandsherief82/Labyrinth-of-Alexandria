@@ -51,7 +51,7 @@ The project follows a clean **three-layered architecture** separating the Spring
 
 ```text
 ├── server/                   # Spring Boot Backend (Java)
-│   ├── src/main/java/com/alexu/teamnn/labyrinth/
+│   ├── src/main/java/com/alexu/cse223/labyrinth/
 │   │   ├── api/              # REST Controllers, DTOs, and Exception Handlers
 │   │   ├── facade/           # GameFacade (Single entry point into the domain)
 │   │   ├── domain/           # Core game rules & models (Zero Spring dependencies!)

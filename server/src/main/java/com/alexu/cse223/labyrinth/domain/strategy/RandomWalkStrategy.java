@@ -1,0 +1,53 @@
+package com.alexu.cse223.labyrinth.domain.strategy;
+
+import com.alexu.cse223.labyrinth.domain.model.Enemy;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * {@link EnemyMovementStrategy} implementation that selects a move uniformly at
+ * random among legal neighboring positions in the {@link Maze}.
+ */
+class RandomWalkStrategy implements EnemyMovementStrategy {
+    private final RandomSeedSource randomizer;
+
+    public RandomWalkStrategy(RandomSeedSource seedSource) {
+        this.randomizer = new Random(seedSource.getSeed());
+    }
+
+    /**
+     * Computes the next {@link Position} for the given {@link Enemy} by choosing
+     * uniformly at random among legal neighboring positions in the {@link Maze}.
+     *
+     * @param currEnemyPosition current {@link Position} of the chasing enemy
+     * @param maze         the game {@link Maze} used to check legal neighboring positions
+     * @param heroPosition the hero's current {@link Position}, or {@code null} if unused/unavailable
+     * @return a randomly selected legal neighboring {@link Position}, or the enemy's
+     *         current position if no legal move exists
+     */
+    @Override
+    public Position nextMove(Position currEnemyPosition, Maze maze, Position heroPosition) {
+        List<Position> candidates = new ArrayList<>();
+
+        for (int[] direction : CARDINAL_DIRECTIONS) {
+            Position candidate = new Position(
+                    currEnemyPosition.getX() + direction[0],
+                    currEnemyPosition.getY() + direction[1]
+            );
+
+            if (maze.isWalkable(candidate)) {
+                candidates.add(candidate);
+            }
+        }
+
+        if (candidates.isEmpty()) {
+            return currEnemyPosition;
+        }
+
+        // TODO: Verify that it won't take bound in the choice of the random number.
+        return candidates.get(randomizer.nextInt(candidates.size()));
+    }
+}
