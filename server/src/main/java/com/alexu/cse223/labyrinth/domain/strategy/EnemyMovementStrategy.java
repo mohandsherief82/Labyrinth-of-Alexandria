@@ -20,10 +20,10 @@ public interface EnemyMovementStrategy {
     /**
      * Calculates the next candidate position for the given enemy on its turn.
      *
-     * @param e            the enemy whose next move is being evaluated
+     * @param currEnemyPosition current {@link Position} of the chasing enemy
      * @param maze         the maze providing grid bounds and obstacle/walkability state
      * @param heroPosition the hero's current position
      * @return the chosen next {@link Position} for the enemy
      */
-    Position nextMove(Enemy e, Maze maze, Position heroPosition);
+    Position nextMove(Position currEnemyPosition, Maze maze, Position heroPosition);
 }

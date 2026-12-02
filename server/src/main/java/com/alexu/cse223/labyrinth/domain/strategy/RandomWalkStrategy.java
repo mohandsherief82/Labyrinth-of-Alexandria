@@ -14,14 +14,14 @@ class RandomWalkStrategy implements EnemyMovementStrategy {
      * Computes the next {@link Position} for the given {@link Enemy} by choosing
      * uniformly at random among legal neighboring positions in the {@link Maze}.
      *
-     * @param e            the {@link Enemy} whose move is being evaluated
+     * @param currEnemyPosition current {@link Position} of the chasing enemy
      * @param maze         the game {@link Maze} used to check legal neighboring positions
      * @param heroPosition the hero's current {@link Position}, or {@code null} if unused/unavailable
      * @return a randomly selected legal neighboring {@link Position}, or the enemy's
      *         current position if no legal move exists
      */
     @Override
-    public Position nextMove(Enemy e, Maze maze, Position heroPosition) {
+    public Position nextMove(Position currEnemyPosition, Maze maze, Position heroPosition) {
         return e.getPosition();
     }
 }

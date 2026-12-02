@@ -16,7 +16,7 @@ class GreedyChaseStrategy implements EnemyMovementStrategy {
      * Computes the next {@link Position} for the given {@link Enemy} inside the
      * {@link Maze} relative to {@code heroPosition}.
      *
-     * @param e            the {@link Enemy} that we are currently trying to move
+     * @param currEnemyPosition current {@link Position} of the chasing enemy
      * @param maze         the game {@link Maze} object, containing different types of cells
      * @param heroPosition the target {@link Position} the enemy is trying to reach,
      *                     or {@code null} if unknown or out of range
@@ -24,24 +24,22 @@ class GreedyChaseStrategy implements EnemyMovementStrategy {
      *         {@link Position} if no valid move is available
      */
     @Override
-    public Position nextMove(Enemy e, Maze maze, Position heroPosition) {
-        Position current = e.getPosition();
-
+    public Position nextMove(Position currEnemyPosition, Maze maze, Position heroPosition) {
         if (heroPosition == null) {
-            return current;
+            return currEnemyPosition;
         }
 
-        if (current.getSquareDistance(heroPosition) > R * R) {
+        if (currEnemyPosition.getSquareDistance(heroPosition) > R * R) {
             // Move randomly.
             return null;  // placeholder for now.
         }
 
         int bestDistance = Integer.MAX_VALUE;
-        Position bestPosition = current;
+        Position bestPosition = currEnemyPosition;
 
         for (int[] direction : CARDINAL_DIRECTIONS) {
-            int nextX = current.getX() + direction[0];
-            int nextY = current.getY() + direction[1];
+            int nextX = currEnemyPosition.getX() + direction[0];
+            int nextY = currEnemyPosition.getY() + direction[1];
             Position candidate = new Position(nextX, nextY);
 
             if (!maze.isWalkable(candidate)) {

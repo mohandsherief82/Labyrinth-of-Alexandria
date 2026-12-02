@@ -27,6 +27,6 @@ public class Enemy {
      * @param heroPosition the hero's current {@link Position}, or {@code null} if unavailable
      */
     public void move(Maze maze, Position heroPosition) {
-        this.position = this.strategy.nextMove(this, maze, heroPosition);
+        this.position = this.strategy.nextMove(this.position, maze, heroPosition);
     }
 }
