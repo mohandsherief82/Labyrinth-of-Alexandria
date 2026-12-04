@@ -2,6 +2,8 @@ package com.alexu.cse223.labyrinth.domain.strategy;
 
 import com.alexu.cse223.labyrinth.domain.model.Enemy;
 import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 
 import java.util.ArrayList;
@@ -12,10 +14,10 @@ import java.util.List;
  * random among legal neighboring positions in the {@link Maze}.
  */
 class RandomWalkStrategy implements EnemyMovementStrategy {
-    private final RandomSeedSource randomizer;
+    private final RandomSource randomizer;
 
-    public RandomWalkStrategy(RandomSeedSource seedSource) {
-        this.randomizer = new Random(seedSource.getSeed());
+    public RandomWalkStrategy(long seed) {
+        this.randomizer = new SeededRandomSource(seed);
     }
 
     /**
@@ -47,7 +49,6 @@ class RandomWalkStrategy implements EnemyMovementStrategy {
             return currEnemyPosition;
         }
 
-        // TODO: Verify that it won't take bound in the choice of the random number.
         return candidates.get(randomizer.nextInt(candidates.size()));
     }
 }

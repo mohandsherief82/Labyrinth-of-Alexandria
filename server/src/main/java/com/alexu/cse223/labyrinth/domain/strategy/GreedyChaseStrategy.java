@@ -1,8 +1,6 @@
 package com.alexu.cse223.labyrinth.domain.strategy;
 
-import com.alexu.cse223.labyrinth.domain.model.Enemy;
-import com.alexu.cse223.labyrinth.domain.model.Position;
-import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,11 +12,11 @@ import java.util.List;
  */
 class GreedyChaseStrategy implements EnemyMovementStrategy {
     private final int senseRadius;
-    private final RandomSeedSource randomizer;
+    private final RandomSource randomizer;
 
-    public GreedyChaseStrategy(int r, RandomSeedSource randomizer) {
+    public GreedyChaseStrategy(int r, long seed) {
         this.senseRadius = r;
-        this.randomizer = randomizer;
+        this.randomizer = new SeededRandomSource(seed);
     }
 
     /**
@@ -85,7 +83,6 @@ class GreedyChaseStrategy implements EnemyMovementStrategy {
             return currEnemyPosition;
         }
 
-        // TODO: Verify that it won't take bound in the choice of the random number.
         return candidates.get(randomizer.nextInt(candidates.size()));
     }
 }
