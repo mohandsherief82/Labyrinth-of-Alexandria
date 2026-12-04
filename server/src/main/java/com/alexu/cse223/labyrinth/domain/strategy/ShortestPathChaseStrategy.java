@@ -40,7 +40,7 @@ public class ShortestPathChaseStrategy implements EnemyMovementStrategy {
      */
     @Override
     public Position nextMove(Position currEnemyPosition, MazeReader maze, Position heroPosition) {
-        if (currEnemyPosition.equals(heroPosition)) {
+        if (heroPosition == null) {
             return currEnemyPosition;
         }
 

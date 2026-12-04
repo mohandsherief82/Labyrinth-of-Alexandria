@@ -51,6 +51,10 @@ public class RandomWalkStrategy implements EnemyMovementStrategy {
      */
     @Override
     public Position nextMove(Position currEnemyPosition, MazeReader maze, Position heroPosition) {
+        if (heroPosition == null) {
+            return currEnemyPosition;
+        }
+
         List<Position> candidates = new ArrayList<>();
 
         for (int[] direction : CARDINAL_DIRECTIONS) {
