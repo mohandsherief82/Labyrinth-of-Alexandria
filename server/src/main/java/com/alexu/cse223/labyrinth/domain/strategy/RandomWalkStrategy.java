@@ -10,12 +10,22 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * {@link EnemyMovementStrategy} implementation that selects a move uniformly at
- * random among legal neighboring positions in the {@link Maze}.
+ * {@link EnemyMovementStrategy} implementation that selects a move uniformly
+ * at random among legal neighboring positions in the {@link Maze}.
+ *
+ * <p>Used for {@code Level#EASY}. The strategy is backed by a seeded
+ * {@link RandomSource} so that enemy movement is deterministic and
+ * unit-testable.</p>
  */
-class RandomWalkStrategy implements EnemyMovementStrategy {
+public class RandomWalkStrategy implements EnemyMovementStrategy {
     private final RandomSource randomizer;
 
+    /**
+     * Constructs a random walk strategy using the given seed.
+     *
+     * @param seed the seed used to initialise the underlying random source;
+     *             the same seed always produces the same sequence of moves
+     */
     public RandomWalkStrategy(long seed) {
         this.randomizer = new SeededRandomSource(seed);
     }

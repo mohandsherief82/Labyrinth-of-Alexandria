@@ -7,13 +7,26 @@ import java.util.List;
 
 /**
  * {@link EnemyMovementStrategy} implementation that greedily reduces Manhattan
- * distance to the hero within sensing radius {@code R} (defined by {@link #senseRadius}),
- * and falls back to a random valid step otherwise.
+ * distance to the hero within sensing radius {@code R} (defined by
+ * {@link #senseRadius}), and falls back to a random valid step otherwise.
+ *
+ * <p>Used for {@code Level#MEDIUM}. The fallback random movement is backed by
+ * a seeded {@link RandomSource} so that enemy behaviour is deterministic and
+ * unit-testable.</p>
  */
-class GreedyChaseStrategy implements EnemyMovementStrategy {
+public class GreedyChaseStrategy implements EnemyMovementStrategy {
     private final int senseRadius;
     private final RandomSource randomizer;
 
+    /**
+     * Constructs a greedy chase strategy with the given sensing radius and seed.
+     *
+     * @param r    the sensing radius; the enemy only chases the hero when within
+     *             this distance, otherwise it walks randomly
+     * @param seed the seed used to initialise the underlying random source for
+     *             the fallback random walk; the same seed always produces the
+     *             same sequence of moves
+     */
     public GreedyChaseStrategy(int r, long seed) {
         this.senseRadius = r;
         this.randomizer = new SeededRandomSource(seed);
@@ -64,7 +77,16 @@ class GreedyChaseStrategy implements EnemyMovementStrategy {
         return bestPosition;
     }
 
-    /** */
+    /**
+     * Selects a random legal neighbouring position for fallback movement when
+     * the hero is outside the sensing radius.
+     *
+     * @param currEnemyPosition current {@link Position} of the chasing enemy
+     * @param maze         the game {@link Maze} used to check legal neighboring positions
+     * @param heroPosition unused in random walk fallback
+     * @return a randomly selected legal neighboring {@link Position}, or the enemy's
+     *         current position if no legal move exists
+     */
     private Position getRandomMove(Position currEnemyPosition, Maze maze, Position heroPosition) {
         List<Position> candidates = new ArrayList<>();
 

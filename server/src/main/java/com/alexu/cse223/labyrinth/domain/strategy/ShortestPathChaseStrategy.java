@@ -15,7 +15,7 @@ import java.util.Set;
  * tracks and chases {@code heroPosition} across the {@link Maze} using A*
  * search to find the shortest walkable route toward the hero.
  */
-class ShortestPathChaseStrategy implements EnemyMovementStrategy {
+public class ShortestPathChaseStrategy implements EnemyMovementStrategy {
 
     /**
      * Represents a candidate {@link Position} in the A* priority queue ordered
