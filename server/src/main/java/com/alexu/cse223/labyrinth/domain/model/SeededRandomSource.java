@@ -34,4 +34,7 @@ public class SeededRandomSource implements RandomSource {
     public int nextInt(int bound) {
         return this.delegate.nextInt(bound);
     }
+
+    @Override
+    public long nextLong() { return this.delegate.nextLong(); }
 }

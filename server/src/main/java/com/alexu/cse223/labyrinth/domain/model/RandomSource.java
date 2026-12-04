@@ -19,4 +19,6 @@ public interface RandomSource {
      * @throws IllegalArgumentException if {@code bound} is not positive
      */
     int nextInt(int bound);
+
+    long nextLong();
 }

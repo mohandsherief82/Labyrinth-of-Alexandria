@@ -2,6 +2,8 @@ package com.alexu.cse223.labyrinth.domain.creation;
 
 import com.alexu.cse223.labyrinth.domain.model.Enemy;
 import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
 import com.alexu.cse223.labyrinth.domain.strategy.RandomWalkStrategy;
 
 /**
@@ -14,7 +16,7 @@ import com.alexu.cse223.labyrinth.domain.strategy.RandomWalkStrategy;
  * reproducible seed.</p>
  */
 public class EasyLevelFactory implements LevelContentFactory {
-    private final long seed;
+    private final RandomSource randomizer;
 
     /**
      * Constructs an easy-level factory using the given seed.
@@ -23,7 +25,11 @@ public class EasyLevelFactory implements LevelContentFactory {
      *             enemies created by this factory
      */
     public EasyLevelFactory(long seed) {
-        this.seed = seed;
+        this.randomizer = new SeededRandomSource(seed);
+    }
+
+    public EasyLevelFactory(RandomSource randomSource) {
+        this.randomizer = randomSource;
     }
 
     /**
@@ -38,7 +44,7 @@ public class EasyLevelFactory implements LevelContentFactory {
     public Enemy createEnemy(Position pos) {
         return new Enemy(
                 pos,
-                new RandomWalkStrategy(this.seed)
+                new RandomWalkStrategy(this.randomizer.nextLong())
         );
     }
 }
