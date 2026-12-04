@@ -1,22 +1,23 @@
 package com.alexu.cse223.labyrinth.domain.strategy;
 
-import com.alexu.cse223.labyrinth.domain.model.*;
-
-import java.util.ArrayList;
-import java.util.List;
+import com.alexu.cse223.labyrinth.domain.model.MazeReader;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
 
 /**
  * {@link EnemyMovementStrategy} implementation that greedily reduces Manhattan
  * distance to the hero within sensing radius {@code R} (defined by
  * {@link #senseRadius}), and falls back to a random valid step otherwise.
  *
- * <p>Used for {@code Level#MEDIUM}. The fallback random movement is backed by
- * a seeded {@link RandomSource} so that enemy behaviour is deterministic and
+ * <p>Used for {@code Level#MEDIUM}. The fallback random movement delegates to
+ * {@link RandomWalkStrategy}, avoiding duplicated logic. The strategy is backed
+ * by a seeded {@link RandomSource} so that enemy behaviour is deterministic and
  * unit-testable.</p>
  */
 public class GreedyChaseStrategy implements EnemyMovementStrategy {
     private final int senseRadius;
-    private final RandomSource randomizer;
+    private final RandomWalkStrategy randomWalk;
 
     /**
      * Constructs a greedy chase strategy with the given sensing radius and seed.
@@ -29,29 +30,28 @@ public class GreedyChaseStrategy implements EnemyMovementStrategy {
      */
     public GreedyChaseStrategy(int r, long seed) {
         this.senseRadius = r;
-        this.randomizer = new SeededRandomSource(seed);
+        this.randomWalk = new RandomWalkStrategy(seed);
     }
 
     /**
      * Computes the next {@link Position} for the given {@link Enemy} inside the
-     * {@link Maze} relative to {@code heroPosition}.
+     * {@link MazeReader} relative to {@code heroPosition}.
      *
      * @param currEnemyPosition current {@link Position} of the chasing enemy
-     * @param maze         the game {@link Maze} object, containing different types of cells
+     * @param maze         the maze reader used to check walkable cells
      * @param heroPosition the target {@link Position} the enemy is trying to reach,
      *                     or {@code null} if unknown or out of range
      * @return the new {@link Position} of the moved {@link Enemy}, or its current
      *         {@link Position} if no valid move is available
      */
     @Override
-    public Position nextMove(Position currEnemyPosition, Maze maze, Position heroPosition) {
+    public Position nextMove(Position currEnemyPosition, MazeReader maze, Position heroPosition) {
         if (heroPosition == null) {
             return currEnemyPosition;
         }
 
         if (currEnemyPosition.getSquareDistance(heroPosition) > senseRadius * senseRadius) {
-            // Move randomly.
-            return null;  // placeholder for now.
+            return randomWalk.nextMove(currEnemyPosition, maze, null);
         }
 
         int bestDistance = Integer.MAX_VALUE;
@@ -75,36 +75,5 @@ public class GreedyChaseStrategy implements EnemyMovementStrategy {
         }
 
         return bestPosition;
-    }
-
-    /**
-     * Selects a random legal neighbouring position for fallback movement when
-     * the hero is outside the sensing radius.
-     *
-     * @param currEnemyPosition current {@link Position} of the chasing enemy
-     * @param maze         the game {@link Maze} used to check legal neighboring positions
-     * @param heroPosition unused in random walk fallback
-     * @return a randomly selected legal neighboring {@link Position}, or the enemy's
-     *         current position if no legal move exists
-     */
-    private Position getRandomMove(Position currEnemyPosition, Maze maze, Position heroPosition) {
-        List<Position> candidates = new ArrayList<>();
-
-        for (int[] direction : CARDINAL_DIRECTIONS) {
-            Position candidate = new Position(
-                    currEnemyPosition.getX() + direction[0],
-                    currEnemyPosition.getY() + direction[1]
-            );
-
-            if (maze.isWalkable(candidate)) {
-                candidates.add(candidate);
-            }
-        }
-
-        if (candidates.isEmpty()) {
-            return currEnemyPosition;
-        }
-
-        return candidates.get(randomizer.nextInt(candidates.size()));
     }
 }
