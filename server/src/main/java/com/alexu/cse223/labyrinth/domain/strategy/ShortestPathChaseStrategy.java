@@ -1,6 +1,6 @@
 package com.alexu.cse223.labyrinth.domain.strategy;
 
-import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.MazeReader;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 
 import java.util.Comparator;
@@ -12,10 +12,10 @@ import java.util.Set;
 
 /**
  * {@link EnemyMovementStrategy} implementation for high-difficulty enemies that
- * tracks and chases {@code heroPosition} across the {@link Maze} using A*
+ * tracks and chases {@code heroPosition} across the {@link MazeReader} using A*
  * search to find the shortest walkable route toward the hero.
  */
-class ShortestPathChaseStrategy implements EnemyMovementStrategy {
+public class ShortestPathChaseStrategy implements EnemyMovementStrategy {
 
     /**
      * Represents a candidate {@link Position} in the A* priority queue ordered
@@ -30,16 +30,16 @@ class ShortestPathChaseStrategy implements EnemyMovementStrategy {
     /**
      * Computes the immediate next {@link Position} for an enemy starting at
      * {@code currEnemyPosition} to move closer to {@code heroPosition} on the
-     * given {@link Maze} using A* path expansion.
+     * given {@link MazeReader} using A* path expansion.
      *
      * @param currEnemyPosition current {@link Position} of the chasing enemy
-     * @param maze              the {@link Maze} grid used to verify walkable cells
+     * @param maze              the maze reader used to verify walkable cells
      * @param heroPosition      the target {@link Position} of the hero to pursue
      * @return the immediate next walkable {@link Position} toward {@code heroPosition},
      *         or {@code currEnemyPosition} if already at the hero or no path exists
      */
     @Override
-    public Position nextMove(Position currEnemyPosition, Maze maze, Position heroPosition) {
+    public Position nextMove(Position currEnemyPosition, MazeReader maze, Position heroPosition) {
         if (currEnemyPosition.equals(heroPosition)) {
             return currEnemyPosition;
         }
@@ -67,13 +67,12 @@ class ShortestPathChaseStrategy implements EnemyMovementStrategy {
      * or discovered cell.
      *
      * @param startPosition starting {@link Position} of the chasing enemy
-     * @param maze          the {@link Maze} grid used to verify walkable cells
+     * @param maze          the maze reader used to verify walkable cells
      * @param heroPosition  the target {@link Position} of the hero to pursue
      * @return a map linking each reached {@link Position} to its predecessor
      *         {@link Position} along the best discovered path
      */
-    private Map<Position, Position> astar(Position startPosition, Maze maze, Position heroPosition) {
-        // Tracks candidate nodes awaiting expansion, ordered by lowest estimated total cost (fScore = gScore + hScore).
+    private Map<Position, Position> astar(Position startPosition, MazeReader maze, Position heroPosition) {
         PriorityQueue<Node> queue = new PriorityQueue<>(
                 Comparator.comparingInt(Node::fScore)
         );
@@ -81,7 +80,6 @@ class ShortestPathChaseStrategy implements EnemyMovementStrategy {
         Map<Position, Integer> gScores = new HashMap<>();
         Map<Position, Position> cameFrom = new HashMap<>();
 
-        // Tracks positions whose shortest path has already been finalized and expanded so they are not re-expanded.
         Set<Position> visited = new HashSet<>();
 
         gScores.put(startPosition, 0);

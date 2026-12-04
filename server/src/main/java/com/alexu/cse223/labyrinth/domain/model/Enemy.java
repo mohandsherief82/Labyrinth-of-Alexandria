@@ -8,7 +8,12 @@ import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementStrategy;
  */
 public class Enemy {
     private Position position;
-    private EnemyMovementStrategy strategy;
+    private final EnemyMovementStrategy strategy;
+
+    public Enemy(Position pos, EnemyMovementStrategy strat) {
+        this.position = pos;
+        this.strategy = strat;
+    }
 
     /**
      * Returns the enemy's current {@link Position} in the {@link Maze}.

@@ -1,12 +1,12 @@
 package com.alexu.cse223.labyrinth.domain.strategy;
 
 import com.alexu.cse223.labyrinth.domain.model.Enemy;
+import com.alexu.cse223.labyrinth.domain.model.MazeReader;
 import com.alexu.cse223.labyrinth.domain.model.Position;
-import com.alexu.cse223.labyrinth.domain.model.Maze;
 
 /**
  * Defines a movement strategy for determining an {@link Enemy}'s next
- * {@link Position} within a {@link Maze}.
+ * {@link Position} within a {@link MazeReader}.
  */
 public interface EnemyMovementStrategy {
 
@@ -21,9 +21,9 @@ public interface EnemyMovementStrategy {
      * Calculates the next candidate position for the given enemy on its turn.
      *
      * @param currEnemyPosition current {@link Position} of the chasing enemy
-     * @param maze         the maze providing grid bounds and obstacle/walkability state
+     * @param maze         the maze reader providing walkability state
      * @param heroPosition the hero's current position
      * @return the chosen next {@link Position} for the enemy
      */
-    Position nextMove(Position currEnemyPosition, Maze maze, Position heroPosition);
+    Position nextMove(Position currEnemyPosition, MazeReader maze, Position heroPosition);
 }

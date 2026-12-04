@@ -1,35 +1,56 @@
 package com.alexu.cse223.labyrinth.domain.strategy;
 
 import com.alexu.cse223.labyrinth.domain.model.Enemy;
+import com.alexu.cse223.labyrinth.domain.model.MazeReader;
 import com.alexu.cse223.labyrinth.domain.model.Position;
-import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * {@link EnemyMovementStrategy} implementation that selects a move uniformly at
- * random among legal neighboring positions in the {@link Maze}.
+ * {@link EnemyMovementStrategy} implementation that selects a move uniformly
+ * at random among legal neighboring positions in the {@link MazeReader}.
+ *
+ * <p>Used for {@code Level#EASY}. The strategy is backed by a seeded
+ * {@link RandomSource} so that enemy movement is deterministic and
+ * unit-testable.</p>
  */
-class RandomWalkStrategy implements EnemyMovementStrategy {
-    private final RandomSeedSource randomizer;
+public class RandomWalkStrategy implements EnemyMovementStrategy {
+    private final RandomSource randomizer;
 
-    public RandomWalkStrategy(RandomSeedSource seedSource) {
-        this.randomizer = new Random(seedSource.getSeed());
+    /**
+     * Constructs a random walk strategy using the given seed.
+     *
+     * @param seed the seed used to initialise the underlying random source;
+     *             the same seed always produces the same sequence of moves
+     */
+    public RandomWalkStrategy(long seed) {
+        this.randomizer = new SeededRandomSource(seed);
+    }
+
+    /**
+     * Constructs a random walk strategy using the given random source.
+     *
+     * @param randomSource the random source injected to build the object
+     */
+    public RandomWalkStrategy(RandomSource randomSource) {
+        this.randomizer = randomSource;
     }
 
     /**
      * Computes the next {@link Position} for the given {@link Enemy} by choosing
-     * uniformly at random among legal neighboring positions in the {@link Maze}.
+     * uniformly at random among legal neighboring positions in the {@link MazeReader}.
      *
      * @param currEnemyPosition current {@link Position} of the chasing enemy
-     * @param maze         the game {@link Maze} used to check legal neighboring positions
+     * @param maze         the maze reader used to check legal neighboring positions
      * @param heroPosition the hero's current {@link Position}, or {@code null} if unused/unavailable
      * @return a randomly selected legal neighboring {@link Position}, or the enemy's
      *         current position if no legal move exists
      */
     @Override
-    public Position nextMove(Position currEnemyPosition, Maze maze, Position heroPosition) {
+    public Position nextMove(Position currEnemyPosition, MazeReader maze, Position heroPosition) {
         List<Position> candidates = new ArrayList<>();
 
         for (int[] direction : CARDINAL_DIRECTIONS) {
@@ -47,7 +68,6 @@ class RandomWalkStrategy implements EnemyMovementStrategy {
             return currEnemyPosition;
         }
 
-        // TODO: Verify that it won't take bound in the choice of the random number.
         return candidates.get(randomizer.nextInt(candidates.size()));
     }
 }
