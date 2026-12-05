@@ -1,0 +1,57 @@
+package com.alexu.cse223.labyrinth.domain.model.cells;
+
+import com.alexu.cse223.labyrinth.domain.model.Hero;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+
+/**
+ * One square of the labyrinth grid. A cell knows where it is, who may enter it
+ * and what happens to the hero who arrives on it.
+ *
+ * <p>The cell types are wall, floor, entrance, exit, well and loophole.
+ * Code outside this package works with them only through this interface.</p>
+ */
+public interface Cell {
+
+    /**
+     * Tells whether the hero may move onto this cell. A walkable cell is not
+     * necessarily safe: a well is walkable but costs a life.
+     *
+     * @return {@code true} if the hero may enter, {@code false} if a move here
+     *         must be rejected
+     */
+    boolean isWalkable();
+
+    /**
+     * Tells whether an enemy may move onto this cell.
+     *
+     * @return {@code true} if enemies may enter; {@code false} for walls, wells
+     *         and loopholes
+     */
+    boolean allowsEnemy();
+
+    /**
+     * Gives the location of this cell in the maze.
+     *
+     * @return the position of this cell
+     */
+    Position getPosition();
+
+    /**
+     * Gives the name of this cell's type, for describing the maze to clients.
+     *
+     * @return one of {@code "WALL"}, {@code "FLOOR"}, {@code "ENTRANCE"},
+     *         {@code "EXIT"}, {@code "WELL"} or {@code "LOOPHOLE"}
+     */
+    String getType();
+
+    /**
+     * Applies this cell's effect to a hero who has just moved onto it. The
+     * caller must first check {@link #isWalkable()} and move the hero here.
+     * Many cells have no effect.
+     *
+     * @param player the hero who arrived; must not be {@code null}
+     */
+    void playerEffect(Hero player);
+}
+
+
