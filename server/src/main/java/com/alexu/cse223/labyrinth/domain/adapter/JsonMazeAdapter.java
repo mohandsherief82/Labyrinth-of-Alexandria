@@ -1,7 +1,7 @@
 package com.alexu.cse223.labyrinth.domain.adapter;
 
 import com.alexu.cse223.labyrinth.domain.creation.MazeBuilder;
-import com.alexu.cse223.labyrinth.domain.model.Loophole;
+import com.alexu.cse223.labyrinth.domain.model.cells.*;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.fasterxml.jackson.databind.JsonNode;

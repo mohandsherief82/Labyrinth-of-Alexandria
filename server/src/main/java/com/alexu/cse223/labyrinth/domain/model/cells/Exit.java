@@ -5,14 +5,14 @@ import com.alexu.cse223.labyrinth.domain.model.Hero;
  * A way out of the labyrinth. Reaching it should win the game; this class does
  * not handle the win yet.
  */
-final class Exit extends BaseCell {
+public final class Exit extends BaseCell {
 
     /**
      * Creates an exit.
      *
      * @param pos the position of the exit
      */
-    Exit(Position pos) { super(pos); }
+    public Exit(Position pos) { super(pos); }
 
     @Override public void playerEffect(Hero player) {
 

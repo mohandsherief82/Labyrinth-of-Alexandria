@@ -1,11 +1,9 @@
 package com.alexu.cse223.labyrinth.domain.creation;
 
-import com.alexu.cse223.labyrinth.domain.model.Cell;
-import com.alexu.cse223.labyrinth.domain.model.Direction;
-import com.alexu.cse223.labyrinth.domain.model.Entrance;
-import com.alexu.cse223.labyrinth.domain.model.Exit;
+import com.alexu.cse223.labyrinth.domain.model.cells.*;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.Direction;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;

@@ -22,7 +22,7 @@ public class MediumLevelFactory implements LevelContentFactory {
     public Enemy createEnemy(Position pos) {
         return new Enemy(
                 pos,
-                // TODO: Check on the idea of the radius for medium enemy.
+                // TODO: Check on the idea of the radius for medium enemy. :) البتاعه دي مزاولاني كل شوية الاقي حاجة حمرا تطلع هيا
                 new GreedyChaseStrategy(5, this.randomizer.nextLong())
         );
     }
