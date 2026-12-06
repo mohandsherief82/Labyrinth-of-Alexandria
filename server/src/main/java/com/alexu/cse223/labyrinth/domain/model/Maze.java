@@ -1,5 +1,7 @@
 package com.alexu.cse223.labyrinth.domain.model;
 
+import com.alexu.cse223.labyrinth.domain.model.cells.Cell;
+
 import java.util.List;
 import java.util.Map;
 
@@ -8,7 +10,7 @@ import java.util.Map;
  * so instance can be shared safely by many game sessions.
  * Contains a fixed grid of cells, the entrance and the loophole pairs.
  */
-public final class Maze{
+public final class Maze implements MazeReader{
     private final int width;
     private final int height;
     private final Cell[][] cells;
@@ -60,6 +62,7 @@ public final class Maze{
      * @param pos the position to check
      * @return true if inside the grid and the cell is walkable, false otherwise
      */
+    @Override
     public boolean isWalkable(Position pos){
         return isInside(pos) && getCell(pos).isWalkable();
     }

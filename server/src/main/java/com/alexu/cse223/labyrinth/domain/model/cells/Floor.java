@@ -1,0 +1,15 @@
+package com.alexu.cse223.labyrinth.domain.model.cells;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+
+/** An open cell with no effect of its own. */
+final class Floor extends BaseCell {
+
+    /**
+     * Creates a floor cell.
+     *
+     * @param pos the position of the floor cell
+     */
+    Floor(Position pos) { super(pos); }
+
+    @Override public String getType() { return "FLOOR"; }
+}
