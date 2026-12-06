@@ -1,5 +1,7 @@
 package com.alexu.cse223.labyrinth.api.dto;
 
+import com.alexu.cse223.labyrinth.domain.model.Level;
+
 /**
  * Snapshot of the player's Heads-Up Display projected from domain events,
  * returned by {@code GET /api/games/{id}/hud} and embedded in {@link GameStateDto}.
@@ -17,6 +19,6 @@ public record HudDto(
         int turnNumber,
         double compassBearing,
         int gemsCollected,
-        String level
+        Level level
 ) {
 }

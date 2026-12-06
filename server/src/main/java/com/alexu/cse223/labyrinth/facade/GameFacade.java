@@ -1,6 +1,7 @@
-package com.alexu.cse223.labyrinth.api.facade;
+package com.alexu.cse223.labyrinth.facade;
 
 import com.alexu.cse223.labyrinth.api.dto.*;
+import com.alexu.cse223.labyrinth.domain.model.Level;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -41,7 +42,7 @@ public class GameFacade {
             new PositionDto(3, 2)
     );
 
-    private GameStateDto buildState(String id, String level, PositionDto hero, List<String> events) {
+    private GameStateDto buildState(String id, Level level, PositionDto hero, List<String> events) {
         
         HudDto hud = new HudDto(3, hero, 1, 45.0, 0, level);
 

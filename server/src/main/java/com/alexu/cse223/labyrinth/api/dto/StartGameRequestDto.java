@@ -1,5 +1,7 @@
 package com.alexu.cse223.labyrinth.api.dto;
 
+import com.alexu.cse223.labyrinth.domain.model.Level;
+
 /**
  * Request payload for starting a new game session via {@code POST /api/games}.
  *
@@ -11,7 +13,7 @@ package com.alexu.cse223.labyrinth.api.dto;
 public record StartGameRequestDto(
         String playerName,
         String mazeId,
-        String level,
+        Level level,
         Long seed
 ) {
 }

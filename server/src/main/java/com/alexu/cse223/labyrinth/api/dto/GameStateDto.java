@@ -1,5 +1,7 @@
 package com.alexu.cse223.labyrinth.api.dto;
 
+import com.alexu.cse223.labyrinth.domain.model.Level;
+
 import java.util.List;
 
 /**
@@ -21,7 +23,7 @@ import java.util.List;
 public record GameStateDto(
         String gameId,
         String state,
-        String level,
+        Level level,
         int width,
         int height,
         String[][] cells,

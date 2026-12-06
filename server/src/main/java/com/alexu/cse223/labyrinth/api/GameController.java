@@ -1,7 +1,7 @@
 package com.alexu.cse223.labyrinth.api;
 
 import com.alexu.cse223.labyrinth.api.dto.*;
-import com.alexu.cse223.labyrinth.api.facade.GameFacade;
+import com.alexu.cse223.labyrinth.facade.GameFacade;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
