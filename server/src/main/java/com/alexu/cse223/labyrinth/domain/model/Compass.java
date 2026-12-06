@@ -34,18 +34,11 @@ public final class Compass{
         Position best = exits.get(0);
 
         for (Position exit : exits) {
-            if (squaredDistance(from, exit) < squaredDistance(from, best)) {
+            if (from.getSquareDistance(exit) < from.getSquareDistance(best)) {
                 best = exit;
             }
         }
         
         return best;
-    }
-
-    private static int squaredDistance(Position a, Position b) {
-        int dx = a.getX() - b.getX();
-        int dy = a.getY() - b.getY();
-
-        return dx * dx + dy * dy;
     }
 }
