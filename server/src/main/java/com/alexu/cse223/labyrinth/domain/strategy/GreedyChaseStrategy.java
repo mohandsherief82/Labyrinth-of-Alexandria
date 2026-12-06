@@ -3,7 +3,6 @@ package com.alexu.cse223.labyrinth.domain.strategy;
 import com.alexu.cse223.labyrinth.domain.model.MazeReader;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
-import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
 
 /**
  * {@link EnemyMovementStrategy} implementation that greedily reduces Manhattan
@@ -34,14 +33,14 @@ public class GreedyChaseStrategy implements EnemyMovementStrategy {
     }
 
     /**
-     * Computes the next {@link Position} for the given {@link Enemy} inside the
+     * Computes the next {@link Position} for the given {@link com.alexu.cse223.labyrinth.domain.model.Enemy} inside the
      * {@link MazeReader} relative to {@code heroPosition}.
      *
      * @param currEnemyPosition current {@link Position} of the chasing enemy
      * @param maze         the maze reader used to check walkable cells
      * @param heroPosition the target {@link Position} the enemy is trying to reach,
      *                     or {@code null} if unknown or out of range
-     * @return the new {@link Position} of the moved {@link Enemy}, or its current
+     * @return the new {@link Position} of the moved {@link com.alexu.cse223.labyrinth.domain.model.Enemy}, or its current
      *         {@link Position} if no valid move is available
      */
     @Override
