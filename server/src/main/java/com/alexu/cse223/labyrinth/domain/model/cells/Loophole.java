@@ -6,7 +6,7 @@ import com.alexu.cse223.labyrinth.domain.model.Position;
  * A collapsed passage that teleports the hero to its partner without costing a
  * life. Enemies never enter it.
  */
-final class Loophole extends BaseCell {
+public final class Loophole extends BaseCell {
     private final Position partner;
 
     /**
@@ -15,7 +15,7 @@ final class Loophole extends BaseCell {
      * @param pos     the position of this loophole
      * @param partner the position the hero is sent to
      */
-    Loophole(Position pos, Position partner) {
+    public Loophole(Position pos, Position partner) {
         super(pos);
         this.partner = partner;
     }
