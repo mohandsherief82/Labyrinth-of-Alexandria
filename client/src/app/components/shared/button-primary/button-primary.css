@@ -1,24 +1,44 @@
 button {
-    width: min(20rem, 75vw);
-    aspect-ratio: 384/112;
-    background: transparent url("/menus/button_normal.png") center / contain no-repeat;
+    background: transparent center / contain no-repeat;  
     border: none;
     cursor: pointer;
     image-rendering: pixelated;
+
+    height: 6rem;
 
     font-size: 1.35rem;
     color: #2a1b0e;
     text-shadow: 0 1px 0 rgba(255, 240, 200, 0.45);
     filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.75));
-    transition: transform 0.08s ease, filter 0.08s ease;
+    transition: transform 0.06s ease, filter 0.08s ease;
 }
 
 button:hover {
-    background-image: url("/menus/button_hover.png");
     transform: translateY(-2px);
     filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.85));
 }
 
-button:active {
-    transform: translateY(1px);
+.lg {
+    background-image: url("/menus/buttons/button_normal-lg.png");
+    aspect-ratio: 384/112;
+    
+}
+.lg:hover {
+    background-image: url("/menus/buttons/button_hover-lg.png");
+}
+
+.md {
+    background-image: url("/menus/buttons/button_normal-md.png");
+    aspect-ratio: 283/112;
+}
+.md:hover {
+    background-image: url("/menus/buttons/button_hover-md.png");
+}
+
+.sm {
+    background-image: url("/menus/buttons/button_normal-sm.png");
+    aspect-ratio: 231/112;
+}
+.sm:hover {
+    background-image: url("/menus/buttons/button_hover-sm.png");
 }
