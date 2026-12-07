@@ -53,6 +53,17 @@ public class Position {
     }
 
     /**
+     * Returns a hash code value for this {@link Position} based on its
+     * {@code x} and {@code y} coordinates.
+     *
+     * @return a hash code value for this position
+     */
+    @Override
+    public int hashCode() {
+        return 31 * this.x + this.y;
+    }
+
+    /**
      * Computes the squared Euclidean distance between this {@link Position} and
      * the given {@link Position}, avoiding floating-point and square-root overhead.
      *
