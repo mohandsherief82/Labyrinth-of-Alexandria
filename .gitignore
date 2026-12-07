@@ -65,6 +65,7 @@ bin/
 # VS Code
 .vscode/
 *.code-workspace
+.openidea
 
 # macOS
 .DS_Store
