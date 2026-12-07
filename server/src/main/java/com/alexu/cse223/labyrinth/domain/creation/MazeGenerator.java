@@ -5,6 +5,7 @@ import com.alexu.cse223.labyrinth.domain.model.Direction;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+
 import java.util.ArrayList;
 import java.util.List;
 

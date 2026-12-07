@@ -16,7 +16,7 @@ public final class Exit extends BaseCell {
 
     @Override public void playerEffect(Hero player) {
 
-        //we will still see where to handle wins
+        player.setWin();
      }
 
     @Override public String getType() { return "EXIT"; }

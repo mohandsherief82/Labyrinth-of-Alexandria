@@ -21,4 +21,6 @@ public interface RandomSource {
     int nextInt(int bound);
 
     long nextLong();
+    
+    double nextDouble();
 }

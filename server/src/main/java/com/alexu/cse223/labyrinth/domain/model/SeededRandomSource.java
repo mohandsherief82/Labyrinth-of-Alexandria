@@ -45,4 +45,7 @@ public class SeededRandomSource implements RandomSource {
 
     @Override
     public long nextLong() { return this.delegate.nextLong(); }
+    
+    @Override 
+    public double nextDouble(){return this.delegate.nextDouble(); }
 }
