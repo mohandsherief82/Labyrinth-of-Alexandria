@@ -1,3 +1,4 @@
-<button>
+<button (click)="clicked.emit()" [class]="size()">
     {{ label() }}
 </button>
+

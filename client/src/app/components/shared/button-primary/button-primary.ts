@@ -1,4 +1,4 @@
-import { Component, input } from "@angular/core";
+import { Component, input, output } from "@angular/core";
 
 @Component({
     imports: [],
@@ -8,4 +8,6 @@ import { Component, input } from "@angular/core";
 })
 export class ButtonPrimary {
     label = input()
+    clicked = output()
+    size = input('lg');
 }
