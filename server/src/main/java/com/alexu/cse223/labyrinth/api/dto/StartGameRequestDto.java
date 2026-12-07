@@ -1,44 +1,19 @@
 package com.alexu.cse223.labyrinth.api.dto;
 
+import com.alexu.cse223.labyrinth.domain.model.Level;
+
 /**
- * Stub DTO representing a request to start a new game.
- * To be used once game startup is implemented.
+ * Request payload for starting a new game session via {@code POST /api/games}.
+ *
+ * @param playerName display name of the player starting the session
+ * @param mazeId     id of the maze to load from the maze catalogue
+ * @param level      difficulty level ({@code EASY}, {@code MEDIUM}, or {@code HARD})
+ * @param seed       optional RNG seed for deterministic replay
  */
-public class StartGameRequestDto {
-    private String playerName;
-    private String mazeId;
-    private String level;
-    private Long seed;
-
-    public String getPlayerName() {
-        return playerName;
-    }
-
-    public void setPlayerName(String playerName) {
-        this.playerName = playerName;
-    }
-
-    public String getMazeId() {
-        return mazeId;
-    }
-
-    public void setMazeId(String mazeId) {
-        this.mazeId = mazeId;
-    }
-
-    public String getLevel() {
-        return level;
-    }
-
-    public void setLevel(String level) {
-        this.level = level;
-    }
-
-    public Long getSeed() {
-        return seed;
-    }
-
-    public void setSeed(Long seed) {
-        this.seed = seed;
-    }
+public record StartGameRequestDto(
+        String playerName,
+        String mazeId,
+        Level level,
+        Long seed
+) {
 }

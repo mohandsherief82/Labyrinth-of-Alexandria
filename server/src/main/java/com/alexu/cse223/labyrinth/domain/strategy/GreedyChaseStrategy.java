@@ -3,7 +3,6 @@ package com.alexu.cse223.labyrinth.domain.strategy;
 import com.alexu.cse223.labyrinth.domain.model.MazeReader;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
-import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
 
 /**
  * {@link EnemyMovementStrategy} implementation that greedily reduces Manhattan

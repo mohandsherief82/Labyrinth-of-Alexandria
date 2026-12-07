@@ -1,12 +1,14 @@
 package com.alexu.cse223.labyrinth.domain.model;
 
 import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementStrategy;
+import lombok.Getter;
 
 /**
  * Represents an enemy in the labyrinth that determines and applies its next
  * {@link Position} using an assigned {@link EnemyMovementStrategy}.
  */
 public class Enemy {
+    @Getter
     private Position position;
     private final EnemyMovementStrategy strategy;
 

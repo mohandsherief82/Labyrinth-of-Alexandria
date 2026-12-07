@@ -1,71 +1,24 @@
 package com.alexu.cse223.labyrinth.api.dto;
 
+import com.alexu.cse223.labyrinth.domain.model.Level;
+
 /**
- * Stub DTO representing the HUD state sent to the Angular client.
- * To be populated once GameFacade and HUD projection are implemented.
+ * Snapshot of the player's Heads-Up Display projected from domain events,
+ * returned by {@code GET /api/games/{id}/hud} and embedded in {@link GameStateDto}.
+ *
+ * @param lives          remaining hero lives
+ * @param position       hero's current {@link PositionDto} on the maze grid
+ * @param turnNumber     total number of valid turns elapsed in the current session
+ * @param compassBearing bearing in degrees toward the nearest exit (used to rotate the HUD compass arrow)
+ * @param gemsCollected  number of gems gathered so far in the current session
+ * @param level          active difficulty level ({@code EASY}, {@code MEDIUM}, or {@code HARD})
  */
-public class HudDto {
-    private int livesRemaining;
-    private Integer heroX;
-    private Integer heroY;
-    private int turnNumber;
-    private double compassBearing;
-    private int gemsCollected;
-    private String level;
-
-    public int getLivesRemaining() {
-        return livesRemaining;
-    }
-
-    public void setLivesRemaining(int livesRemaining) {
-        this.livesRemaining = livesRemaining;
-    }
-
-    public Integer getHeroX() {
-        return heroX;
-    }
-
-    public void setHeroX(Integer heroX) {
-        this.heroX = heroX;
-    }
-
-    public Integer getHeroY() {
-        return heroY;
-    }
-
-    public void setHeroY(Integer heroY) {
-        this.heroY = heroY;
-    }
-
-    public int getTurnNumber() {
-        return turnNumber;
-    }
-
-    public void setTurnNumber(int turnNumber) {
-        this.turnNumber = turnNumber;
-    }
-
-    public double getCompassBearing() {
-        return compassBearing;
-    }
-
-    public void setCompassBearing(double compassBearing) {
-        this.compassBearing = compassBearing;
-    }
-
-    public int getGemsCollected() {
-        return gemsCollected;
-    }
-
-    public void setGemsCollected(int gemsCollected) {
-        this.gemsCollected = gemsCollected;
-    }
-
-    public String getLevel() {
-        return level;
-    }
-
-    public void setLevel(String level) {
-        this.level = level;
-    }
+public record HudDto(
+        int lives,
+        PositionDto position,
+        int turnNumber,
+        double compassBearing,
+        int gemsCollected,
+        Level level
+) {
 }

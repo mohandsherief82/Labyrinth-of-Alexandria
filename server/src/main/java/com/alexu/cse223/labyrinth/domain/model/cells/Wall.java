@@ -1,0 +1,19 @@
+package com.alexu.cse223.labyrinth.domain.model.cells;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+
+/** A solid cell that neither the hero nor enemies can enter. */
+final class Wall extends BaseCell {
+    /**
+     * Creates a wall.
+     *
+     * @param pos the position of the wall
+     */
+    Wall(Position pos) { super(pos); }
+
+    @Override public boolean isWalkable() { return false; }
+
+    @Override public boolean allowsEnemy() { return false; }
+
+    @Override public String getType() { return "WALL"; }
+
+}
