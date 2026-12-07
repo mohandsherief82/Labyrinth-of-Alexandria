@@ -12,5 +12,7 @@ public interface SessionBuilderInt {
     SessionBuilderInt setMaxGems(int gems);
     SessionBuilderInt setGemRate(double rate);
     SessionBuilderInt setLevel(Level difficullity);
+    SessionBuilderInt addEnemies();
+    
     GameSessionInt build();
 }

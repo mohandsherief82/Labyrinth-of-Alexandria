@@ -1,4 +1,5 @@
 package com.alexu.cse223.labyrinth.domain.model;
+import com.alexu.cse223.labyrinth.domain.creation.LevelContentFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,35 +24,53 @@ public class GameSession implements GameSessionInt {
     private final double gemRate;
     private final List<Enemy> enemies = new ArrayList<>();
     private final List<Gem> gems = new ArrayList<>();
+    private final LevelContentFactory factory;
+    private final List<Position> candidates = new ArrayList<>();  // used to spawn gems o
+    
 
     private GameState state = GameState.IN_PROGRESS;
     private int turn = 0;
 
-    /**
-     * Creates a session that has not started its first turn. Enemies are not created
-     * here; the factory that knows the maze layout adds them with {@link #addEnemy}.
-     *
-     * @param playerName the player's name
-     * @param maze       the maze to play
-     * @param level      the difficulty
-     * @param random     the source of all randomness in this game
-     * @param hero       the hero, standing on the entrance
-     * @param enemyCount how many enemies should be added
-     * @param maxGems    the most gems allowed on the board at once
-     * @param gemRate    the probability of a gem spawning each turn, from 0 to 1
-     * @throws NullPointerException if any object argument is null
-     */
-    public GameSession(String playerName, Maze maze, Level level, RandomSource random,
-                       Hero hero, int enemyCount, int maxGems, double gemRate) {
-        this.playerName = Objects.requireNonNull(playerName);
-        this.maze = Objects.requireNonNull(maze);
-        this.level = Objects.requireNonNull(level);
-        this.random = Objects.requireNonNull(random);
-        this.hero = Objects.requireNonNull(hero);
-        this.enemyCount = enemyCount;
-        this.maxGems = maxGems;
-        this.gemRate = gemRate;
+
+
+/**
+ * Creates a session that has not started its first turn.
+ *
+ * @param playerName the player's name
+ * @param maze       the maze to play
+ * @param level      the difficulty
+ * @param random     the source of all randomness in this game
+ * @param hero       the hero, standing on the entrance
+ * @param enemies    the enemies, already placed on cells that allow enemies; the
+ *                   array is copied, so later changes to it do not affect the session
+ * @param maxGems    the most gems allowed on the board at once
+ * @param gemRate    the probability of a gem spawning each turn, from 0 to 1
+ * @throws NullPointerException if any object argument, or any enemy, is null
+ */
+public GameSession(String playerName, Maze maze, Level level, RandomSource random,Hero hero, int maxGems, double gemRate,Enemy[] enemies,int enemycount,LevelContentFactory factory) {
+    this.playerName = Objects.requireNonNull(playerName);
+    this.maze = Objects.requireNonNull(maze);
+    this.level = Objects.requireNonNull(level);
+    this.random = Objects.requireNonNull(random);
+    this.hero = Objects.requireNonNull(hero);
+    Objects.requireNonNull(enemies);
+    for (Enemy e : enemies) {
+        this.enemies.add(Objects.requireNonNull(e));
+        
     }
+    this.maxGems = maxGems;
+    this.gemRate = gemRate;
+    this.enemyCount=enemycount;
+    this.factory=factory;
+    for (int y = 0; y < maze.getHeight(); y++) {
+        for (int x = 0; x < maze.getWidth(); x++) {
+            Position pos = new Position(x, y);
+            if (maze.getCell(pos).getType() =="FLOOR"){
+                candidates.add(pos);
+            }
+        }
+    }
+}
 
     @Override
     public GameState getState() { return state; }
@@ -132,19 +151,23 @@ public class GameSession implements GameSessionInt {
      */
     public List<Gem> getGems() { return List.copyOf(gems); }
 
-    /**
-     * Adds an enemy to the game.
-     *
-     * @param enemy the enemy, standing on a cell that allows enemies
-     */
-    public void addEnemy(Enemy enemy) { enemies.add(Objects.requireNonNull(enemy)); }
 
     /**
      * Puts a gem on the board.
      *
      * @param gem the gem, lying on a free floor cell
      */
-    public void addGem(Gem gem) { gems.add(Objects.requireNonNull(gem)); }
+    public void addGem(Gem gem) { 
+        if ((gems.size() < maxGems)&&(random.nextDouble() < gemRate)){
+        
+        Position pos = candidates.remove(random.nextInt(candidates.size()));
+  
+    
+        Gem gem1 = factory.createGem(pos);
+        gems.add(gem1);
+        
+        }
+     }
 
     /**
      * Removes a gem after the hero collects it.
@@ -160,20 +183,5 @@ public class GameSession implements GameSessionInt {
      */
     public void advanceTurn() { turn++; }
 
-    /**
-     * Ends the game with a result. After this the engine must refuse further moves.
-     *
-     * @param result {@link GameState#WON} or {@link GameState#LOST}
-     * @throws IllegalArgumentException if the result is {@code IN_PROGRESS}
-     * @throws IllegalStateException    if the game has already ended
-     */
-    public void end(GameState result) {
-        if (result == GameState.IN_PROGRESS) {
-            throw new IllegalArgumentException("A finished game must be WON or LOST");
-        }
-        if (state != GameState.IN_PROGRESS) {
-            throw new IllegalStateException("The game has already ended");
-        }
-        state = result;
-    }
+
 }

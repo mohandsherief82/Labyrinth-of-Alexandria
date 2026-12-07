@@ -2,6 +2,8 @@ package com.alexu.cse223.labyrinth.domain.creation;
 
 import com.alexu.cse223.labyrinth.domain.model.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -16,6 +18,8 @@ public class SessionBuilder implements SessionBuilderInt {
     private static final int DEFAULT_ENEMY_COUNT = 2;
 
     private String playerName;
+    
+    //should the maze here use the maze builder in the session builder or the maze builder will be called from outside and its maze will be supplied to the session builder?
     private Maze maze;
     private RandomSource random;
     private Hero hero;
@@ -23,6 +27,9 @@ public class SessionBuilder implements SessionBuilderInt {
     private int enemyCount = DEFAULT_ENEMY_COUNT;
     private int maxGems = DEFAULT_MAX_GEMS;
     private double gemRate = DEFAULT_GEM_RATE;
+    private Enemy[] enemies;
+    private LevelContentFactory factory;
+    private LevelRegistry registry = LevelRegistryImpl.getInstance(); 
 
     /**
      * Sets the player's name.
@@ -137,8 +144,55 @@ public class SessionBuilder implements SessionBuilderInt {
     @Override
     public SessionBuilderInt setLevel(Level difficullity) {
         this.level = Objects.requireNonNull(difficullity, "difficullity");
+        //TODO:check this behaviour as if the level doesnt exits it will retun null i am assuming that all levels will be registered  
+        factory=registry.getFactory(difficullity);
+        if (factory==null) factory= new HardLevelFactory();
+        
         return this;
     }
+    
+   
+    
+/**
+ * Creates the enemies and places each on its own random cell. A cell qualifies if
+ * enemies may enter it (never a wall, well or loophole) and it is not the entrance,
+ * so the hero is not hit on the first turn. Positions come from the session's random
+ * source, so the same seed gives the same layout. Any enemies from an earlier call
+ * are discarded.
+ *
+ * @return this builder
+ * @throws IllegalStateException if the maze, random source or level factory is not
+ *                               set, or the maze has fewer eligible cells than
+ *                               enemies
+ */
+@Override
+public SessionBuilderInt addEnemies() {
+    requireSet(maze, "maze");
+    requireSet(random, "random source");
+    requireSet(level, "level factory");
+
+    List<Position> candidates = new ArrayList<>();
+    for (int y = 0; y < maze.getHeight(); y++) {
+        for (int x = 0; x < maze.getWidth(); x++) {
+            Position pos = new Position(x, y);
+            if (maze.getCell(pos).allowsEnemy() && !pos.equals(maze.getEntrance())) {
+                candidates.add(pos);
+            }
+        }
+    }
+    if (candidates.size() < enemyCount) {
+        throw new IllegalStateException("Maze has only " + candidates.size()
+                + " cells for " + enemyCount + " enemies");
+    }
+
+     enemies = new Enemy[enemyCount];          // fresh array, discards any earlier one
+    for (int i = 0; i < enemyCount; i++) {
+        Position pos = candidates.remove(random.nextInt(candidates.size()));
+        enemies[i] = factory.createEnemy(pos);
+    }
+    return this;
+}
+
 
     /**
      * Assembles the session from the collected settings.
@@ -154,7 +208,9 @@ public class SessionBuilder implements SessionBuilderInt {
         requireSet(random, "random source");
         requireSet(hero, "hero");
         requireSet(level, "level");
-        return new GameSession(playerName, maze, level, random, hero,enemyCount, maxGems, gemRate);
+        requireSet(enemies, "enemies list");
+        
+        return new GameSession(playerName, maze, level, random, hero, maxGems, gemRate,enemies,enemyCount,factory);
     }
 
     private static void requireSet(Object value, String what) {
