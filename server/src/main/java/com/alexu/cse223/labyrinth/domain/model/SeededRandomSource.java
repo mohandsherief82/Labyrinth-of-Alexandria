@@ -12,6 +12,7 @@ import java.util.Random;
  */
 public class SeededRandomSource implements RandomSource {
     private final Random delegate;
+    private final long seed;
 
     /**
      * Constructs a seeded random source using the given seed.
@@ -21,7 +22,14 @@ public class SeededRandomSource implements RandomSource {
      */
     public SeededRandomSource(long seed) {
         this.delegate = new Random(seed);
+        this.seed = seed;
     }
+
+    /**
+     * Returns the seed of the random source for testing.
+     * @return the seed used for the pseudorandom generator.
+     */
+    long getSeed() {return this.seed;}
 
     /**
      * Returns a pseudorandom, uniformly distributed {@code int} value between

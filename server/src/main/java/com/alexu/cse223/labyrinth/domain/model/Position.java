@@ -53,6 +53,17 @@ public class Position {
     }
 
     /**
+     * Returns a hash code value for this {@link Position} based on its
+     * {@code x} and {@code y} coordinates.
+     *
+     * @return a hash code value for this position
+     */
+    @Override
+    public int hashCode() {
+        return 31 * this.x + this.y;
+    }
+
+    /**
      * Computes the squared Euclidean distance between this {@link Position} and
      * the given {@link Position}, avoiding floating-point and square-root overhead.
      *
@@ -81,5 +92,23 @@ public class Position {
         int diffY = Math.abs(this.y - p.getY());
 
         return diffX + diffY;
+    }
+
+    /**
+     * Returns a string representation of this {@link Position} in the form
+     * {@code (x, y)}.
+     *
+     * @return a string like {@code (3, 5)}
+     */
+    @Override
+    public String toString() {
+        return "(" + x + ", " + y + ")";
+    }
+
+    @Override
+    public int hashCode() {
+        int result = Integer.hashCode(x);
+        result = 31 * result + Integer.hashCode(y);
+        return result;
     }
 }
