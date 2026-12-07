@@ -10,4 +10,5 @@ export class ButtonPrimary {
     label = input()
     clicked = output()
     size = input('lg');
+    disable = input(false)
 }
