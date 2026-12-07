@@ -39,7 +39,7 @@ class PositionTest {
         assertEquals(p1.getX(), p2.getX());
         assertEquals(p1.getY(), p2.getY());
 
-        assertFalse(!p1.equals(null));
+        assertFalse(p1.equals(null));
     }
 
     @Test

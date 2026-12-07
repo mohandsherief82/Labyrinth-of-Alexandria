@@ -50,7 +50,7 @@ public class GreedyChaseStrategy implements EnemyMovementStrategy {
         }
 
         if (currEnemyPosition.getSquareDistance(heroPosition) > senseRadius * senseRadius) {
-            return randomWalk.nextMove(currEnemyPosition, maze, null);
+            return randomWalk.nextMove(currEnemyPosition, maze, heroPosition);
         }
 
         int bestDistance = Integer.MAX_VALUE;

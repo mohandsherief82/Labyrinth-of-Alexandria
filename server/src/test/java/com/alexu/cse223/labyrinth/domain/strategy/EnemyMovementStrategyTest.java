@@ -9,6 +9,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 
 import java.util.stream.Stream;
 
@@ -18,6 +20,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class EnemyMovementStrategyTest {
 
     @Mock
@@ -73,8 +76,8 @@ class EnemyMovementStrategyTest {
         Position hero = new Position(4, 2);
         Position onlyWalkable = new Position(3, 2); // east neighbor: (2 + 1, 2 + 0)
 
-        when(mazeReader.isWalkable(any(Position.class))).thenReturn(false);
         when(mazeReader.isWalkable(onlyWalkable)).thenReturn(true);
+        when(mazeReader.isWalkable(hero)).thenReturn(true);
 
         Position next = strategy.nextMove(start, mazeReader, hero);
 

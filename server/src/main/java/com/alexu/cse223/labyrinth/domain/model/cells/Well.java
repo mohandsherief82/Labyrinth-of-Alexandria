@@ -5,13 +5,13 @@ import com.alexu.cse223.labyrinth.domain.model.Hero;
  * An unlit shaft. The hero who steps in loses a life and returns to the
  * entrance. Enemies never enter it.
  */
-final class Well extends BaseCell {
+public final class Well extends BaseCell {
     /**
      * Creates a well.
      *
      * @param pos the position of the well
      */
-    Well(Position pos) { super(pos); }
+    public Well(Position pos) { super(pos); }
 
     @Override public boolean allowsEnemy() { return false; }
 

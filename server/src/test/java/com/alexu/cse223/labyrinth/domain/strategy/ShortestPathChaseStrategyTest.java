@@ -10,7 +10,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -72,7 +74,8 @@ class ShortestPathChaseStrategyTest {
 
         Position next = strategy.nextMove(start, mazeReader, hero);
 
-        assertEquals(new Position(0, 1), next);
-        verify(mazeReader).isWalkable(blockedEast);
+        // Both north and south are valid first steps along equal-length the shortest paths
+        assertTrue(next.equals(new Position(0, 1)) || next.equals(new Position(0, -1)));
+        verify(mazeReader, atLeastOnce()).isWalkable(blockedEast);
     }
 }

@@ -93,4 +93,22 @@ public class Position {
 
         return diffX + diffY;
     }
+
+    /**
+     * Returns a string representation of this {@link Position} in the form
+     * {@code (x, y)}.
+     *
+     * @return a string like {@code (3, 5)}
+     */
+    @Override
+    public String toString() {
+        return "(" + x + ", " + y + ")";
+    }
+
+    @Override
+    public int hashCode() {
+        int result = Integer.hashCode(x);
+        result = 31 * result + Integer.hashCode(y);
+        return result;
+    }
 }
