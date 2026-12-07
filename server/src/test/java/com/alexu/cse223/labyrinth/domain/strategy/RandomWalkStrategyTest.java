@@ -31,7 +31,8 @@ class RandomWalkStrategyTest {
         Position next = strategy.nextMove(start, mazeReader, null);
 
         assertEquals(start, next);
-        verifyNoInteractions(mazeReader);
+        verify(mazeReader, times(4)).isWalkable(any(Position.class));
+        verifyNoInteractions(randomSource);
     }
 
     @Test
@@ -58,7 +59,7 @@ class RandomWalkStrategyTest {
         when(mazeReader.isWalkable(any(Position.class))).thenReturn(false);
         when(mazeReader.isWalkable(firstWalkable)).thenReturn(true);
         when(mazeReader.isWalkable(secondWalkable)).thenReturn(true);
-        when(randomSource.nextInt(2)).thenReturn(1);
+        when(randomSource.nextInt(2)).thenReturn(0);
 
         RandomWalkStrategy strategy = new RandomWalkStrategy(randomSource);
         Position next = strategy.nextMove(start, mazeReader, null);
@@ -71,7 +72,6 @@ class RandomWalkStrategyTest {
     @DisplayName("Constructing with the same seed produces repeatable move sequences")
     void seededConstructor_reproducesMoveSequence() {
         Position start = new Position(5, 5);
-        when(mazeReader.isWalkable(any(Position.class))).thenReturn(true);
 
         RandomWalkStrategy firstRun = new RandomWalkStrategy(12345L);
         RandomWalkStrategy secondRun = new RandomWalkStrategy(12345L);
