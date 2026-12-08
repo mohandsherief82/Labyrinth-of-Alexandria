@@ -107,7 +107,7 @@ class SessionBuilderTest {
 
         builder.addEnemies();
 
-        GameSessionInt session = builder.build();
+        GameSession session = builder.build();
 
         assertNotNull(session);
         assertEquals(GameState.IN_PROGRESS, session.getState());

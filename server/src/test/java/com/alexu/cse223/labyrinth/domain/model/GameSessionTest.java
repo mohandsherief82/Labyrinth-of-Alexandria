@@ -31,8 +31,8 @@ class GameSessionTest {
         when(maze.getHeight()).thenReturn(2);
         when(maze.getCell(any(Position.class))).thenAnswer(call -> new Floor(call.getArgument(0)));
 
-        return new GameSession("player", maze, Level.EASY, random,
-                new HeroImp(3, new Position(0, 0)), 3, 0.5,
+        return new GameSession(maze, Level.EASY, random,
+                new Hero(3, new Position(0, 0)), 3, 0.5,
                 new Enemy[0], 0, factory);
     }
 
@@ -41,7 +41,6 @@ class GameSessionTest {
     void testStartsWithCorrectValues() {
         GameSession session = createSession();
 
-        assertEquals("player", session.getPlayerName());
         assertEquals(Level.EASY, session.getLevel());
         assertEquals(GameState.IN_PROGRESS, session.getState());
         assertEquals(0, session.getTurn());
@@ -56,7 +55,6 @@ class GameSessionTest {
         session.addGem(gem);
 
         assertEquals(1, session.getGems().size());
-        assertTrue(session.removeGem(gem));
         assertTrue(session.getGems().isEmpty());
     }
 
@@ -75,9 +73,9 @@ class GameSessionTest {
     void testEndsGame() {
         GameSession session = createSession();
 
-        session.end(GameState.WIN);
+        session.end(GameState.WON);
 
-        assertEquals(GameState.WIN, session.getState());
+        assertEquals(GameState.WON, session.getState());
         assertNotNull(session.getEndTime());
     }
 }

@@ -1,8 +1,9 @@
 
 package com.alexu.cse223.labyrinth.domain.model.cells;
 
-import com.alexu.cse223.labyrinth.domain.model.HeroImp;
+import com.alexu.cse223.labyrinth.domain.model.Hero;
 import com.alexu.cse223.labyrinth.domain.model.Position;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -45,7 +46,7 @@ class CellTest {
     @Test
     @DisplayName("exit wins the game")
     void testExit() {
-        HeroImp hero = new HeroImp(new Position(0, 0));
+        Hero hero = new Hero(new Position(0, 0));
         Cell exit = new Exit(new Position(1, 0));
 
         hero.move(exit);
@@ -58,7 +59,7 @@ class CellTest {
     @DisplayName("well removes a life and returns the hero to the entrance")
     void testWell() {
         Position entrance = new Position(0, 0);
-        HeroImp hero = new HeroImp(3, entrance);
+        Hero hero = new Hero(3, entrance);
         Cell well = new Well(new Position(1, 0));
 
         hero.move(well);
@@ -74,7 +75,7 @@ class CellTest {
     @DisplayName("loophole teleports the hero to its partner")
     void testLoopholeTeleport() {
         Position partner = new Position(5, 5);
-        HeroImp hero = new HeroImp(new Position(0, 0));
+        Hero hero = new Hero(new Position(0, 0));
         Cell loophole = new Loophole(new Position(1, 0), partner);
 
         hero.move(loophole);

@@ -44,7 +44,7 @@ class GameEngineTest {
         when(maze.getHeight()).thenReturn(5);
         when(maze.getCell(any(Position.class))).thenAnswer(call -> new Floor(call.getArgument(0)));
 
-        return new GameSession("player", maze, Level.EASY, random, new HeroImp(lives, start), maxGems, gemRate,
+        return new GameSession(maze, Level.EASY, random, new Hero(lives, start), maxGems, gemRate,
                 enemies, 0, factory);
     }
 
@@ -94,7 +94,7 @@ class GameEngineTest {
     @DisplayName("rejects moves after the game ends")
     void testGameEnds() {
         GameSession session = createSession(new Position(1, 1), 3, 0, 3);
-        session.end(GameState.WIN);
+        session.end(GameState.WON);
 
         assertThrows(IllegalStateException.class, () -> engine().playTurn(session, Direction.RIGHT));
     }
@@ -118,7 +118,7 @@ class GameEngineTest {
 
         List<Event> events = engine().playTurn(session, Direction.RIGHT);
 
-        assertEquals(GameState.WIN, session.getState());
+        assertEquals(GameState.WON, session.getState());
         assertEquals(1, session.getTurn());
         assertTrue(events.stream().anyMatch(event -> event instanceof Won));
         assertTrue(events.stream().anyMatch(event -> event instanceof Result));
@@ -133,7 +133,7 @@ class GameEngineTest {
 
         List<Event> events = engine().playTurn(session, Direction.RIGHT);
 
-        assertEquals(GameState.LOSS, session.getState());
+        assertEquals(GameState.LOST, session.getState());
         assertEquals(0, session.getHero().getLives());
         assertTrue(events.stream().anyMatch(event -> event instanceof Lost));
         assertTrue(events.stream().anyMatch(event -> event instanceof Result));
@@ -210,7 +210,7 @@ class GameEngineTest {
 
         List<Event> events = engine().playTurn(session, Direction.RIGHT);
 
-        assertEquals(GameState.LOSS, session.getState());
+        assertEquals(GameState.LOST, session.getState());
         assertEquals(0, session.getHero().getLives());
         assertTrue(events.stream().anyMatch(event -> event instanceof Lost));
     }

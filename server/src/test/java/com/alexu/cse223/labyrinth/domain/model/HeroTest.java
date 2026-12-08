@@ -2,18 +2,19 @@
 package com.alexu.cse223.labyrinth.domain.model;
 
 import com.alexu.cse223.labyrinth.domain.model.cells.Floor;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-class HeroImpTest {
+class HeroTest {
 
     @Test
     @DisplayName("gains a life and a gem")
     void testGainsLife() {
-        HeroImp hero = new HeroImp(3, new Position(1, 1));
+        Hero hero = new Hero(3, new Position(1, 1));
 
         hero.gainLife();
 
@@ -24,7 +25,7 @@ class HeroImpTest {
     @Test
     @DisplayName("cannot have more than five lives")
     void testHaveMoreThanFiveLives() {
-        HeroImp hero = new HeroImp(5, new Position(1, 1));
+        Hero hero = new Hero(5, new Position(1, 1));
 
         hero.gainLife();
 
@@ -34,7 +35,7 @@ class HeroImpTest {
     @Test
     @DisplayName("loses a life and returns to the starting position")
     void testLosesLifeAndReturnsToStart() {
-        HeroImp hero = new HeroImp(2, new Position(1, 1));
+        Hero hero = new Hero(2, new Position(1, 1));
 
         hero.teleport(new Position(3, 3));
         hero.loseLife();
@@ -46,7 +47,7 @@ class HeroImpTest {
     @Test
     @DisplayName("dies when lives reach zero")
     void testDiesWhenLivesReachZero() {
-        HeroImp hero = new HeroImp(1, new Position(1, 1));
+        Hero hero = new Hero(1, new Position(1, 1));
 
         hero.loseLife();
 
@@ -56,7 +57,7 @@ class HeroImpTest {
     @Test
     @DisplayName("moves and teleports")
     void testMovesAndTeleports() {
-        HeroImp hero = new HeroImp(3, new Position(1, 1));
+        Hero hero = new Hero(3, new Position(1, 1));
 
         hero.move(new Floor(new Position(2, 1)));
         assertEquals(new Position(2, 1), hero.getPosition());
