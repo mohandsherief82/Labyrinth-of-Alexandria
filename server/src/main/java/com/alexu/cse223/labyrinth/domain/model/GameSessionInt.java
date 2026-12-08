@@ -5,6 +5,9 @@ public interface GameSessionInt {
     public GameState getState();
     public Level getLevel();
     public int getTurn();
+    public Position getHeroPos();
+    public void addGem(Gem gem);
+    
     
 
 }

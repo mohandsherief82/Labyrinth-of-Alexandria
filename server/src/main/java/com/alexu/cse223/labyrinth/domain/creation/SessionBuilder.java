@@ -1,6 +1,9 @@
 package com.alexu.cse223.labyrinth.domain.creation;
 
 import com.alexu.cse223.labyrinth.domain.model.*;
+import com.alexu.cse223.labyrinth.domain.adapter.JsonMazeAdapter;
+import com.alexu.cse223.labyrinth.domain.adapter.MazeFormatAdapter;
+import com.alexu.cse223.labyrinth.domain.adapter.TextMazeAdapter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -60,6 +63,48 @@ public class SessionBuilder implements SessionBuilderInt {
     }
 
     /**
+     * Sets the maze dimentions to generate{@link MazeGenerator} a maze to play. The builder only stores it and does not inspect it.
+     *it deletes the generator after generation
+     *
+     * @param width the maze width
+     * @param  lenght the maze hieght 
+     * @return this builder
+     */
+    public SessionBuilderInt setMaze(int width,int lenght){
+        requireSet(random,"reandom source");
+        MazeGenerator generator_rex =new MazeGenerator(random);
+        this.maze=generator_rex.generate(width, lenght);
+        generator_rex=null;
+        return this;
+    }
+    
+    
+    /**
+ * Loads a maze from its file contents and sets it. Content whose first non-blank
+ * character is {@code '{'} or {@code '['} is read as JSON; anything else is read
+ * as the text format. The adapter builds and validates the maze, so an invalid one
+ * is rejected here.
+ *
+ * @param source the full contents of a maze file; must not be blank
+ * @return this builder
+ * @throws IllegalArgumentException if the source is {@code null} or blank
+ * @throws RuntimeException         whatever the adapter throws for malformed or
+ *                                  invalid mazes (for example an unreachable exit)
+ */
+
+public SessionBuilderInt setMaze(String source) {
+    if (source == null || source.isBlank()) {
+        throw new IllegalArgumentException("Maze source must not be blank");
+    }
+    char first = source.stripLeading().charAt(0);
+    MazeFormatAdapter adapter = (first == '{' || first == '[') ? new JsonMazeAdapter() : new TextMazeAdapter();
+    this.maze = adapter.load(source);
+    adapter=null;
+    return this;
+}
+    
+    
+    /**
      * Sets the source of all randomness (gem spawning, enemy moves). Use a seeded
      * source so the game can be replayed.
      *
@@ -74,15 +119,24 @@ public class SessionBuilder implements SessionBuilderInt {
     }
 
     /**
-     * Sets the hero for this session.
+     * Sets the hero for this session using the maze entrance
      *
-     * @param player the hero, which should start on the maze's entrance
+     *
+     *
+     * @param lives the number of lives for hero (between 3 and 5 other wise fallback to default value)
      * @return this builder
-     * @throws NullPointerException if the hero is null
+     * @throws NullPointerException if the maze is null
      */
     @Override
-    public SessionBuilderInt setHero(Hero player) {
-        this.hero = Objects.requireNonNull(player, "player");
+    public SessionBuilderInt setHero(int lives) {
+        requireSet( maze,  "maze");
+        
+        if ((lives>2)&&(lives<6)){
+        this.hero = new HeroImp(lives,maze.getEntrance());}
+        
+        else{
+            this.hero= new HeroImp(maze.getEntrance());
+        }
         return this;
     }
 
@@ -144,7 +198,7 @@ public class SessionBuilder implements SessionBuilderInt {
     @Override
     public SessionBuilderInt setLevel(Level difficullity) {
         this.level = Objects.requireNonNull(difficullity, "difficullity");
-        //TODO:check this behaviour as if the level doesnt exits it will retun null i am assuming that all levels will be registered  
+        
         factory=registry.getFactory(difficullity);
         if (factory==null) factory= new HardLevelFactory();
         
