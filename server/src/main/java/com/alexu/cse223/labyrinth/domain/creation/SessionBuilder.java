@@ -191,15 +191,15 @@ public SessionBuilderInt setMaze(String source) {
     /**
      * Sets the difficulty, which decides how the enemies move.
      *
-     * @param difficullity the level, which must not be null
+     * @param difficulty the level, which must not be null
      * @return this builder
      * @throws NullPointerException if the level is null
      */
     @Override
-    public SessionBuilderInt setLevel(Level difficullity) {
-        this.level = Objects.requireNonNull(difficullity, "difficullity");
+    public SessionBuilderInt setLevel(Level difficulty) {
+        this.level = Objects.requireNonNull(difficulty, "difficullity");
         
-        factory=registry.getFactory(difficullity);
+        factory=registry.getFactory(difficulty);
         if (factory==null) factory= new HardLevelFactory();
         
         return this;
@@ -256,7 +256,7 @@ public SessionBuilderInt addEnemies() {
      *                               or level has not been set
      */
     @Override
-    public GameSessionInt build() {
+    public GameSession build() {
         requireSet(playerName, "player name");
         requireSet(maze, "maze");
         requireSet(random, "random source");
@@ -264,7 +264,7 @@ public SessionBuilderInt addEnemies() {
         requireSet(level, "level");
         requireSet(enemies, "enemies list");
         
-        return new GameSession(playerName, maze, level, random, hero, maxGems, gemRate,enemies,enemyCount,factory);
+        return new GameSession(maze, level, random, hero, maxGems, gemRate,enemies,enemyCount,factory);
     }
 
     private static void requireSet(Object value, String what) {
