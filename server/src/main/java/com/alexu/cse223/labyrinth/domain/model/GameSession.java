@@ -1,11 +1,11 @@
 package com.alexu.cse223.labyrinth.domain.model;
 import com.alexu.cse223.labyrinth.domain.creation.LevelContentFactory;
-
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-
+import java.time.Duration;
 /**
  * One running game: the maze, the hero, the enemies, the gems on the board and the
  * progress of the game. The session only holds state; the turn rules live in the engine.
@@ -27,9 +27,10 @@ public class GameSession implements GameSessionInt {
     private final LevelContentFactory factory;
     private final List<Position> candidates = new ArrayList<>();  // used to spawn gems o
     
-
-    private GameState state = GameState.IN_PROGRESS;
+    private final Instant start;
+    private  GameState state = GameState.IN_PROGRESS;
     private int turn = 0;
+    private Instant endTime;
 
 
 
@@ -58,6 +59,7 @@ public GameSession(String playerName, Maze maze, Level level, RandomSource rando
         this.enemies.add(Objects.requireNonNull(e));
         
     }
+    this.start=Instant.now();
     this.maxGems = maxGems;
     this.gemRate = gemRate;
     this.enemyCount=enemycount;
@@ -101,6 +103,34 @@ public GameSession(String playerName, Maze maze, Level level, RandomSource rando
      * @return the maze, shared and never replaced
      */
     public Maze getMaze() { return maze; }
+
+      /**
+     * Gives the starting time 
+     *
+     * @return the Instatnt of time at which the session was created
+     */
+    public Instant getStart() {
+        return start;
+    }
+    
+    
+     /**
+     * Gives the moment the game ended.
+     *
+     * @return the end time, or {@code null} while the game is still in progress
+     */
+    public Instant getEndTime() { return endTime; }
+ 
+    /**
+     * Gives the time played. It grows while the game is in progress and stops
+     * growing once the game has ended.
+     *
+     * @return the time from the start of the session to its end, or to now if the
+     *         game is still in progress
+     */
+    public Duration getElapsed() {
+        return Duration.between(start, endTime != null ? endTime : Instant.now());
+    }
 
     /**
      * Gives the hero of this game.
@@ -150,6 +180,15 @@ public GameSession(String playerName, Maze maze, Level level, RandomSource rando
      * @return a snapshot copy; changing it does not change the session
      */
     public List<Gem> getGems() { return List.copyOf(gems); }
+    
+  /**
+     * Gives the factory the engine uses to create gems.
+     *
+     * @return the level's content factory, never {@code null}
+     */
+    public LevelContentFactory getLevelFactory() { return factory; }
+ 
+ 
 
 
     /**
@@ -157,16 +196,13 @@ public GameSession(String playerName, Maze maze, Level level, RandomSource rando
      *
      * @param gem the gem, lying on a free floor cell
      */
-    public void addGem(Gem gem) { 
-        if ((gems.size() < maxGems)&&(random.nextDouble() < gemRate)){
+     
+    @Override 
+    public void addGem(Gem gem1) { 
         
-        Position pos = candidates.remove(random.nextInt(candidates.size()));
-  
-    
-        Gem gem1 = factory.createGem(pos);
         gems.add(gem1);
         
-        }
+        
      }
 
     /**
@@ -182,6 +218,53 @@ public GameSession(String playerName, Maze maze, Level level, RandomSource rando
      * since a rejected move does not consume a turn.
      */
     public void advanceTurn() { turn++; }
+    
+    
+    @Override 
+    public Position getHeroPos(){
+        return hero.getPosition();
+    }
+    
+    
+    
+     /**
+     * Ends the game with a result. After this the engine must refuse further moves.
+     *
+     * @param result {@link GameState#WON} or {@link GameState#LOST}
+     * @throws IllegalArgumentException if the result is {@code IN_PROGRESS}
+     * @throws IllegalStateException    if the game has already ended
+     */
+    public void end(GameState result) {
+        if (result == GameState.IN_PROGRESS) {
+            throw new IllegalArgumentException("A finished game must be WON or LOST");
+        }
+        if (state != GameState.IN_PROGRESS) {
+            throw new IllegalStateException("The game has already ended");
+        }
+        state = result;
+        endTime = Instant.now();
+    }
 
 
+    
+
+
+
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 }

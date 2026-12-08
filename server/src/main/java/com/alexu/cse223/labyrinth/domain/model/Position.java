@@ -52,16 +52,7 @@ public class Position {
         return this.x == other.x && this.y == other.y;
     }
 
-    /**
-     * Returns a hash code value for this {@link Position} based on its
-     * {@code x} and {@code y} coordinates.
-     *
-     * @return a hash code value for this position
-     */
-    @Override
-    public int hashCode() {
-        return 31 * this.x + this.y;
-    }
+
 
     /**
      * Computes the squared Euclidean distance between this {@link Position} and
@@ -111,4 +102,17 @@ public class Position {
         result = 31 * result + Integer.hashCode(y);
         return result;
     }
+    
+    /**
+    * Gives the position one step away in the given direction. This position is not
+    * changed. The result is not checked against any maze, so it may lie outside the
+    * grid and the caller must check bounds, for example with the maze's width and height.
+    *
+    * @param dir the direction to step in; must not be {@code null}
+    * @return a new position next to this one
+    * @throws NullPointerException if {@code dir} is {@code null}
+    */
+    public Position neighbor(Direction dir) {
+        return new Position(this.x + dir.dx(), this.y + dir.dy());
+}
 }

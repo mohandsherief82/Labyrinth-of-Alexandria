@@ -12,7 +12,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  */
 public class JsonMazeAdapter implements MazeFormatAdapter {
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper;
+    
+    
+    public JsonMazeAdapter(){
+        this.objectMapper=new ObjectMapper();
+    }
 
     /**
      * Parses JSON string into a maze.

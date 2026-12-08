@@ -13,6 +13,7 @@ import java.util.Map;
  * Adapts a plain text into a maze.
  */
 public class TextMazeAdapter implements MazeFormatAdapter {
+    
 
     /**
      * Parses text into a maze.
