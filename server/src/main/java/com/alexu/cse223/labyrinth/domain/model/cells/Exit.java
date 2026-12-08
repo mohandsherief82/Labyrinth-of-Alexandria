@@ -1,6 +1,8 @@
 package com.alexu.cse223.labyrinth.domain.model.cells;
+
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.Hero;
+
 /**
  * A way out of the labyrinth. Reaching it should win the game; this class does
  * not handle the win yet.
@@ -14,10 +16,11 @@ public final class Exit extends BaseCell {
      */
     public Exit(Position pos) { super(pos); }
 
-    @Override public void playerEffect(Hero player) {
-
+    @Override
+    public void playerEffect(Hero player) {
         player.setWin();
      }
 
-    @Override public String getType() { return "EXIT"; }
+    @Override
+    public String getType() { return "EXIT"; }
 }

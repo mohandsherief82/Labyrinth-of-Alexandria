@@ -1,5 +1,7 @@
 package com.alexu.cse223.labyrinth.domain.model.cells;
+
 import com.alexu.cse223.labyrinth.domain.model.Position;
+
 /** The cell where the hero starts and returns to after losing a life. */
 public final class Entrance extends BaseCell {
 

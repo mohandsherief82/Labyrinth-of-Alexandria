@@ -1,4 +1,5 @@
 package com.alexu.cse223.labyrinth.domain.model.cells;
+
 import com.alexu.cse223.labyrinth.domain.model.Position;
 
 /** An open cell with no effect of its own. */

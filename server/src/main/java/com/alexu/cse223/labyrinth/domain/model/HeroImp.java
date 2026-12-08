@@ -2,6 +2,7 @@ package com.alexu.cse223.labyrinth.domain.model;
 
 import com.alexu.cse223.labyrinth.domain.model.cells.Cell;
 import com.alexu.cse223.labyrinth.domain.model.cells.Exit;
+import lombok.Getter;
 
 import java.util.Objects;
 
@@ -19,7 +20,21 @@ public class HeroImp implements Hero {
     public static final int MAX_LIVES = 5;
 
     private final Position initialPosition;
+    /**
+     * -- GETTER --
+     *  Gives the number of lives remaining.
+     *
+     * @return the lives, from 0 to {@link #MAX_LIVES}
+     */
+    @Getter
     private int lives;
+    /**
+     * -- GETTER --
+     *  Gives the number of gems collected so far.
+     *
+     * @return the gem count, for the score and HUD
+     */
+    @Getter
     private int gems;
     private Position pos;
     private boolean win;
@@ -36,10 +51,12 @@ public class HeroImp implements Hero {
         if (lives < 1 || lives > MAX_LIVES) {
             throw new IllegalArgumentException("Lives must be between 1 and " + MAX_LIVES);
         }
+
         this.pos = Objects.requireNonNull(pos);
         this.initialPosition = pos;
         this.lives = lives;
-        win =false;
+
+        win = false;
     }
 
     /**
@@ -59,6 +76,7 @@ public class HeroImp implements Hero {
     @Override
     public void gainLife() {
         gems++;
+
         lives = Math.min(MAX_LIVES, lives + 1);
     }
 
@@ -78,6 +96,7 @@ public class HeroImp implements Hero {
     @Override
     public void loseLife() {
         lives = Math.max(lives - 1, 0);
+
         pos = initialPosition;
     }
 
@@ -104,26 +123,10 @@ public class HeroImp implements Hero {
     @Override
     public void move(Cell cell) {
         Objects.requireNonNull(cell);
+
         pos = cell.getPosition();
+
         cell.playerEffect(this);
-    }
-
-    /**
-     * Gives the number of gems collected so far.
-     *
-     * @return the gem count, for the score and HUD
-     */
-    public int getGems() {
-        return gems;
-    }
-
-    /**
-     * Gives the number of lives remaining.
-     *
-     * @return the lives, from 0 to {@link #MAX_LIVES}
-     */
-    public int getLives() {
-        return lives;
     }
 
     /**
@@ -134,17 +137,17 @@ public class HeroImp implements Hero {
     public Position getPosition() {
         return pos;
     }
+
     /**
      * set winning to true called by exit cells{@link Exit}
      *
      * @return the position, which is the entrance after a life is lost
      */
-    public void setWin(){
-        
-        win =true;
+    public void setWin() {
+        // TODO: the hero returning to the winning position shouldn't be here.
+        win = true;
     }
-    
-    
+
     /**
      * checks wining
      *
@@ -153,6 +156,4 @@ public class HeroImp implements Hero {
     public boolean getWin(){
         return win;
     }
-    
-    
 }

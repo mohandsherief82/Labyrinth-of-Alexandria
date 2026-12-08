@@ -53,5 +53,3 @@ public interface Cell {
      */
     void playerEffect(Hero player);
 }
-
-
