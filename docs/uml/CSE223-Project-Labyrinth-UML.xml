@@ -135,8 +135,8 @@
         <mxCell id="n33" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Hero&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-position: Position&lt;br/&gt;-lives: int&lt;br/&gt;-gemsCollected: int&lt;br/&gt;-turnCount: int&lt;hr size=&quot;1&quot;/&gt;+moveTo(pos: Position): void&lt;br/&gt;+loseLife(): void&lt;br/&gt;+gainLife(): void&lt;br/&gt;+isAlive(): boolean" vertex="1">
           <mxGeometry height="170" width="165" x="-530" y="60" as="geometry" />
         </mxCell>
-        <mxCell id="n34" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Enemy&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-position: Position&lt;br&gt;-strategy: EnemyMovementStrategy&lt;hr size=&quot;1&quot;&gt;+move(maze: Maze, heroPosition: Position): void&lt;br&gt;+getPosition(): Position" vertex="1">
-          <mxGeometry height="130" width="220" x="-310" y="-170" as="geometry" />
+        <mxCell id="n34" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Enemy&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-position: Position&lt;br&gt;-strategy: EnemyMovementStrategy&lt;hr size=&quot;1&quot;&gt;+move(maze: MazeReader, heroPosition: Position): void&lt;br&gt;+getPosition(): Position" vertex="1">
+          <mxGeometry height="120" width="320" x="-310" y="-170" as="geometry" />
         </mxCell>
         <mxCell id="n35" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Gem&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-position: Position&lt;hr size=&quot;1&quot;/&gt;+getPosition(): Position" vertex="1">
           <mxGeometry height="100" width="130" x="80" y="540" as="geometry" />
@@ -148,7 +148,7 @@
           <mxGeometry height="100" width="150" x="-490" y="520" as="geometry" />
         </mxCell>
         <mxCell id="n500" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;MazeReader&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+isWalkable(pos: Position): boolean" vertex="1">
-          <mxGeometry height="90" width="150" x="-750" y="220" as="geometry" />
+          <mxGeometry height="90" width="150" x="600" y="350" as="geometry" />
         </mxCell>
         <mxCell id="n501" edge="1" parent="1" source="n32" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n500" value="">
           <mxGeometry relative="1" as="geometry" />
@@ -208,7 +208,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="n466" name="CD-2">
-    <mxGraphModel dx="2550" dy="1658" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+    <mxGraphModel dx="2969" dy="1860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -283,17 +283,6 @@
         <mxCell id="Uz0rLKXlMAgkTBMwyGHE-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;RandomSource&lt;/b&gt;" vertex="1">
           <mxGeometry height="45" width="100" x="-580" y="260" as="geometry" />
         </mxCell>
-        <mxCell id="Uz0rLKXlMAgkTBMwyGHE-2" edge="1" parent="1" source="Uz0rLKXlMAgkTBMwyGHE-1" style="endArrow=diamondThin;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endFill=0;" target="n57" value="">
-          <mxGeometry height="50" relative="1" width="50" as="geometry">
-            <mxPoint x="-130" y="290" as="sourcePoint" />
-            <mxPoint x="-80" y="240" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="yFBl8th6_pi2s5oi-Dco-3" connectable="0" parent="Uz0rLKXlMAgkTBMwyGHE-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="1&lt;div&gt;1&lt;/div&gt;" vertex="1">
-          <mxGeometry relative="1" x="-0.0955" y="1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
         <mxCell id="MKNsc8qpiDPgiQ6n8_6d-1" edge="1" parent="1" source="Uz0rLKXlMAgkTBMwyGHE-1" style="endArrow=diamondThin;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;endFill=0;" target="unQo8PNjCx_zy8xTA_5E-6" value="">
           <mxGeometry height="50" relative="1" width="50" as="geometry">
             <mxPoint x="-540" y="200" as="sourcePoint" />
@@ -317,11 +306,22 @@
         <mxCell id="n505" edge="1" parent="1" source="n503" style="startArrow=diamondThin;startFill=0;endArrow=none;html=1;rounded=0;fontSize=11;" target="n64" value="1&lt;br/&gt;*">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+        <mxCell id="1zXhX4T4oZJbrYu-vyos-1" edge="1" parent="1" source="unQo8PNjCx_zy8xTA_5E-6" style="endArrow=none;dashed=1;html=1;dashPattern=1 3;strokeWidth=2;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=1;exitDx=0;exitDy=0;startArrow=block;startFill=0;" target="n57" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="-70" y="340" as="sourcePoint" />
+            <mxPoint x="-20" y="290" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="1zXhX4T4oZJbrYu-vyos-2" connectable="0" parent="1zXhX4T4oZJbrYu-vyos-1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="uses" vertex="1">
+          <mxGeometry relative="1" x="-0.0162" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="n467" name="CD-3">
-    <mxGraphModel dx="3311" dy="1992" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -388,16 +388,13 @@
         <mxCell id="n97" edge="1" parent="1" source="n95" style="endArrow=open;endFill=0;dashed=1;html=1;rounded=0;fontSize=11;" target="n77" value="publishes">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="n98" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;Singleton&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;GameRegistry&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-instance: GameRegistry {static}&lt;br/&gt;-sessions: Map&lt;String,GameSession&gt;&lt;br/&gt;-mazeCatalogue: Map&lt;String,Maze&gt;&lt;hr size=&quot;1&quot;/&gt;+static getInstance(): GameRegistry&lt;br/&gt;+register(s: GameSession): void&lt;br/&gt;+findSession(id: String): GameSession" vertex="1">
-          <mxGeometry height="170" width="220" x="-360" y="560" as="geometry" />
+        <mxCell id="n98" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;Singleton&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;GameRegistry&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-&lt;u&gt;instance&lt;/u&gt;: GameRepository&lt;br&gt;&lt;hr size=&quot;1&quot;&gt;-GameRegistry()&lt;br&gt;&lt;div&gt;+&lt;u&gt;getInstance&lt;/u&gt;(): GameRepository&lt;br&gt;+registerSession(s: GameSession): void&lt;br&gt;+getSession(id: String): GameSession&lt;/div&gt;&lt;div&gt;+removeSession(String id): boolean&lt;/div&gt;&lt;div&gt;+sessionCount(): int&lt;/div&gt;&lt;div&gt;+clear(): void&lt;/div&gt;" vertex="1">
+          <mxGeometry height="200" width="230" x="-340" y="560" as="geometry" />
         </mxCell>
-        <mxCell id="n99" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;GameRepository&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+save(s: GameSession): void&lt;br/&gt;+findById(id: String): GameSession" vertex="1">
-          <mxGeometry height="90" width="200" x="70" y="550" as="geometry" />
+        <mxCell id="n99" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;GameRepository&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;+save(s: GameSession): void&lt;br&gt;+getById(id: String): GameSession&lt;div&gt;+size(): int&lt;/div&gt;&lt;div&gt;+clear(): void&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="200" x="70" y="555" as="geometry" />
         </mxCell>
-        <mxCell id="n100" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;InMemoryGameRepository&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+save(s)&lt;br/&gt;+findById(id)" vertex="1">
-          <mxGeometry height="80" width="160" x="60" y="740" as="geometry" />
-        </mxCell>
-        <mxCell id="n101" edge="1" parent="1" source="n100" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n99" value="">
+        <mxCell id="n101" edge="1" parent="1" source="I8IFSd9Ir3y_mYwGDWbP-2" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n99" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="n102" edge="1" parent="1" source="n98" style="startArrow=diamondThin;startFill=0;endArrow=none;html=1;rounded=0;fontSize=11;" target="n99" value="1&lt;br/&gt;1">
@@ -435,6 +432,9 @@
         </mxCell>
         <mxCell id="n113" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;dashed=1;" value="Pattern summary on this page:&lt;br/&gt;Observer - GameEngine (subject) publishes DomainEvent objects through EventPublisher; HudProjector and GameLogListener are observers; a new observer needs no change to the engine.&lt;br/&gt;Facade - GameFacade is the single entry point the REST layer talks to; it hides the engine, the registry, the repository and the factories.&lt;br/&gt;Singleton - GameRegistry holds the live sessions and the maze catalogue behind a private constructor and getInstance().&lt;br/&gt;Adapter - LegacyTextMazeAdapter and JsonMazeAdapter both expose MazeFormatAdapter.load(...) so the rest of the system is indifferent to the source file format; both build the result through MazeBuilder (see CD-2)." vertex="1">
           <mxGeometry height="150" width="480" x="460" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="I8IFSd9Ir3y_mYwGDWbP-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;InMemoryGameRepository&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-sessions: Map&lt;br&gt;-mazeCatalogue: Map&lt;hr size=&quot;1&quot;&gt;+save(s)&lt;br&gt;+getById(id)&lt;div&gt;+size(): int&lt;/div&gt;&lt;div&gt;+clear(): void&lt;/div&gt;" vertex="1">
+          <mxGeometry height="160" width="160" x="-30" y="740" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
