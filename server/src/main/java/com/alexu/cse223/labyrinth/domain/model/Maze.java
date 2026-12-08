@@ -1,6 +1,7 @@
 package com.alexu.cse223.labyrinth.domain.model;
 
 import com.alexu.cse223.labyrinth.domain.model.cells.Cell;
+import lombok.Getter;
 
 import java.util.List;
 import java.util.Map;
@@ -11,10 +12,38 @@ import java.util.Map;
  * Contains a fixed grid of cells, the entrance and the loophole pairs.
  */
 public final class Maze implements MazeReader{
+    /**
+     * -- GETTER --
+     *  Returns the number of columns.
+     *
+     * @return the maze width (between 8 and 40)
+     */
+    @Getter
     private final int width;
+    /**
+     * -- GETTER --
+     *  Returns the number of rows.
+     *
+     * @return the grid height (between 8 and 40)
+     */
+    @Getter
     private final int height;
     private final Cell[][] cells;
+    /**
+     * -- GETTER --
+     *  Returns the entrance of this maze.
+     *
+     * @return the entrance position
+     */
+    @Getter
     private final Position entrance;
+    /**
+     * -- GETTER --
+     *  Returns a list of all exit positions in this maze.
+     *
+     * @return list of exit positions
+     */
+    @Getter
     private final List<Position> exits;
     private final Map<Position, Position> loopholePairs;
 
@@ -76,42 +105,6 @@ public final class Maze implements MazeReader{
      */
     public Position getLoopholePartner(Position pos){
         return loopholePairs.get(pos);
-    }
-
-    /**
-     * Returns the entrance of this maze.
-     *
-     * @return the entrance position
-     */
-    public Position getEntrance(){
-        return entrance;
-    }
-
-    /**
-     * Returns a list of all exit positions in this maze.
-     *
-     * @return list of exit positions
-     */
-    public List<Position> getExits() {
-        return exits;
-    }
-
-    /**
-     * Returns the number of columns.
-     * 
-     * @return the maze width (between 8 and 40)
-     */
-    public int getWidth(){
-        return width;
-    }
-    
-    /**
-     * Returns the number of rows.
-     * 
-     * @return the grid height (between 8 and 40)
-     */
-    public int getHeight(){
-        return height;
     }
 
     private boolean isInside(Position pos){

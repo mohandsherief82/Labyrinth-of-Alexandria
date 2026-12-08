@@ -1,4 +1,7 @@
-package com.alexu.cse223.labyrinth.domain.model;
+package com.alexu.cse223.labyrinth.repository;
+
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.GameSession;
 
 import java.util.Map;
 import java.util.Objects;
