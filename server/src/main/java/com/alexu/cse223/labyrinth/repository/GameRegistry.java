@@ -10,28 +10,42 @@ import java.util.concurrent.ConcurrentHashMap;
  * mazes. There is exactly one instance, reached through {@link #getInstance()}.
  * All methods are safe to call from several request threads.
  */
-public class GameRegistery {
+public class GameRegistry {
 
-    private static GameRegistery instance;
+    private static volatile GameRegistry instance;
 
     private final Map<String, GameSession> sessions = new ConcurrentHashMap<>();
     private final Map<String, Maze> mazes = new ConcurrentHashMap<>();
 
-    private GameRegistery() { }
+    private GameRegistry() {
+        if (instance != null) {
+            throw new IllegalStateException("GameRegistry already initialized");
+        }
+    }
 
     /**
      * Gives the one registry of the application, creating it on the first call. The
-     * check and creation are synchronized, so two threads cannot create two instances.
+     * check and creation use double-checked locking with a {@code volatile} field,
+     * so two threads cannot create two instances and uninitialized state is never observed.
      *
      * @return the shared instance
      */
-    public static GameRegistery getInstance() {
-        synchronized (GameRegistery.class) {
-            if (instance == null) {
-                instance = new GameRegistery();
+    public static GameRegistry getInstance() {
+        GameRegistry localRef = instance;
+
+        if (localRef == null) {
+            synchronized (GameRegistry.class) {
+
+                localRef = instance;
+                if (localRef == null) {
+                    localRef = new GameRegistry();
+
+                    instance = localRef;
+                }
             }
-            return instance;
         }
+
+        return localRef;
     }
 
     /**
@@ -39,11 +53,14 @@ public class GameRegistery {
      * replaced, which is how a restart swaps in the new game.
      *
      * @param session the session to store; must not be {@code null}
-     * @throws NullPointerException if the session is {@code null}
+     * @throws NullPointerException if {@code session} or {@code session.getId()} is {@code null}
      */
     public void registerSession(GameSession session) {
-        Objects.requireNonNull(session);
-        sessions.put(session.getId(), session);
+        Objects.requireNonNull(session, "session must not be null");
+
+        String id = Objects.requireNonNull(session.getId(), "session id must not be null");
+
+        sessions.put(id, session);
     }
 
     /**
@@ -51,19 +68,24 @@ public class GameRegistery {
      *
      * @param id the session id; must not be {@code null}
      * @return the session, or {@code null} if there is none with that id
-     * @throws NullPointerException if the id is {@code null}
+     * @throws NullPointerException if {@code id} is {@code null}
      */
     public GameSession getSession(String id) {
+        Objects.requireNonNull(id, "id must not be null");
+
         return sessions.get(id);
     }
 
     /**
      * Removes a session, for example when the client deletes the game.
      *
-     * @param id the session id
+     * @param id the session id; must not be {@code null}
      * @return {@code true} if a session was removed, {@code false} if none had that id
+     * @throws NullPointerException if {@code id} is {@code null}
      */
     public boolean removeSession(String id) {
+        Objects.requireNonNull(id, "id must not be null");
+
         return sessions.remove(id) != null;
     }
 
@@ -76,7 +98,11 @@ public class GameRegistery {
      * @throws NullPointerException if either argument is {@code null}
      */
     public void registerMaze(String id, Maze maze) {
-        mazes.put(Objects.requireNonNull(id), Objects.requireNonNull(maze));
+        Objects.requireNonNull(id, "id must not be null");
+
+        Objects.requireNonNull(maze, "maze must not be null");
+
+        mazes.put(id, maze);
     }
 
     /**
@@ -84,9 +110,11 @@ public class GameRegistery {
      *
      * @param id the maze id; must not be {@code null}
      * @return the maze, or {@code null} if there is none with that id
-     * @throws NullPointerException if the id is {@code null}
+     * @throws NullPointerException if {@code id} is {@code null}
      */
     public Maze getMaze(String id) {
+        Objects.requireNonNull(id, "id must not be null");
+
         return mazes.get(id);
     }
 

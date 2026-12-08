@@ -1,4 +1,4 @@
-package com.alexu.cse223.labyrinth.domain.adapter;
+package com.alexu.cse223.labyrinth.adapter;
 
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 

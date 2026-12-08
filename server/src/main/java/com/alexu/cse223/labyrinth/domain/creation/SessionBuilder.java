@@ -1,9 +1,9 @@
 package com.alexu.cse223.labyrinth.domain.creation;
 
 import com.alexu.cse223.labyrinth.domain.model.*;
-import com.alexu.cse223.labyrinth.domain.adapter.JsonMazeAdapter;
-import com.alexu.cse223.labyrinth.domain.adapter.MazeFormatAdapter;
-import com.alexu.cse223.labyrinth.domain.adapter.TextMazeAdapter;
+import com.alexu.cse223.labyrinth.adapter.JsonMazeAdapter;
+import com.alexu.cse223.labyrinth.adapter.MazeFormatAdapter;
+import com.alexu.cse223.labyrinth.adapter.TextMazeAdapter;
 
 import java.util.ArrayList;
 import java.util.List;
