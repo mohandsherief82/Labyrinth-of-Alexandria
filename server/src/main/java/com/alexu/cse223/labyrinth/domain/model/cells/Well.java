@@ -13,17 +13,22 @@ public final class Well extends BaseCell {
      *
      * @param pos the position of the well
      */
-    public Well(Position pos) { super(pos); }
+    public Well(Position pos) {
+        super(pos);
+    }
 
     @Override
-    public boolean allowsEnemy() { return false; }
-
+    public boolean allowsEnemy() {
+        return false;
+    }
 
     @Override
     public void playerEffect(Hero player) {
         player.loseLife();
-     }
+    }
 
     @Override
-    public String getType() { return "WELL"; }
+    public String getType() {
+        return "WELL";
+    }
 }

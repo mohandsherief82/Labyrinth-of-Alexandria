@@ -14,13 +14,17 @@ public final class Exit extends BaseCell {
      *
      * @param pos the position of the exit
      */
-    public Exit(Position pos) { super(pos); }
+    public Exit(Position pos) {
+        super(pos);
+    }
 
     @Override
     public void playerEffect(Hero player) {
         player.setWin();
-     }
+    }
 
     @Override
-    public String getType() { return "EXIT"; }
+    public String getType() {
+        return "EXIT";
+    }
 }

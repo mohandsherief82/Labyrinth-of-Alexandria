@@ -9,14 +9,22 @@ public final class Wall extends BaseCell {
      *
      * @param pos the position of the wall
      */
-    public Wall(Position pos) { super(pos); }
+    public Wall(Position pos) {
+        super(pos);
+    }
 
     @Override
-    public boolean isWalkable() { return false; }
+    public boolean isWalkable() {
+        return false;
+    }
 
     @Override
-    public boolean allowsEnemy() { return false; }
+    public boolean allowsEnemy() {
+        return false;
+    }
 
     @Override
-    public String getType() { return "WALL"; }
+    public String getType() {
+        return "WALL";
+    }
 }

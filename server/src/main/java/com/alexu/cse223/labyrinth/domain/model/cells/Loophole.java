@@ -18,18 +18,21 @@ public final class Loophole extends BaseCell {
      */
     public Loophole(Position pos, Position partner) {
         super(pos);
-
         this.partner = partner;
     }
 
     @Override
-    public boolean allowsEnemy() { return false; }
+    public boolean allowsEnemy() {
+        return false;
+    }
 
     @Override
     public void playerEffect(Hero player) {
         player.teleport(partner);
-
     }
 
-    @Override public String getType() { return "LOOPHOLE"; }
+    @Override
+    public String getType() {
+        return "LOOPHOLE";
+    }
 }

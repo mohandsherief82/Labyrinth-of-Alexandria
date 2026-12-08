@@ -10,7 +10,12 @@ public final class Entrance extends BaseCell {
      *
      * @param pos the position of the entrance
      */
-    public Entrance(Position pos) { super(pos); }
+    public Entrance(Position pos) {
+        super(pos);
+    }
 
-    @Override public String getType() { return "ENTRANCE"; }
+    @Override
+    public String getType() {
+        return "ENTRANCE";
+    }
 }

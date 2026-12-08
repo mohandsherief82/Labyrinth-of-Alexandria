@@ -15,17 +15,26 @@ public abstract class BaseCell implements Cell {
      *
      * @param location the position of the cell in the maze
      */
-    public BaseCell(Position location) { this.location = location; }
+    public BaseCell(Position location) {
+        this.location = location;
+    }
 
     @Override
-    public Position getPosition() { return location; }
+    public Position getPosition() {
+        return location;
+    }
 
     @Override
-    public boolean isWalkable() { return true; }
+    public boolean isWalkable() {
+        return true;
+    }
 
     @Override
-    public boolean allowsEnemy() { return true; }
+    public boolean allowsEnemy() {
+        return true;
+    }
 
     @Override
-    public void playerEffect(Hero player) { }
+    public void playerEffect(Hero player) {
+    }
 }

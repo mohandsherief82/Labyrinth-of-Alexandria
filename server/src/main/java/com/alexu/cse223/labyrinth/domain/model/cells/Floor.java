@@ -10,7 +10,12 @@ public final class Floor extends BaseCell {
      *
      * @param pos the position of the floor cell
      */
-    public Floor(Position pos) { super(pos); }
+    public Floor(Position pos) {
+        super(pos);
+    }
 
-    @Override public String getType() { return "FLOOR"; }
+    @Override
+    public String getType() {
+        return "FLOOR";
+    }
 }
