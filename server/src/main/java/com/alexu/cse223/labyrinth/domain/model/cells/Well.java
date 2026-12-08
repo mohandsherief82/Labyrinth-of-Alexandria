@@ -1,6 +1,8 @@
 package com.alexu.cse223.labyrinth.domain.model.cells;
+
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.Hero;
+
 /**
  * An unlit shaft. The hero who steps in loses a life and returns to the
  * entrance. Enemies never enter it.

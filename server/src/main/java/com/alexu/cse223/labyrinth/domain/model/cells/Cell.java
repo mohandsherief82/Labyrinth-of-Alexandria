@@ -1,7 +1,7 @@
 package com.alexu.cse223.labyrinth.domain.model.cells;
 
-import com.alexu.cse223.labyrinth.domain.model.Hero;
 import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.Hero;
 
 /**
  * One square of the labyrinth grid. A cell knows where it is, who may enter it

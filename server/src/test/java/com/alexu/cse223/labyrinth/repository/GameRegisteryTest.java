@@ -1,5 +1,5 @@
 
-package com.alexu.cse223.labyrinth.domain.model;
+package com.alexu.cse223.labyrinth.repository;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class GameRegisteryTest {
+class GameRegistryTest {
 
     @Mock
     GameSession session;
@@ -22,7 +22,7 @@ class GameRegisteryTest {
     @Mock
     Maze maze;
 
-    GameRegistery registry = GameRegistery.getInstance();
+    GameRegistry registry = GameRegistry.getInstance();
 
     @AfterEach
     void cleanUp() {
@@ -32,7 +32,7 @@ class GameRegisteryTest {
     @Test
     @DisplayName("returns the same registry instance")
     void testRegistry() {
-        assertSame(registry, GameRegistery.getInstance());
+        assertSame(registry, GameRegistry.getInstance());
     }
 
     @Test

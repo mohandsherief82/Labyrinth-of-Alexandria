@@ -110,15 +110,16 @@ public class Position {
     }
     
     /**
-    * Gives the position one step away in the given direction. This position is not
-    * changed. The result is not checked against any maze, so it may lie outside the
-    * grid and the caller must check bounds, for example with the maze's width and height.
-    *
-    * @param dir the direction to step in; must not be {@code null}
-    * @return a new position next to this one
-    * @throws NullPointerException if {@code dir} is {@code null}
-    */
+     * Gives the position one step away in the given direction. This position is not
+     * changed. The result is not checked against any maze, so it may lie outside the
+     * grid and the caller must check bounds, for example with the maze's width and
+     * height.
+     *
+     * @param dir the direction to step in; must not be {@code null}
+     * @return a new position next to this one
+     * @throws NullPointerException if {@code dir} is {@code null}
+     */
     public Position neighbor(Direction dir) {
         return new Position(this.x + dir.dx(), this.y + dir.dy());
-}
+    }
 }
