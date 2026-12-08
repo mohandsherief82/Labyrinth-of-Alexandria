@@ -1,16 +1,16 @@
 package com.alexu.cse223.labyrinth.domain.events;
 
-public class Well extends Event
+public class LoopholeEvent extends Event{
 
-{
-
-    public Well(String id) {
+    public LoopholeEvent(String id) {
         super(id);
     }
     
     @Override 
     public String getType(){
-        return "well";
+        return "loophole";
     }
+    
+    
 
 }

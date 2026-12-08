@@ -1,5 +1,8 @@
 package com.alexu.cse223.labyrinth.adapter;
 
+import java.io.IOException;
+import java.nio.file.Path;
+
 import com.alexu.cse223.labyrinth.domain.creation.MazeBuilder;
 import com.alexu.cse223.labyrinth.domain.model.cells.*;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
@@ -12,12 +15,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  */
 public class JsonMazeAdapter implements MazeFormatAdapter {
 
-    private final ObjectMapper objectMapper;
-    
-    
-    public JsonMazeAdapter(){
-        this.objectMapper=new ObjectMapper();
-    }
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
      * Parses JSON string into a maze.
@@ -28,17 +26,16 @@ public class JsonMazeAdapter implements MazeFormatAdapter {
      */
     @Override
     public Maze load(Object source) {
-        if (!(source instanceof String json) || json.isBlank()) {
-            throw new IllegalArgumentException("JSON maze source must not be empty");
+        if (!(source instanceof Path path)) {
+            throw new IllegalArgumentException("JSON maze source must be a path");
         }
 
         JsonNode root;
-
         try{
-            root = objectMapper.readTree(json);
+            root = objectMapper.readTree(path.toFile());
         }
-        catch (Exception e) {
-            throw new IllegalArgumentException("Invalid JSON", e);
+        catch (IOException e) {
+            throw new IllegalArgumentException("Can't read or parse JSON maze file", e);
         }
 
         int width = root.path("width").asInt();         //if it's missing from the JSON it will return 0 and setDimensions will handle it
@@ -49,20 +46,17 @@ public class JsonMazeAdapter implements MazeFormatAdapter {
             throw new IllegalArgumentException("Rows count must match height " + height);
         }
         
-        for (int y = 0; y < height; y++) {
-            if (rows.get(y).asText().length() != width) {
-                throw new IllegalArgumentException("Row " + y + " length does not match width " + width);
-            }
-            
-        }
-        
         MazeBuilder builder = new MazeBuilder().setDimensions(width, height);
 
-        for (int x = 0; x < width; x++) {
-            for (int y = 0; y < height; y++) {
+        for (int y = 0; y < height; y++) {
+            String row = rows.get(y).asText();
 
-                char ch = rows.get(y).asText().charAt(x);
-                builder.setCell(TextMazeAdapter.createCell(ch, new Position(x, y)));
+            if (row.length() != width) {
+                throw new IllegalArgumentException("Row " + y + " length does not match width " + width);
+            }
+
+            for (int x = 0; x < width; x++) {
+                builder.setCell(TextMazeAdapter.createCell(row.charAt(x), new Position(x, y)));
             }
         }
 

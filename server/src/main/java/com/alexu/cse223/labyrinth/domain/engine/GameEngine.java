@@ -80,9 +80,9 @@ public class GameEngine {
         
         hero.move(cell);
         if (WELL.equals(cell.getType())) {
-            emit(session, events, new Well(session.getId()));
+            emit(session, events, new WellEvent(session.getId()));
         } else if (LOOPHOLE.equals(cell.getType())) {
-            emit(session, events,new Loophole(session.getId()));
+            emit(session, events,new LoopholeEvent(session.getId()));
         }
         
         emit(session, events, new Moved(session.getId(),hero.getPosition()));

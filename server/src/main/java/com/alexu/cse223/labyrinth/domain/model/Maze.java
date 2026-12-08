@@ -108,6 +108,6 @@ public final class Maze implements MazeReader{
     }
 
     private boolean isInside(Position pos){
-        return ( (pos.getX() >= 0) && (pos.getX() < width) ) && ( (pos.getY() >= 0) && (pos.getY() < height) );
+        return ( pos != null && (pos.getX() >= 0) && (pos.getX() < width) ) && ( (pos.getY() >= 0) && (pos.getY() < height) );
     }
 }

@@ -96,6 +96,12 @@ public class Position {
         return "(" + x + ", " + y + ")";
     }
 
+    /**
+     * Returns a hash code value for this {@link Position} based on its
+     * {@code x} and {@code y} coordinates.
+     *
+     * @return a hash code value for this position
+     */
     @Override
     public int hashCode() {
         int result = Integer.hashCode(x);
