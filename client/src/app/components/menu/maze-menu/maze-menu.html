@@ -1,1 +1,23 @@
-<p>maze-menu works!</p>
+<app-menu-panel menuTitle="All Mazes" (click)="selectedMaze.set(null)">
+
+    @for (item of mazes(); track item.id) {
+        <app-maze-card 
+            [maze]="item"
+            [class.selected]="selectedMaze()?.id === item.id"
+            (click)="$event.stopPropagation(); selectedMaze.set(item);"
+        />
+    } @empty {
+        <div class="empty-state">
+            <span>No Mazes Found</span>
+        </div>
+    }
+
+    <ng-container panel-footer>
+        <app-button-primary label="Back" routerLink="/" size="sm"/>
+        
+        <div class="action-buttons">
+            <app-button-primary (click)="$event.stopPropagation(); deleteMaze(selectedMaze())" [disable]="(selectedMaze() == null)" label="Delete" size="sm"/>
+            <app-button-primary (click)="$event.stopPropagation()" [disable]="(selectedMaze() == null)" label="Play Selected" size="lg"/>
+        </div>
+    </ng-container>
+</app-menu-panel>
