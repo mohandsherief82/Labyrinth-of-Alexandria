@@ -1,0 +1,46 @@
+:host {
+    display: flex;
+    width: 80%;
+    height: 97px;
+
+    cursor: pointer;
+}
+
+.cap-left {
+    width: 35px;
+    height: 100%;
+    background: url('/menus/maze_card/left_unselected.png') no-repeat left center;
+    background-size: contain;
+}
+
+.card-content {
+    flex: 1;
+    height: 100%;
+    background: url('/menus/maze_card/middle_unselected.png ') repeat-x center;
+    background-size: contain;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    color: var(--color-text-dark);
+    text-shadow: 0 1px 0 var(--color-text-shadow-light);
+    font-weight: bold;
+}
+
+.cap-right {
+    width: 35px;
+    height: 100%;
+    background: url('/menus/maze_card/right_unselected.png ') no-repeat right center;
+    background-size: contain;
+}
+
+:host(.selected) .cap-left {
+    background-image: url('/menus/maze_card/left_selected.png ');
+}
+:host(.selected) .card-content {
+    background-image: url('/menus/maze_card/middle_selected.png ');
+}
+:host(.selected) .cap-right {
+    background-image: url('/menus/maze_card/right_selected.png ');
+}
