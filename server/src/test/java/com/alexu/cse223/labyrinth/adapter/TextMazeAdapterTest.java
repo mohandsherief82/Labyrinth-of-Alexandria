@@ -1,5 +1,6 @@
 package com.alexu.cse223.labyrinth.adapter;
 
+import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.cells.Loophole;
@@ -38,10 +39,10 @@ class TextMazeAdapterTest {
         assertEquals(10, maze.getWidth());
         assertEquals(8, maze.getHeight());
         assertEquals(new Position(1, 1), maze.getEntrance());
-        assertEquals("WALL", maze.getCell(new Position(0, 0)).getType());
-        assertEquals("FLOOR", maze.getCell(new Position(2, 1)).getType());
-        assertEquals("WELL", maze.getCell(new Position(6, 3)).getType());
-        assertEquals("EXIT", maze.getCell(new Position(8, 6)).getType());
+        assertEquals(CellType.WALL, maze.getCell(new Position(0, 0)).getType());
+        assertEquals(CellType.FLOOR, maze.getCell(new Position(2, 1)).getType());
+        assertEquals(CellType.WELL, maze.getCell(new Position(6, 3)).getType());
+        assertEquals(CellType.EXIT, maze.getCell(new Position(8, 6)).getType());
         assertTrue(maze.getCell(new Position(3, 3)) instanceof Loophole);
         assertEquals(new Position(5, 5), maze.getLoopholePartner(new Position(3, 3)));
     }
