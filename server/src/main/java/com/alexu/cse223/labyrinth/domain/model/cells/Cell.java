@@ -20,7 +20,7 @@ public interface Cell {
      * @return {@code true} if the hero may enter, {@code false} if a move here
      *         must be rejected
      */
-    boolean isWalkable();
+    default boolean isWalkable() { return true; }
 
     /**
      * Tells whether an enemy may move onto this cell.
@@ -28,7 +28,7 @@ public interface Cell {
      * @return {@code true} if enemies may enter; {@code false} for walls, wells
      *         and loopholes
      */
-    boolean allowsEnemy();
+    default boolean allowsEnemy() { return true; }
 
     /**
      * Gives the location of this cell in the maze.
@@ -53,5 +53,5 @@ public interface Cell {
      *
      * @param player the hero who arrived; must not be {@code null}
      */
-    void playerEffect(Hero player);
+    default void playerEffect(Hero player) {}
 }

@@ -23,18 +23,4 @@ public abstract class BaseCell implements Cell {
     public Position getPosition() {
         return location;
     }
-
-    @Override
-    public boolean isWalkable() {
-        return true;
-    }
-
-    @Override
-    public boolean allowsEnemy() {
-        return true;
-    }
-
-    @Override
-    public void playerEffect(Hero player) {
-    }
 }
