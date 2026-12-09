@@ -1,0 +1,11 @@
+<div class="panel">
+    <span class="panel-title">{{ menuTitle() }}</span>
+
+    <div class="panel-body">
+        <ng-content />
+    </div>
+
+    <div class="footer-bar">
+        <ng-content select="[panel-footer]" />
+    </div>
+</div>
