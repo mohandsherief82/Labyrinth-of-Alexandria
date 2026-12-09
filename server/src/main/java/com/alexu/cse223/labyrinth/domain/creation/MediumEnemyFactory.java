@@ -6,18 +6,26 @@ import com.alexu.cse223.labyrinth.domain.model.RandomSource;
 import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
 import com.alexu.cse223.labyrinth.domain.strategy.GreedyChaseStrategy;
 
-public class MediumLevelFactory implements LevelContentFactory {
+/**
+ * Factory for {@code Level#MEDIUM}. Creates enemies with a
+ * {@link GreedyChaseStrategy} at the requested position.
+ */
+public class MediumEnemyFactory implements EnemyFactory {
 
     private final RandomSource randomizer;
 
-    public MediumLevelFactory(long seed) {
+    public MediumEnemyFactory(long seed) {
         this.randomizer = new SeededRandomSource(seed);
     }
 
-    public MediumLevelFactory(RandomSource randomSource) {
-        this.randomizer = randomSource;
-    }
-
+    /**
+     * Creates an {@link Enemy} at the given {@link Position}, wired with a
+     * {@link GreedyChaseStrategy} that uses a seed derived from this factory's
+     * seed.
+     *
+     * @param pos the starting {@link Position} of the enemy
+     * @return a new {@link Enemy} instance with a random-walk strategy assigned
+     */
     @Override
     public Enemy createEnemy(Position pos) {
         return new Enemy(

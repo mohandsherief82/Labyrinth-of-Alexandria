@@ -6,7 +6,7 @@ import com.alexu.cse223.labyrinth.domain.model.Position;
 
 /**
  * Abstract factory that creates cell inhabitants (such as {@link Enemy} and
- * {@link Gem} instances) for a given difficulty {@link Level}.
+ * {@link Gem} instances) for a given difficulty {@link com.alexu.cse223.labyrinth.domain.model.Level}.
  *
  * <p>Each concrete implementation produces content matched to its difficulty
  * level. Factories are registered in a {@link LevelRegistry} singleton; the
@@ -15,7 +15,7 @@ import com.alexu.cse223.labyrinth.domain.model.Position;
  * requires only a new factory implementation and a registration call — no
  * existing class changes.</p>
  */
-public interface LevelContentFactory {
+public interface EnemyFactory {
 
     /**
      * Creates an {@link Enemy} at the given {@link Position}, configured with
@@ -25,17 +25,4 @@ public interface LevelContentFactory {
      * @return a new {@link Enemy} instance with its movement behavior assigned
      */
     Enemy createEnemy(Position pos);
-
-    /**
-     * Creates a {@link Gem} at the given {@link Position}.
-     *
-     * <p>By default, returns a standard {@link Gem} at {@code pos}; concrete
-     * factories may override this method if a level requires custom gems.</p>
-     *
-     * @param pos the {@link Position} where the gem should appear
-     * @return a new {@link Gem} instance
-     */
-    default Gem createGem(Position pos) {
-        return new Gem(pos);
-    }
 }

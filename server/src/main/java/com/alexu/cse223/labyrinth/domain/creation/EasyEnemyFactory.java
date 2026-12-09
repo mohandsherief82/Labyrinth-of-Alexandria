@@ -15,7 +15,7 @@ import com.alexu.cse223.labyrinth.domain.strategy.RandomWalkStrategy;
  * decision in an easy-level enemy's movement can be traced back to a single,
  * reproducible seed.</p>
  */
-public class EasyLevelFactory implements LevelContentFactory {
+public class EasyEnemyFactory implements EnemyFactory {
     private final RandomSource randomizer;
 
     /**
@@ -24,12 +24,8 @@ public class EasyLevelFactory implements LevelContentFactory {
      * @param seed the seed used to initialise the random walk strategy for
      *             enemies created by this factory
      */
-    public EasyLevelFactory(long seed) {
+    public EasyEnemyFactory(long seed) {
         this.randomizer = new SeededRandomSource(seed);
-    }
-
-    public EasyLevelFactory(RandomSource randomSource) {
-        this.randomizer = randomSource;
     }
 
     /**
