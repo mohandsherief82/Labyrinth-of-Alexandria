@@ -113,7 +113,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="n465" name="CD-1">
-    <mxGraphModel dx="2741" dy="1750" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+    <mxGraphModel dx="3981" dy="2348" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -146,6 +146,9 @@
         </mxCell>
         <mxCell id="n31" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;Level&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;EASY&lt;br/&gt;MEDIUM&lt;br/&gt;HARD" vertex="1">
           <mxGeometry height="100" width="110" x="-810" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n519" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;CellType&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;WALL&lt;br/&gt;FLOOR&lt;br/&gt;ENTRANCE&lt;br/&gt;EXIT&lt;br/&gt;WELL&lt;br/&gt;LOOPHOLE" vertex="1">
+          <mxGeometry height="140" width="110" x="-115" y="-295" as="geometry" />
         </mxCell>
         <mxCell id="n32" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Maze&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-width: int&lt;br&gt;-height: int&lt;br&gt;-cells: Cell[][]&lt;br&gt;-entrance: Position&lt;br&gt;-loopholePairs: Map&lt;div&gt;-exits: List&lt;br&gt;&lt;hr size=&quot;1&quot;&gt;+getCell(pos: Position): Cell&lt;br&gt;+isWalkable(pos: Position): boolean&lt;br&gt;+getLoopholePartner(pos: Position): Position&lt;br&gt;+getEntrance(): Position&lt;br&gt;+getWidth(): int&lt;br&gt;+getHeight(): int&lt;/div&gt;" vertex="1">
           <mxGeometry height="230" width="260" x="-530" y="-1050" as="geometry" />
@@ -247,6 +250,9 @@
           <mxGeometry height="120" width="120" x="-455" y="-50" as="geometry" />
         </mxCell>
         <mxCell id="n518" edge="1" parent="1" source="n509" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n28" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n519b" edge="1" parent="1" source="n30" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n519" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
