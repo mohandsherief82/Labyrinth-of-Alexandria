@@ -2,7 +2,6 @@ package com.alexu.cse223.labyrinth.domain.strategy;
 
 import com.alexu.cse223.labyrinth.domain.model.MazeReader;
 import com.alexu.cse223.labyrinth.domain.model.Position;
-import com.alexu.cse223.labyrinth.domain.model.RandomSource;
 
 /**
  * {@link EnemyMovementStrategy} implementation that greedily reduces Manhattan
@@ -11,7 +10,7 @@ import com.alexu.cse223.labyrinth.domain.model.RandomSource;
  *
  * <p>Used for {@code Level#MEDIUM}. The fallback random movement delegates to
  * {@link RandomWalkStrategy}, avoiding duplicated logic. The strategy is backed
- * by a seeded {@link RandomSource} so that enemy behaviour is deterministic and
+ * by a seeded {@link com.alexu.cse223.labyrinth.domain.model.RandomSource} so that enemy behaviour is deterministic and
  * unit-testable.</p>
  */
 public class GreedyChaseStrategy implements EnemyMovementStrategy {

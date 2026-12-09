@@ -1,5 +1,6 @@
 package com.alexu.cse223.labyrinth.domain.model.cells;
 
+import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.Hero;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 
@@ -32,7 +33,7 @@ public final class Loophole extends BaseCell {
     }
 
     @Override
-    public String getType() {
-        return "LOOPHOLE";
+    public CellType getType() {
+        return CellType.LOOPHOLE;
     }
 }

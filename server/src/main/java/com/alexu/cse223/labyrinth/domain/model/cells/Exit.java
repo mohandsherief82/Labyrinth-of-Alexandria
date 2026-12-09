@@ -1,5 +1,6 @@
 package com.alexu.cse223.labyrinth.domain.model.cells;
 
+import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.Hero;
 
@@ -24,7 +25,7 @@ public final class Exit extends BaseCell {
     }
 
     @Override
-    public String getType() {
-        return "EXIT";
+    public CellType getType() {
+        return CellType.EXIT;
     }
 }

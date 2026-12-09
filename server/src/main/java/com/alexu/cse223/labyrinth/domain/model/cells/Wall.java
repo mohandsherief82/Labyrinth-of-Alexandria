@@ -1,5 +1,6 @@
 package com.alexu.cse223.labyrinth.domain.model.cells;
 
+import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 
 /** A solid cell that neither the hero nor enemies can enter. */
@@ -24,7 +25,7 @@ public final class Wall extends BaseCell {
     }
 
     @Override
-    public String getType() {
-        return "WALL";
+    public CellType getType() {
+        return CellType.WALL;
     }
 }

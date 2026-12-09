@@ -1,6 +1,7 @@
 
 package com.alexu.cse223.labyrinth.domain.model.cells;
 
+import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.Hero;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 
@@ -20,7 +21,7 @@ class CellTest {
 
         assertTrue(cell.isWalkable());
         assertTrue(cell.allowsEnemy());
-        assertEquals("FLOOR", cell.getType());
+        assertEquals(CellType.FLOOR, cell.getType());
     }
 
     @Test
@@ -30,7 +31,7 @@ class CellTest {
 
         assertFalse(cell.isWalkable());
         assertFalse(cell.allowsEnemy());
-        assertEquals("WALL", cell.getType());
+        assertEquals(CellType.WALL, cell.getType());
     }
 
     @Test
@@ -40,7 +41,7 @@ class CellTest {
 
         assertTrue(cell.isWalkable());
         assertTrue(cell.allowsEnemy());
-        assertEquals("ENTRANCE", cell.getType());
+        assertEquals(CellType.ENTRANCE, cell.getType());
     }
 
     @Test
@@ -52,7 +53,7 @@ class CellTest {
         hero.move(exit);
 
         assertTrue(hero.getWin());
-        assertEquals("EXIT", exit.getType());
+        assertEquals(CellType.EXIT, exit.getType());
     }
 
     @Test
@@ -68,7 +69,7 @@ class CellTest {
         assertEquals(entrance, hero.getPosition());
         assertFalse(well.allowsEnemy());
         assertTrue(well.isWalkable());
-        assertEquals("WELL", well.getType());
+        assertEquals(CellType.WELL, well.getType());
     }
 
     @Test
@@ -83,6 +84,6 @@ class CellTest {
         assertEquals(partner, hero.getPosition());
         assertTrue(loophole.isWalkable());
         assertFalse(loophole.allowsEnemy());
-        assertEquals("LOOPHOLE", loophole.getType());
+        assertEquals(CellType.LOOPHOLE, loophole.getType());
     }
 }

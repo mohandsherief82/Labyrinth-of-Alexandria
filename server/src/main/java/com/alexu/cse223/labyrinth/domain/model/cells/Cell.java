@@ -1,5 +1,6 @@
 package com.alexu.cse223.labyrinth.domain.model.cells;
 
+import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.Hero;
 
@@ -37,12 +38,13 @@ public interface Cell {
     Position getPosition();
 
     /**
-     * Gives the name of this cell's type, for describing the maze to clients.
+     * Gives the type of this cell, for describing the maze to clients.
      *
-     * @return one of {@code "WALL"}, {@code "FLOOR"}, {@code "ENTRANCE"},
-     *         {@code "EXIT"}, {@code "WELL"} or {@code "LOOPHOLE"}
+     * @return one of {@link CellType#WALL}, {@link CellType#FLOOR},
+     *         {@link CellType#ENTRANCE}, {@link CellType#EXIT},
+     *         {@link CellType#WELL} or {@link CellType#LOOPHOLE}
      */
-    String getType();
+    CellType getType();
 
     /**
      * Applies this cell's effect to a hero who has just moved onto it. The

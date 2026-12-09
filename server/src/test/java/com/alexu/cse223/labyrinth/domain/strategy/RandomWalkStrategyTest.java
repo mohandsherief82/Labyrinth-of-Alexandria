@@ -3,6 +3,7 @@ package com.alexu.cse223.labyrinth.domain.strategy;
 import com.alexu.cse223.labyrinth.domain.model.MazeReader;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -73,8 +74,8 @@ class RandomWalkStrategyTest {
     void seededConstructor_reproducesMoveSequence() {
         Position start = new Position(5, 5);
 
-        RandomWalkStrategy firstRun = new RandomWalkStrategy(12345L);
-        RandomWalkStrategy secondRun = new RandomWalkStrategy(12345L);
+        RandomWalkStrategy firstRun = new RandomWalkStrategy(new SeededRandomSource(12345L));
+        RandomWalkStrategy secondRun = new RandomWalkStrategy(new SeededRandomSource(12345L));
 
         for (int step = 0; step < 10; step++) {
             assertEquals(
