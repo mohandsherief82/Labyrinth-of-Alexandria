@@ -1,5 +1,6 @@
 package com.alexu.cse223.labyrinth.domain.model;
 
+import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.cells.*;
 import java.util.List;
 import java.util.Map;
@@ -61,8 +62,8 @@ class MazeTest {
     void testGetCell() {
         Maze maze = buildMaze();
 
-        assertEquals("ENTRANCE", maze.getCell(entrance).getType());
-        assertEquals("WALL", maze.getCell(new Position(0, 0)).getType());
+        assertEquals(CellType.ENTRANCE, maze.getCell(entrance).getType());
+        assertEquals(CellType.WALL, maze.getCell(new Position(0, 0)).getType());
 
         assertThrows(IllegalArgumentException.class, () -> maze.getCell(new Position(-1, 0)));  //outside
         assertThrows(IllegalArgumentException.class, () -> maze.getCell(new Position(8, 0)));
