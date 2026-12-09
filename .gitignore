@@ -46,6 +46,7 @@ tmp/
 out-tsc/
 bazel-out/
 .angular/
+*.tsbuildinfo
 
 # IntelliJ IDEA
 .idea/
@@ -66,6 +67,12 @@ bin/
 .vscode/
 *.code-workspace
 
+# Editors & Git
+*.swp
+*.swo
+*~
+*.orig
+
 # macOS
 .DS_Store
 .AppleDouble
@@ -77,7 +84,4 @@ Thumbs.db:encryptable
 ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
-
-# Environment variables
-.env
-.env.local
+*Zone.Identifier
