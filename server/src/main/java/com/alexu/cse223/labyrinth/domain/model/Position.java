@@ -1,33 +1,34 @@
 package com.alexu.cse223.labyrinth.domain.model;
 
+import lombok.Getter;
+
 /**
  * Represents a two-dimensional grid coordinate inside a {@link Maze}.
  */
+@Getter
 public class Position {
+    /**
+     * -- GETTER --
+     *  Returns the horizontal (
+     * ) coordinate of this
+     * .
+     *
+     * @return the {@code x} coordinate
+     */
     private final int x;
+    /**
+     * -- GETTER --
+     *  Returns the vertical (
+     * ) coordinate of this
+     * .
+     *
+     * @return the {@code y} coordinate
+     */
     private final int y;
 
     public Position(int x, int y) {
         this.x = x;
         this.y = y;
-    }
-
-    /**
-     * Returns the horizontal ({@code x}) coordinate of this {@link Position}.
-     *
-     * @return the {@code x} coordinate
-     */
-    public int getX() {
-        return this.x;
-    }
-
-    /**
-     * Returns the vertical ({@code y}) coordinate of this {@link Position}.
-     *
-     * @return the {@code y} coordinate
-     */
-    public int getY() {
-        return this.y;
     }
 
     /**
@@ -51,8 +52,6 @@ public class Position {
 
         return this.x == other.x && this.y == other.y;
     }
-
-
 
     /**
      * Computes the squared Euclidean distance between this {@link Position} and
@@ -108,7 +107,7 @@ public class Position {
         result = 31 * result + Integer.hashCode(y);
         return result;
     }
-    
+
     /**
      * Gives the position one step away in the given direction. This position is not
      * changed. The result is not checked against any maze, so it may lie outside the

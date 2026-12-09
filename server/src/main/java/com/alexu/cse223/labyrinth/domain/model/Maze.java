@@ -60,8 +60,10 @@ public final class Maze implements MazeReader{
     public Maze(int width, int height, Cell[][] cells, Position entrance, List<Position> exits, Map<Position, Position> loopholePairs){
         this.width = width;
         this.height = height;
+
         this.entrance = entrance;
         this.exits = List.copyOf(exits);
+
         this.loopholePairs = Map.copyOf(loopholePairs);
         this.cells = new Cell[width][];
 
@@ -78,7 +80,7 @@ public final class Maze implements MazeReader{
      * @throws IllegalArgumentException if position is outside the maze
      */
     public Cell getCell(Position pos){
-        if(!isInside(pos)){
+        if(!this.isInside(pos)){
             throw new IllegalArgumentException("Position outside the maze: " + pos);
         }
 
@@ -93,9 +95,8 @@ public final class Maze implements MazeReader{
      */
     @Override
     public boolean isWalkable(Position pos){
-        return isInside(pos) && getCell(pos).isWalkable();
+        return getCell(pos).isWalkable();
     }
-
 
     /**
      * Returns the paired partner position for a loophole cell.
@@ -107,7 +108,12 @@ public final class Maze implements MazeReader{
         return loopholePairs.get(pos);
     }
 
-    private boolean isInside(Position pos){
+    /**
+     * Checks if a position is inside the maze or not
+     * @param pos {@code Position} to check
+     * @return the status whether the position is inside the cell or not
+     */
+    public boolean isInside(Position pos){
         return ( pos != null && (pos.getX() >= 0) && (pos.getX() < width) ) && ( (pos.getY() >= 0) && (pos.getY() < height) );
     }
 }
