@@ -44,7 +44,7 @@ public class EasyLevelFactory implements LevelContentFactory {
     public Enemy createEnemy(Position pos) {
         return new Enemy(
                 pos,
-                new RandomWalkStrategy(this.randomizer.nextLong())
+                new RandomWalkStrategy(new SeededRandomSource(this.randomizer.nextLong()))
         );
     }
 }
