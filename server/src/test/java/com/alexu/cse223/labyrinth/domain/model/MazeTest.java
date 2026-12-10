@@ -78,7 +78,7 @@ class MazeTest {
         assertTrue(maze.isWalkable(entrance));
 
         assertFalse(maze.isWalkable(new Position(0, 0)));   //wall
-        assertFalse(maze.isWalkable(new Position(-1, 0)));     //outside
+        assertThrows(IllegalArgumentException.class, () -> maze.isWalkable(new Position(-1, 0)));     //outside
     }
 
     @Test
