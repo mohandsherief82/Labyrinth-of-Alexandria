@@ -1,6 +1,7 @@
 
 package com.alexu.cse223.labyrinth.domain.creation;
 
+import com.alexu.cse223.labyrinth.domain.creation.factories.EasyLevelFactory;
 import com.alexu.cse223.labyrinth.domain.model.Level;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -8,13 +9,13 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-class LevelRegistryImplTest {
+class ConcreteLevelRegistryTest {
 
     @Test
     @DisplayName("registers and finds a factory")
     void testFindFactory() {
         ConcreteLevelRegistry registry = ConcreteLevelRegistry.getInstance();
-        EasyEnemyFactory factory = new EasyEnemyFactory(1);
+        EasyLevelFactory factory = new EasyLevelFactory(1);
 
         registry.register(Level.EASY, factory);
 

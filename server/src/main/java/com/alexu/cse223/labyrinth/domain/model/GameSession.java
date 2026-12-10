@@ -1,6 +1,6 @@
 package com.alexu.cse223.labyrinth.domain.model;
 
-import com.alexu.cse223.labyrinth.domain.creation.LevelContentFactory;
+import com.alexu.cse223.labyrinth.domain.creation.factories.LevelContentFactory;
 import lombok.Getter;
 
 import java.time.Instant;
@@ -25,7 +25,7 @@ public class GameSession {
      * @return the id, generated when the session was created
      */
     @Getter
-    private final String id = UUID.randomUUID().toString();
+    final String id = UUID.randomUUID().toString();
 
     /**
      * -- GETTER --
@@ -34,9 +34,9 @@ public class GameSession {
      * @return the maze, shared and never replaced
      */
     @Getter
-    private final Maze maze;
+    Maze maze;
     @Getter
-    private final Level level;
+    final Level level;
 
     /**
      * -- GETTER --
@@ -45,7 +45,7 @@ public class GameSession {
      * @return the random source supplied at creation
      */
     @Getter
-    private final RandomSource random;
+    final RandomSource random;
 
     /**
      * -- GETTER --
@@ -54,7 +54,7 @@ public class GameSession {
      * @return the hero
      */
     @Getter
-    private final Hero hero;
+    Hero hero;
 
     /**
      * -- GETTER --
@@ -63,7 +63,7 @@ public class GameSession {
      * @return the configured enemy count
      */
     @Getter
-    private final int enemyCount;
+    int enemyCount;
     /**
      * -- GETTER --
      *  Gives the most gems allowed on the board at once.
@@ -71,7 +71,7 @@ public class GameSession {
      * @return the gem limit
      */
     @Getter
-    private final int maxGems;
+    final int maxGems;
 
     /**
      * -- GETTER --
@@ -80,22 +80,22 @@ public class GameSession {
      * @return a probability from 0 to 1
      */
     @Getter
-    private final double gemRate;
+    final double gemRate;
 
-    private final List<Enemy> enemies = new ArrayList<>();
-    private final List<Gem> gems = new ArrayList<>();
+    final List<Enemy> enemies = new ArrayList<>();
+    final List<Gem> gems = new ArrayList<>();
 
-    private final LevelContentFactory factory;
+    final LevelContentFactory factory;
 
     // Used to indicate possible positions where a gem can get spawned.
-    private final List<Position> candidates = new ArrayList<>();
+    final List<Position> candidates = new ArrayList<>();
     
     @Getter
-    private final Instant start;
+    final Instant start;
     @Getter
-    private  GameState state = GameState.IN_PROGRESS;
+    GameState state = GameState.IN_PROGRESS;
     @Getter
-    private int turn = 0;
+    int turn = 0;
     /**
      * -- GETTER --
      *  Gives the moment the game ended.
@@ -103,7 +103,7 @@ public class GameSession {
      * @return the end time, or {@code null} while the game is still in progress
      */
     @Getter
-    private Instant endTime;
+    Instant endTime;
 
     /**
      * Creates a session that has not started its first turn.
@@ -118,7 +118,7 @@ public class GameSession {
      * @param gemRate    the probability of a gem spawning each turn, from 0 to 1
      * @throws NullPointerException if any object argument, or any enemy, is null
      */
-    public GameSession(Maze maze, Level level, RandomSource random,Hero hero, int maxGems, double gemRate,Enemy[] enemies,int enemycount,LevelContentFactory factory) {
+    public GameSession(Maze maze, Level level, RandomSource random, Hero hero, int maxGems, double gemRate, Enemy[] enemies, int enemycount, LevelContentFactory factory) {
         this.maze = Objects.requireNonNull(maze);
         this.level = Objects.requireNonNull(level);
 
@@ -144,7 +144,7 @@ public class GameSession {
             for (int x = 0; x < maze.getWidth(); x++) {
                 Position pos = new Position(x, y);
 
-                if (Objects.equals(maze.getCell(pos).getType(), "FLOOR")){
+                if (Objects.equals(maze.getCell(pos).getType(), CellType.FLOOR)){
                     candidates.add(pos);
                 }
             }

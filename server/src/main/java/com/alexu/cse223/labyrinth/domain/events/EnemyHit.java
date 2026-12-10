@@ -1,10 +1,10 @@
 package com.alexu.cse223.labyrinth.domain.events;
 
-public class EnemyHIt extends Event {
+public class EnemyHit extends Event {
     
 
     
-    public EnemyHIt(String id) {
+    public EnemyHit(String id) {
         super(id);
     }
 

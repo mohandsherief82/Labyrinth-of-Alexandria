@@ -1,7 +1,8 @@
 
 package com.alexu.cse223.labyrinth.domain.engine;
 
-import com.alexu.cse223.labyrinth.domain.creation.LevelContentFactory;
+import com.alexu.cse223.labyrinth.domain.creation.factories.LevelContentFactory;
+import com.alexu.cse223.labyrinth.domain.model.GameSession;
 import com.alexu.cse223.labyrinth.domain.events.*;
 import com.alexu.cse223.labyrinth.domain.model.*;
 import com.alexu.cse223.labyrinth.domain.model.cells.*;
@@ -11,6 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 
 import java.util.List;
 
@@ -22,6 +25,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class GameEngineTest {
 
     @Mock
@@ -42,6 +46,10 @@ class GameEngineTest {
     private GameSession createSession(Position start, int lives, double gemRate, int maxGems, Enemy... enemies) {
         when(maze.getWidth()).thenReturn(5);
         when(maze.getHeight()).thenReturn(5);
+        when(maze.isInside(any(Position.class))).thenAnswer(call -> {
+            Position p = call.getArgument(0);
+            return p.getX() >= 0 && p.getY() >= 0 && p.getX() < 5 && p.getY() < 5;
+        });
         when(maze.getCell(any(Position.class))).thenAnswer(call -> new Floor(call.getArgument(0)));
 
         return new GameSession(maze, Level.EASY, random, new Hero(lives, start), maxGems, gemRate,
@@ -197,7 +205,7 @@ class GameEngineTest {
 
         assertEquals(2, session.getHero().getLives());
         assertEquals(start, session.getHeroPos());
-        assertTrue(events.stream().anyMatch(event -> event instanceof EnemyHIt));
+        assertTrue(events.stream().anyMatch(event -> event instanceof EnemyHit));
     }
 
     @Test
@@ -220,8 +228,7 @@ class GameEngineTest {
     void testSpawnsGem() {
         GameSession session = createSession(new Position(1, 1), 3, 1.0, 3);
         when(random.nextDouble()).thenReturn(0.0);
-        when(random.nextInt(any(Integer.class))).thenReturn(0);
-        when(factory.createGem(any(Position.class))).thenAnswer(call -> new Gem(call.getArgument(0)));
+        when(factory.createGem()).thenAnswer(call -> new Gem(new Position(2, 2)));
 
         List<Event> events = engine().playTurn(session, Direction.RIGHT);
 

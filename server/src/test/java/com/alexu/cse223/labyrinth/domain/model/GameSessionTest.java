@@ -1,7 +1,7 @@
 
 package com.alexu.cse223.labyrinth.domain.model;
 
-import com.alexu.cse223.labyrinth.domain.creation.LevelContentFactory;
+import com.alexu.cse223.labyrinth.domain.creation.factories.LevelContentFactory;
 import com.alexu.cse223.labyrinth.domain.model.cells.Floor;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

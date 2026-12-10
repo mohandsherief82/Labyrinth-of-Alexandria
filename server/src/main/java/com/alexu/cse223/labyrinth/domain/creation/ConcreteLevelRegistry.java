@@ -1,5 +1,6 @@
 package com.alexu.cse223.labyrinth.domain.creation;
 
+import com.alexu.cse223.labyrinth.domain.creation.factories.LevelContentFactory;
 import com.alexu.cse223.labyrinth.domain.model.Level;
 
 import java.util.Map;
@@ -16,7 +17,7 @@ public class ConcreteLevelRegistry implements LevelRegistry {
 
     private static final ConcreteLevelRegistry INSTANCE = new ConcreteLevelRegistry();
 
-    private final Map<Level, EnemyFactory> factories;
+    private final Map<Level, LevelContentFactory> factories;
 
     private ConcreteLevelRegistry() {
         this.factories = new HashMap<>();
@@ -39,7 +40,7 @@ public class ConcreteLevelRegistry implements LevelRegistry {
      * @throws NullPointerException if either argument is {@code null}
      */
     @Override
-    public void register(Level level, EnemyFactory factory) {
+    public void register(Level level, LevelContentFactory factory) {
         Objects.requireNonNull(level, "level must not be null");
         Objects.requireNonNull(factory, "factory must not be null");
         factories.put(level, factory);
@@ -49,12 +50,12 @@ public class ConcreteLevelRegistry implements LevelRegistry {
      * Returns the factory registered for the given difficulty level.
      *
      * @param level the difficulty level to look up (must not be {@code null})
-     * @return the registered {@link EnemyFactory}, or {@code null} if
+     * @return the registered {@link LevelContentFactory}, or {@code null} if
      *         none is registered for {@code level}
      * @throws NullPointerException if {@code level} is {@code null}
      */
     @Override
-    public EnemyFactory getFactory(Level level) {
+    public LevelContentFactory getFactory(Level level) {
         Objects.requireNonNull(level, "level must not be null");
         return factories.get(level);
     }

@@ -1,7 +1,17 @@
 package com.alexu.cse223.labyrinth.domain.engine;
- 
-import com.alexu.cse223.labyrinth.domain.events.*;
-import com.alexu.cse223.labyrinth.domain.model.cells.Cell;
+
+import com.alexu.cse223.labyrinth.domain.events.Event;
+import com.alexu.cse223.labyrinth.domain.events.EnemyHit;
+import com.alexu.cse223.labyrinth.domain.events.EventPublisher;
+import com.alexu.cse223.labyrinth.domain.events.GemCollected;
+import com.alexu.cse223.labyrinth.domain.events.GemSpawned;
+import com.alexu.cse223.labyrinth.domain.events.LoopholeEvent;
+import com.alexu.cse223.labyrinth.domain.events.Lost;
+import com.alexu.cse223.labyrinth.domain.events.Moved;
+import com.alexu.cse223.labyrinth.domain.events.Result;
+import com.alexu.cse223.labyrinth.domain.events.WellEvent;
+import com.alexu.cse223.labyrinth.domain.events.Won;
+import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.Direction;
 import com.alexu.cse223.labyrinth.domain.model.Enemy;
 import com.alexu.cse223.labyrinth.domain.model.GameSession;
@@ -10,7 +20,8 @@ import com.alexu.cse223.labyrinth.domain.model.Gem;
 import com.alexu.cse223.labyrinth.domain.model.Hero;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.Position;
- 
+import com.alexu.cse223.labyrinth.domain.model.cells.Cell;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -26,11 +37,6 @@ import java.util.Objects;
  * reaches an exit or runs out of lives, and the rest of that turn is skipped.</p>
  */
 public class GameEngine {
- 
-    private static final String EXIT = "EXIT";
-    private static final String FLOOR = "FLOOR";
-    private static final String LOOPHOLE = "LOOPHOLE";
-    private static final String WELL = "WELL";
  
     private final EventPublisher publisher;
  
@@ -61,75 +67,85 @@ public class GameEngine {
     public List<Event> playTurn(GameSession session, Direction dir) {
         Objects.requireNonNull(session);
         Objects.requireNonNull(dir);
+
         if (session.getState() != GameState.IN_PROGRESS) {
             throw new IllegalStateException("The game has already ended");
         }
  
         Hero hero = session.getHero();
         Maze maze = session.getMaze();
+
         Position from = hero.getPosition();
         Position target = from.neighbor(dir);
-        if (!inBounds(maze, target) || !maze.getCell(target).isWalkable()) {
+
+        Cell cell = maze.getCell(target);
+
+        if (!maze.isInside(target) || !cell.isWalkable()) {
             throw new IllegalArgumentException("Cannot move " + dir + " from " + from);
         }
- 
+
         List<Event> events = new ArrayList<>();
- 
-        // 1. the hero steps and the new cell's effect applies
-        Cell cell = maze.getCell(target);
         
         hero.move(cell);
-        if (WELL.equals(cell.getType())) {
-            emit(session, events, new WellEvent(session.getId()));
-        } else if (LOOPHOLE.equals(cell.getType())) {
-            emit(session, events,new LoopholeEvent(session.getId()));
+
+        switch (cell.getType()) {
+            case WELL -> emit(events, new WellEvent(session.getId()));
+            case LOOPHOLE -> emit(events, new LoopholeEvent(session.getId()));
+            default -> {}
         }
-        
-        emit(session, events, new Moved(session.getId(),hero.getPosition()));
-        collectGem(session, events);
-        if (endIfOver(session, events, cell, target)) {
+
+        emit(events, new Moved(session.getId(), hero.getPosition()));
+        Gem collected = collectGem(hero, session.getGems(), session.getId(), events);
+        if (collected != null) {
+            session.removeGem(collected);
+        }
+
+        if (this.endIfOver(session, events, cell, target)) {
             return events;
         }
  
-        // 2. the hero may have walked into an enemy
-        resolveContact(session, events);
+        // The hero may have walked into an enemy
+        resolveContact(hero, session.getEnemies(), session.getId(), events);
         if (endIfOver(session, events, null, null)) {
             return events;
         }
  
-        // 3. enemies move, then collisions are checked again
+        // Enemies move, then collisions are checked again
         moveEnemies(session);
-        resolveContact(session, events);
+        resolveContact(hero, session.getEnemies(), session.getId(), events);
         if (endIfOver(session, events, null, null)) {
             return events;
         }
  
-        // 4. the world may spawn a gem
+        // The world may spawn a gem
         spawnGemIfDue(session, events);
         session.advanceTurn();
+
         return events;
     }
  
-    /** Picks up every gem on the hero's cell. */
-    private void collectGem(GameSession session, List<Event> events) {
-        Hero hero = session.getHero();
-        for (Gem gem : session.getGems()) {
-            if (gem.getPosition().equals(hero.getPosition())) {
-                session.removeGem(gem);
+    /** Picks up every gem on the hero's cell. Returns the collected gem, or {@code null} if none. */
+    private Gem collectGem(Hero hero, List<Gem> gems, String id, List<Event> events) {
+        for (Gem gem : gems) {
+            if (gem.getLocation().equals(hero.getPosition())) {
                 hero.gainLife();
-                emit(session, events, new GemCollected(session.getId()));
+
+                emit(events, new GemCollected(id));
+
+                return gem;
             }
         }
+        return null;
     }
  
     /** Costs one life if any enemy shares the hero's cell, however many there are. */
-    private void resolveContact(GameSession session, List<Event> events) {
-        Hero hero = session.getHero();
+    private void resolveContact(Hero hero, List<Enemy> enemies, String id, List<Event> events) {
         Position at = hero.getPosition();
-        for (Enemy e : session.getEnemies()) {
+
+        for (Enemy e : enemies) {
             if (e.getPosition().equals(at)) {
                 hero.loseLife();
-                emit(session, events,new EnemyHIt(session.getId()));
+                emit(events,new EnemyHit(id));
                 
                 return;
             }
@@ -144,13 +160,14 @@ public class GameEngine {
      */
     private boolean endIfOver(GameSession session, List<Event> events, Cell steppedOn, Position target) {
         Hero hero = session.getHero();
+
         if (!hero.isAlive()) {
-            finish(session, events, GameState.LOSS);
+            finish(session, events, GameState.LOST);
             return true;
         }
-        if (steppedOn != null && EXIT.equals(steppedOn.getType())
+        if (steppedOn != null && steppedOn.getType() == CellType.EXIT
                 && hero.getPosition().equals(target)) {
-            finish(session, events, GameState.WIN);
+            finish(session, events, GameState.WON);
             return true;
         }
         return false;
@@ -165,13 +182,17 @@ public class GameEngine {
     private void finish(GameSession session, List<Event> events, GameState result) {
         session.advanceTurn();
         session.end(result);
+
         Event event;
-        if(result==GameState.WIN)  event= new Won(session.getId());
-        else event= new Lost(session.getId());
-        emit(session, events, event);
+
+        if (result == GameState.WON)  event = new Won(session.getId());
+        else event = new Lost(session.getId());
+
+        emit(events, event);
  
         Hero hero = session.getHero();
-        emit(session, events, new Result(hero.getGems(), session.getTurn(),session.getEndTime(), hero.getLives(), session.getId()));
+
+        emit(events, new Result(hero.getGems(), session.getTurn(),session.getEndTime(), hero.getLives(), session.getId()));
     }
  
     /**
@@ -182,6 +203,7 @@ public class GameEngine {
     private void moveEnemies(GameSession session) {
         Maze maze = session.getMaze();
         Position heroAt = session.getHero().getPosition();
+
         for (Enemy e : session.getEnemies()) {
             e.move(maze, heroAt);
  
@@ -197,25 +219,38 @@ public class GameEngine {
         if (session.getGems().size() >= session.getMaxGems()) {
             return;
         }
+
         if (session.getRandom().nextDouble() >= session.getGemRate()) {
             return;
         }
+
         Maze maze = session.getMaze();
-        List<Position> free = new ArrayList<>();
+        boolean hasFreeCell = false;
+
         for (int y = 0; y < maze.getHeight(); y++) {
             for (int x = 0; x < maze.getWidth(); x++) {
                 Position p = new Position(x, y);
-                if (FLOOR.equals(maze.getCell(p).getType()) && isFree(session, p)) {
-                    free.add(p);
+
+                if (maze.getCell(p).getType() == CellType.FLOOR && isFree(session, p)) {
+                    hasFreeCell = true;
+                    break;
                 }
             }
+
+            if (hasFreeCell) {
+                break;
+            }
         }
-        if (free.isEmpty()) {
+
+        if (!hasFreeCell) {
             return;
         }
-        Position chosen = free.get(session.getRandom().nextInt(free.size()));
-        session.addGem(session.getLevelFactory().createGem(chosen));
-        emit(session, events, new GemSpawned(session.getId(), chosen));
+
+        Gem gem = session.getLevelFactory().createGem();
+
+        session.addGem(gem);
+
+        emit(events, new GemSpawned(session.getId(), gem.getLocation()));
     }
  
     /** A cell is free when neither the hero, an enemy nor a gem is on it. */
@@ -223,11 +258,13 @@ public class GameEngine {
         if (p.equals(session.getHero().getPosition()) || enemyAt(session, p)) {
             return false;
         }
+
         for (Gem g : session.getGems()) {
-            if (g.getPosition().equals(p)) {
+            if (g.getLocation().equals(p)) {
                 return false;
             }
         }
+
         return true;
     }
  
@@ -237,17 +274,14 @@ public class GameEngine {
                 return true;
             }
         }
+
         return false;
     }
  
-    private boolean inBounds(Maze maze, Position p) {
-        return p.getX() >= 0 && p.getY() >= 0
-                && p.getX() < maze.getWidth() && p.getY() < maze.getHeight();
-    }
- 
     /** Records an event in the turn's list and delivers it to the listeners. */
-    private void emit(GameSession session, List<Event> events, Event event) {
+    private void emit(List<Event> events, Event event) {
         events.add(event);
+
         publisher.publish(event);
     }
 }

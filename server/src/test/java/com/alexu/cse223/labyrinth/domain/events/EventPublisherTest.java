@@ -28,7 +28,7 @@ class EventPublisherTest {
                 new Moved("game", new Position(1, 1)),
                 new WellEvent("game"),
                 new LoopholeEvent("game"),
-                new EnemyHIt("game"),
+                new EnemyHit("game"),
                 new GemCollected("game"),
                 new GemSpawned("game", new Position(2, 2)),
                 new Won("game"),
