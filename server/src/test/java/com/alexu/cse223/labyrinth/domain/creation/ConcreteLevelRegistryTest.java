@@ -13,8 +13,8 @@ class LevelRegistryImplTest {
     @Test
     @DisplayName("registers and finds a factory")
     void testFindFactory() {
-        LevelRegistryImpl registry = LevelRegistryImpl.getInstance();
-        EasyLevelFactory factory = new EasyLevelFactory(1);
+        ConcreteLevelRegistry registry = ConcreteLevelRegistry.getInstance();
+        EasyEnemyFactory factory = new EasyEnemyFactory(1);
 
         registry.register(Level.EASY, factory);
 
@@ -24,6 +24,6 @@ class LevelRegistryImplTest {
     @Test
     @DisplayName("returns null for an unregistered level")
     void testUnregisteredLevel() {
-        assertNull(LevelRegistryImpl.getInstance().getFactory(Level.MEDIUM));
+        assertNull(ConcreteLevelRegistry.getInstance().getFactory(Level.MEDIUM));
     }
 }

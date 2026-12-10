@@ -3,7 +3,7 @@ package com.alexu.cse223.labyrinth.domain.creation;
 import com.alexu.cse223.labyrinth.domain.model.Level;
 
 /**
- * Registry that maps difficulty levels to their {@link LevelContentFactory}
+ * Registry that maps difficulty levels to their {@link EnemyFactory}
  * implementations.
  *
  * <p>The registry is a singleton: the game has exactly one creator of level
@@ -22,15 +22,15 @@ public interface LevelRegistry {
      *                 (must not be {@code null})
      * @throws NullPointerException if either argument is {@code null}
      */
-    void register(Level level, LevelContentFactory factory);
+    void register(Level level, EnemyFactory factory);
 
     /**
      * Returns the factory registered for the given difficulty level.
      *
      * @param level the difficulty level to look up (must not be {@code null})
-     * @return the registered {@link LevelContentFactory}, or {@code null} if
+     * @return the registered {@link EnemyFactory}, or {@code null} if
      *         no factory has been registered for {@code level}
      * @throws NullPointerException if {@code level} is {@code null}
      */
-    LevelContentFactory getFactory(Level level);
+    EnemyFactory getFactory(Level level);
 }

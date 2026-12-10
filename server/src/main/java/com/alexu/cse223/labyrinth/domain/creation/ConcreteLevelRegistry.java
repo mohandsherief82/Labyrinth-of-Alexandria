@@ -12,22 +12,22 @@ import java.util.Objects;
  * <p>Only one instance exists for the lifetime of the game. Factories are
  * typically registered at startup before any gameplay lookups occur.</p>
  */
-public class LevelRegistryImpl implements LevelRegistry {
+public class ConcreteLevelRegistry implements LevelRegistry {
 
-    private static final LevelRegistryImpl INSTANCE = new LevelRegistryImpl();
+    private static final ConcreteLevelRegistry INSTANCE = new ConcreteLevelRegistry();
 
-    private final Map<Level, LevelContentFactory> factories;
+    private final Map<Level, EnemyFactory> factories;
 
-    private LevelRegistryImpl() {
+    private ConcreteLevelRegistry() {
         this.factories = new HashMap<>();
     }
 
     /**
-     * Returns the singleton {@link LevelRegistryImpl} instance.
+     * Returns the singleton {@link ConcreteLevelRegistry} instance.
      *
      * @return the single registry instance
      */
-    public static LevelRegistryImpl getInstance() {
+    public static ConcreteLevelRegistry getInstance() {
         return INSTANCE;
     }
 
@@ -39,7 +39,7 @@ public class LevelRegistryImpl implements LevelRegistry {
      * @throws NullPointerException if either argument is {@code null}
      */
     @Override
-    public void register(Level level, LevelContentFactory factory) {
+    public void register(Level level, EnemyFactory factory) {
         Objects.requireNonNull(level, "level must not be null");
         Objects.requireNonNull(factory, "factory must not be null");
         factories.put(level, factory);
@@ -49,12 +49,12 @@ public class LevelRegistryImpl implements LevelRegistry {
      * Returns the factory registered for the given difficulty level.
      *
      * @param level the difficulty level to look up (must not be {@code null})
-     * @return the registered {@link LevelContentFactory}, or {@code null} if
+     * @return the registered {@link EnemyFactory}, or {@code null} if
      *         none is registered for {@code level}
      * @throws NullPointerException if {@code level} is {@code null}
      */
     @Override
-    public LevelContentFactory getFactory(Level level) {
+    public EnemyFactory getFactory(Level level) {
         Objects.requireNonNull(level, "level must not be null");
         return factories.get(level);
     }
