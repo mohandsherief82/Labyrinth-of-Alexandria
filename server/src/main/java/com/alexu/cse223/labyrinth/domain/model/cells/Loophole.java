@@ -1,4 +1,6 @@
 package com.alexu.cse223.labyrinth.domain.model.cells;
+
+import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.Hero;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 
@@ -20,10 +22,18 @@ public final class Loophole extends BaseCell {
         this.partner = partner;
     }
 
-    @Override public boolean allowsEnemy() { return false; }
-    @Override public void playerEffect(Hero player) {
-        player.teleport(partner);
+    @Override
+    public boolean allowsEnemy() {
+        return false;
+    }
 
-        }
-    @Override public String getType() { return "LOOPHOLE"; }
+    @Override
+    public void playerEffect(Hero player) {
+        player.teleport(partner);
+    }
+
+    @Override
+    public CellType getType() {
+        return CellType.LOOPHOLE;
+    }
 }

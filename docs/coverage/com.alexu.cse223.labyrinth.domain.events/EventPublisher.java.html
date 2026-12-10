@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EventPublisher.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.events</a> &gt; <span class="el_source">EventPublisher.java</span></div><h1>EventPublisher.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.events;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+/**
+ * The subject side of the Observer pattern. One publisher serves every game, so every
+ * listener receives the events of all games and must filter by
+ * {@link Event#getGameId()}. Adding a new kind of listener needs no change to
+ * the engine.
+ */
+<span class="fc" id="L13">public class EventPublisher {</span>
+
+<span class="fc" id="L15">    private final List&lt;GameEventListener&gt; listeners = new CopyOnWriteArrayList&lt;&gt;();</span>
+
+    /**
+     * Registers a listener for all later events. Subscribing the same listener twice
+     * delivers each event to it twice.
+     *
+     * @param listener the listener; must not be {@code null}
+     * @throws NullPointerException if the listener is {@code null}
+     */
+    public void subscribe(GameEventListener listener) {
+<span class="fc" id="L25">        listeners.add(Objects.requireNonNull(listener));</span>
+<span class="fc" id="L26">    }</span>
+
+    /**
+     * Removes a listener.
+     *
+     * @param listener the listener to remove
+     * @return {@code true} if it was subscribed
+     */
+    public boolean unsubscribe(GameEventListener listener) {
+<span class="fc" id="L35">        return listeners.remove(listener);</span>
+    }
+
+    /**
+     * Delivers an event to every listener, in the order they subscribed. An exception
+     * thrown by a listener is not caught, so it stops the delivery and the turn.
+     *
+     * @param event the event to deliver; must not be {@code null}
+     * @throws NullPointerException if the event is {@code null}
+     */
+    public void publish(Event event) {
+<span class="fc" id="L46">        Objects.requireNonNull(event);</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        for (GameEventListener l : listeners) {</span>
+<span class="fc" id="L48">            l.onEvent(event);</span>
+<span class="fc" id="L49">        }</span>
+<span class="fc" id="L50">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

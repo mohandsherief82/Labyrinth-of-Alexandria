@@ -1,33 +1,34 @@
 package com.alexu.cse223.labyrinth.domain.model;
 
+import lombok.Getter;
+
 /**
  * Represents a two-dimensional grid coordinate inside a {@link Maze}.
  */
+@Getter
 public class Position {
+    /**
+     * -- GETTER --
+     *  Returns the horizontal (
+     * ) coordinate of this
+     * .
+     *
+     * @return the {@code x} coordinate
+     */
     private final int x;
+    /**
+     * -- GETTER --
+     *  Returns the vertical (
+     * ) coordinate of this
+     * .
+     *
+     * @return the {@code y} coordinate
+     */
     private final int y;
 
     public Position(int x, int y) {
         this.x = x;
         this.y = y;
-    }
-
-    /**
-     * Returns the horizontal ({@code x}) coordinate of this {@link Position}.
-     *
-     * @return the {@code x} coordinate
-     */
-    public int getX() {
-        return this.x;
-    }
-
-    /**
-     * Returns the vertical ({@code y}) coordinate of this {@link Position}.
-     *
-     * @return the {@code y} coordinate
-     */
-    public int getY() {
-        return this.y;
     }
 
     /**
@@ -51,8 +52,6 @@ public class Position {
 
         return this.x == other.x && this.y == other.y;
     }
-
-
 
     /**
      * Computes the squared Euclidean distance between this {@link Position} and
@@ -96,23 +95,30 @@ public class Position {
         return "(" + x + ", " + y + ")";
     }
 
+    /**
+     * Returns a hash code value for this {@link Position} based on its
+     * {@code x} and {@code y} coordinates.
+     *
+     * @return a hash code value for this position
+     */
     @Override
     public int hashCode() {
         int result = Integer.hashCode(x);
         result = 31 * result + Integer.hashCode(y);
         return result;
     }
-    
+
     /**
-    * Gives the position one step away in the given direction. This position is not
-    * changed. The result is not checked against any maze, so it may lie outside the
-    * grid and the caller must check bounds, for example with the maze's width and height.
-    *
-    * @param dir the direction to step in; must not be {@code null}
-    * @return a new position next to this one
-    * @throws NullPointerException if {@code dir} is {@code null}
-    */
+     * Gives the position one step away in the given direction. This position is not
+     * changed. The result is not checked against any maze, so it may lie outside the
+     * grid and the caller must check bounds, for example with the maze's width and
+     * height.
+     *
+     * @param dir the direction to step in; must not be {@code null}
+     * @return a new position next to this one
+     * @throws NullPointerException if {@code dir} is {@code null}
+     */
     public Position neighbor(Direction dir) {
         return new Position(this.x + dir.dx(), this.y + dir.dy());
-}
+    }
 }

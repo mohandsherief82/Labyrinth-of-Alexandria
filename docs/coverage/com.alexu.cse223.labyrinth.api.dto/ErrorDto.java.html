@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ErrorDto.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.api.dto</a> &gt; <span class="el_source">ErrorDto.java</span></div><h1>ErrorDto.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.api.dto;
+
+import java.time.Instant;
+
+/**
+ * Stub DTO representing a structured error response.
+ * To be used once exception handling is wired to controllers.
+ */
+<span class="nc" id="L9">public class ErrorDto {</span>
+    private Instant timestamp;
+    private int status;
+    private String error;
+    private String message;
+    private String path;
+
+    public Instant getTimestamp() {
+<span class="nc" id="L17">        return timestamp;</span>
+    }
+
+    public void setTimestamp(Instant timestamp) {
+<span class="nc" id="L21">        this.timestamp = timestamp;</span>
+<span class="nc" id="L22">    }</span>
+
+    public int getStatus() {
+<span class="nc" id="L25">        return status;</span>
+    }
+
+    public void setStatus(int status) {
+<span class="nc" id="L29">        this.status = status;</span>
+<span class="nc" id="L30">    }</span>
+
+    public String getError() {
+<span class="nc" id="L33">        return error;</span>
+    }
+
+    public void setError(String error) {
+<span class="nc" id="L37">        this.error = error;</span>
+<span class="nc" id="L38">    }</span>
+
+    public String getMessage() {
+<span class="nc" id="L41">        return message;</span>
+    }
+
+    public void setMessage(String message) {
+<span class="nc" id="L45">        this.message = message;</span>
+<span class="nc" id="L46">    }</span>
+
+    public String getPath() {
+<span class="nc" id="L49">        return path;</span>
+    }
+
+    public void setPath(String path) {
+<span class="nc" id="L53">        this.path = path;</span>
+<span class="nc" id="L54">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

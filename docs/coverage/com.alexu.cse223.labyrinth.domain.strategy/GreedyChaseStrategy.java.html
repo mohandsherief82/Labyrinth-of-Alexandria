@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GreedyChaseStrategy.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.strategy</a> &gt; <span class="el_source">GreedyChaseStrategy.java</span></div><h1>GreedyChaseStrategy.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.strategy;
+
+import com.alexu.cse223.labyrinth.domain.model.MazeReader;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+
+/**
+ * {@link EnemyMovementStrategy} implementation that greedily reduces Manhattan
+ * distance to the hero within sensing radius {@code R} (defined by
+ * {@link #senseRadius}), and falls back to a random valid step otherwise.
+ *
+ * &lt;p&gt;Used for {@code Level#MEDIUM}. The fallback random movement delegates to
+ * {@link RandomWalkStrategy}, avoiding duplicated logic. The strategy is backed
+ * by a seeded {@link com.alexu.cse223.labyrinth.domain.model.RandomSource} so that enemy behaviour is deterministic and
+ * unit-testable.&lt;/p&gt;
+ */
+public class GreedyChaseStrategy implements EnemyMovementStrategy {
+    private final int senseRadius;
+    private final RandomWalkStrategy randomWalk;
+
+    /**
+     * Constructs a greedy chase strategy with the given sensing radius and seed.
+     *
+     * @param r    the sensing radius; the enemy only chases the hero when within
+     *             this distance, otherwise it walks randomly
+     * @param seed the seed used to initialise the underlying random source for
+     *             the fallback random walk; the same seed always produces the
+     *             same sequence of moves
+     */
+<span class="fc" id="L29">    public GreedyChaseStrategy(int r, long seed) {</span>
+<span class="fc" id="L30">        this.senseRadius = r;</span>
+<span class="fc" id="L31">        this.randomWalk = new RandomWalkStrategy(seed);</span>
+<span class="fc" id="L32">    }</span>
+
+    /**
+     * Computes the next {@link Position} for the given {@link com.alexu.cse223.labyrinth.domain.model.Enemy} inside the
+     * {@link MazeReader} relative to {@code heroPosition}.
+     *
+     * @param currEnemyPosition current {@link Position} of the chasing enemy
+     * @param maze         the maze reader used to check walkable cells
+     * @param heroPosition the target {@link Position} the enemy is trying to reach,
+     *                     or {@code null} if unknown or out of range
+     * @return the new {@link Position} of the moved {@link com.alexu.cse223.labyrinth.domain.model.Enemy}, or its current
+     *         {@link Position} if no valid move is available
+     */
+    @Override
+    public Position nextMove(Position currEnemyPosition, MazeReader maze, Position heroPosition) {
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (heroPosition == null) {</span>
+<span class="fc" id="L48">            return currEnemyPosition;</span>
+        }
+
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (currEnemyPosition.getSquareDistance(heroPosition) &gt; senseRadius * senseRadius) {</span>
+<span class="fc" id="L52">            return randomWalk.nextMove(currEnemyPosition, maze, heroPosition);</span>
+        }
+
+<span class="fc" id="L55">        int bestDistance = Integer.MAX_VALUE;</span>
+<span class="fc" id="L56">        Position bestPosition = currEnemyPosition;</span>
+
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        for (int[] direction : CARDINAL_DIRECTIONS) {</span>
+<span class="fc" id="L59">            int nextX = currEnemyPosition.getX() + direction[0];</span>
+<span class="fc" id="L60">            int nextY = currEnemyPosition.getY() + direction[1];</span>
+<span class="fc" id="L61">            Position candidate = new Position(nextX, nextY);</span>
+
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            if (!maze.isWalkable(candidate)) {</span>
+<span class="fc" id="L64">                continue;</span>
+            }
+
+<span class="fc" id="L67">            int newDistance = heroPosition.getManhattanDistance(candidate);</span>
+
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            if (newDistance &lt; bestDistance) {</span>
+<span class="fc" id="L70">                bestDistance = newDistance;</span>
+<span class="fc" id="L71">                bestPosition = candidate;</span>
+            }
+        }
+
+<span class="fc" id="L75">        return bestPosition;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,6 +1,5 @@
 package com.alexu.cse223.labyrinth.domain.strategy;
 
-import com.alexu.cse223.labyrinth.domain.model.Enemy;
 import com.alexu.cse223.labyrinth.domain.model.MazeReader;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
@@ -23,7 +22,7 @@ public class RandomWalkStrategy implements EnemyMovementStrategy {
     /**
      * Constructs a random walk strategy using the given seed.
      *
-     * @param seed the seed used to initialise the underlying random source;
+     * @param seed the seed used to initialize the underlying random source;
      *             the same seed always produces the same sequence of moves
      */
     public RandomWalkStrategy(long seed) {
@@ -40,7 +39,7 @@ public class RandomWalkStrategy implements EnemyMovementStrategy {
     }
 
     /**
-     * Computes the next {@link Position} for the given {@link Enemy} by choosing
+     * Computes the next {@link Position} for the given {@link com.alexu.cse223.labyrinth.domain.model.Enemy} by choosing
      * uniformly at random among legal neighboring positions in the {@link MazeReader}.
      *
      * @param currEnemyPosition current {@link Position} of the chasing enemy

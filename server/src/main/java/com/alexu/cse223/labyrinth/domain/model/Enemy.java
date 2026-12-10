@@ -18,15 +18,6 @@ public class Enemy {
     }
 
     /**
-     * Returns the enemy's current {@link Position} in the {@link MazeReader}.
-     *
-     * @return the current {@link Position} of this {@link Enemy}
-     */
-    public Position getPosition() {
-        return this.position;
-    }
-
-    /**
      * Updates this enemy's {@link Position} by delegating move selection to its
      * current {@link EnemyMovementStrategy}.
      *

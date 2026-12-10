@@ -1,4 +1,5 @@
 package com.alexu.cse223.labyrinth.domain.model.cells;
+
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.Hero;
 
@@ -14,13 +15,12 @@ public abstract class BaseCell implements Cell {
      *
      * @param location the position of the cell in the maze
      */
-    public BaseCell(Position location) { this.location = location; }
+    public BaseCell(Position location) {
+        this.location = location;
+    }
 
-    @Override public Position getPosition() { return location; }
-
-    @Override public boolean isWalkable() { return true; }
-
-    @Override public boolean allowsEnemy() { return true; }
-
-    @Override public void playerEffect(Hero player) { }
+    @Override
+    public Position getPosition() {
+        return location;
+    }
 }

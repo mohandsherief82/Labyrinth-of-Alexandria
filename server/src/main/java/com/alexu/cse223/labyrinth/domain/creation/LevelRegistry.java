@@ -1,5 +1,6 @@
 package com.alexu.cse223.labyrinth.domain.creation;
 
+import com.alexu.cse223.labyrinth.domain.creation.factories.LevelContentFactory;
 import com.alexu.cse223.labyrinth.domain.model.Level;
 
 /**

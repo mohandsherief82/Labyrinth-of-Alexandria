@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TextMazeAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.adapter</a> &gt; <span class="el_source">TextMazeAdapter.java</span></div><h1>TextMazeAdapter.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.adapter;
+
+import com.alexu.cse223.labyrinth.domain.creation.MazeBuilder;
+import com.alexu.cse223.labyrinth.domain.model.cells.*;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Adapts a plain text into a maze.
+ */
+<span class="fc" id="L17">public class TextMazeAdapter implements MazeFormatAdapter {</span>
+    
+
+    /**
+     * Parses text into a maze.
+     *
+     * @param source a path pointing to the text maze file
+     * @return valid maze
+     * @throws IllegalArgumentException if source is not a valid text maze
+     */
+    @Override
+    public Maze load(Object source){
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        if (!(source instanceof Path path)){</span>
+<span class="fc" id="L30">            throw new IllegalArgumentException(&quot;Text maze source must be a path&quot;);</span>
+        }
+
+        List&lt;String&gt; lines;
+        try{
+<span class="fc" id="L35">            lines = Files.readString(path).lines().toList();</span>
+
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">            if (lines.isEmpty()) {</span>
+<span class="nc" id="L38">                throw new IllegalArgumentException(&quot;Text maze file must not be blank&quot;);</span>
+            }
+        }
+<span class="fc" id="L41">        catch (IOException e) {</span>
+<span class="fc" id="L42">            throw new IllegalArgumentException(&quot;Can't read maze file: &quot; , e);</span>
+<span class="fc" id="L43">        }</span>
+
+<span class="fc" id="L45">        int height = lines.size();</span>
+<span class="fc" id="L46">        int width = lines.get(0).length();</span>
+
+<span class="fc" id="L48">        MazeBuilder builder = new MazeBuilder().setDimensions(width, height);</span>
+<span class="fc" id="L49">        Map&lt;Character, Position&gt; unpaired = new HashMap&lt;&gt;();</span>
+
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        for (int y = 0; y &lt; height; y++){</span>
+<span class="fc" id="L52">            String row = lines.get(y);</span>
+
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">            if (row.length() != width){</span>
+<span class="nc" id="L55">                throw new IllegalArgumentException(&quot;Row &quot; + y + &quot; length does not match width &quot; + width);</span>
+            }
+
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            for (int x = 0; x &lt; width; x++){</span>
+<span class="fc" id="L59">                char ch = row.charAt(x);</span>
+<span class="fc" id="L60">                Position pos = new Position(x, y);</span>
+
+<span class="fc bfc" id="L62" title="All 2 branches covered.">                if (Character.isDigit(ch)) {</span>
+<span class="fc" id="L63">                    addLoophole(builder, unpaired, ch, pos);</span>
+                }
+                else{
+<span class="fc" id="L66">                    builder.setCell(createCell(ch, pos));</span>
+                }
+            }
+        }
+
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (!unpaired.isEmpty()){</span>
+<span class="fc" id="L72">            throw new IllegalArgumentException(&quot;Loophole without a partner: &quot; + unpaired.keySet());</span>
+        }
+
+<span class="fc" id="L75">        return builder.build();</span>
+    }
+
+
+    static Cell createCell(char ch, Position pos){
+<span class="pc bpc" id="L80" title="3 of 6 branches missed.">        if ( (ch == '#') || (ch &gt;= '\u2500' &amp;&amp; ch &lt;= '\u257F') ){      // walls can be # or unicode lines</span>
+<span class="fc" id="L81">            return new Wall(pos);</span>
+        }
+
+<span class="pc bpc" id="L84" title="1 of 5 branches missed.">        switch (ch) {</span>
+            case ' ':
+            case '.':
+<span class="fc" id="L87">                return new Floor(pos); // path can be space or .</span>
+
+            case 'S':
+<span class="fc" id="L90">                return new Entrance(pos);</span>
+
+            case 'E':
+<span class="fc" id="L93">                return new Exit(pos);</span>
+
+            case 'W':
+<span class="fc" id="L96">                return new Well(pos);</span>
+
+            default:
+<span class="nc" id="L99">                throw new IllegalArgumentException(&quot;Unknown cell symbol: &quot; + ch);</span>
+        }
+    }
+
+    // first occurrence waits in the Map&lt;&gt; and second occurrence pairs both ends
+    private void addLoophole(MazeBuilder builder, Map&lt;Character, Position&gt; unpaired, char digit, Position pos){
+<span class="fc" id="L105">        Position other = unpaired.remove(digit);</span>
+
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        if (other == null){</span>
+<span class="fc" id="L108">            unpaired.put(digit, pos);       //add it to the map if not paired</span>
+<span class="fc" id="L109">            return;</span>
+        }
+
+<span class="fc" id="L112">        builder.setCell(new Loophole(pos, other));</span>
+<span class="fc" id="L113">        builder.setCell(new Loophole(other, pos));</span>
+<span class="fc" id="L114">        builder.addLoopholePair(pos, other);</span>
+<span class="fc" id="L115">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

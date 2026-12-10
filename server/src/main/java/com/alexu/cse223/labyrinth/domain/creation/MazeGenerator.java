@@ -5,12 +5,11 @@ import com.alexu.cse223.labyrinth.domain.model.Direction;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
-
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Generates deterministic solvable maze using randomized DFS and a RandomSource.
+ * Generates deterministic solvable mazes using randomized DFS and a RandomSource.
  */
 public class MazeGenerator {
 
@@ -21,53 +20,46 @@ public class MazeGenerator {
      *
      * @param random deterministic random source used for making path and exit,entry and other special cells placement
      */
-    public MazeGenerator(RandomSource random){
+    public MazeGenerator(RandomSource random) {
         this.random = random;
     }
 
-    /**
+     /**
      * Generates a valid solvable maze of the requested dimensions.
      *
      * @param width  number of columns (between 8 and 40)
      * @param height number of rows (between 8 and 40)
-     * @return a generated and vali Maze
+     * @return a generated valid Maze
      */
-    public Maze generate(int width, int height){
+    public Maze generate(int width, int height) {
         MazeBuilder builder = new MazeBuilder().setDimensions(width, height);
-        MazeSize size = MazeSize.fromDimensions(width, height);
+        MazeSize size = MazeSize.fromDimensions(width, height); // size to determine number of wells,loopholes,exits
 
         boolean[][] walkable = new boolean[width][height];
 
         makePath(1, 1, width, height, walkable);
 
-        List<Position> openBorder = findBorderGates(width, height, walkable);
-        Position entrance = pickEntrance(openBorder);  
+        List<Position> openBorder = findBorderGates(width, height, walkable);   //find border to place exit and enterance
 
-
+        Position entrance = pickEntrance(openBorder);
         List<Position> exits = pickFarthestExits(openBorder, entrance, size.getExitCount());
+
         List<Position> openFloors = new ArrayList<>();
 
-        for (int x = 0; x < width; x++){
-            for (int y = 0; y < height; y++){
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
                 Position pos = new Position(x, y);
                 Cell cell;
 
-                if (pos.equals(entrance)){
-                    cell = new Entrance(pos);
-                }
+                if (pos.equals(entrance)) { cell = new Entrance(pos); }
+                else if (exits.contains(pos)) { cell = new Exit(pos); }
 
-                else if (exits.contains(pos)){
-                    cell = new Exit(pos);
-                }
-
-                else if (walkable[x][y]){
+                else if (walkable[x][y]) {
                     cell = new Floor(pos);
                     openFloors.add(pos);
                 }
 
-                else{
-                    cell = new Wall(pos);
-                }
+                else { cell = new Wall(pos); }
 
                 builder.setCell(cell);
             }
@@ -75,11 +67,12 @@ public class MazeGenerator {
 
         placeWellsAndLoopholes(builder, openFloors, size);
 
+        builder.connectEnemyRegions();      // break walls so enemy can reach any cell
+
         return builder.build();
     }
 
-
-    private void makePath(int x, int y, int width, int height, boolean[][] walkable){
+    private void makePath(int x, int y, int width, int height, boolean[][] walkable) {
         walkable[x][y] = true;
 
         Direction[] dirs = Direction.values();
@@ -91,44 +84,42 @@ public class MazeGenerator {
 
             boolean insideGrid = (nx > 0) && (nx < width - 1) && (ny > 0) && (ny < height - 1);
 
-            if (insideGrid && !walkable[nx][ny]) {          // no loops are allowed so no 2 paths join
+            if (insideGrid && !walkable[nx][ny]) {          // no loops are allowed so no 2 paths join (before breaking walls)
                 walkable[x + dir.dx()][y + dir.dy()] = true;    // the cell between them
                 makePath(nx, ny, width, height, walkable);
             }
         }
     }
-    
 
-    private void shuffleDirections(Direction[] dirs){
-        for (int i = dirs.length - 1; i > 0; i--){
-
+    private void shuffleDirections(Direction[] dirs) {
+        for (int i = dirs.length - 1; i > 0; i--) {
             int randIndex = random.nextInt(i + 1);
+
             Direction temp = dirs[i];
             dirs[i] = dirs[randIndex];
             dirs[randIndex] = temp;
         }
     }
 
-
-    private List<Position> findBorderGates(int width, int height, boolean[][] walkable){
+    private List<Position> findBorderGates(int width, int height, boolean[][] walkable) {
         List<Position> openBorder = new ArrayList<>();
 
-        for (int x = 1; x < width - 1; x++){
-            if (walkable[x][1]){
+        for (int x = 1; x < width - 1; x++) {
+            if (walkable[x][1]) {
                 openBorder.add(new Position(x, 0));
             }
 
-            if (walkable[x][height - 2]){
+            if (walkable[x][height - 2]) {
                 openBorder.add(new Position(x, height - 1));
             }
         }
 
-        for (int y = 1; y < height - 1; y++){
-            if (walkable[1][y]){
+        for (int y = 1; y < height - 1; y++) {
+            if (walkable[1][y]) {
                 openBorder.add(new Position(0, y));
             }
 
-            if (walkable[width - 2][y]){
+            if (walkable[width - 2][y]) {
                 openBorder.add(new Position(width - 1, y));
             }
         }
@@ -136,32 +127,31 @@ public class MazeGenerator {
         return openBorder;
     }
 
-
-    private Position pickEntrance(List<Position> openBorder){
+    private Position pickEntrance(List<Position> openBorder) {
         return openBorder.get(random.nextInt(openBorder.size()));
     }
 
-
-    private List<Position> pickFarthestExits(List<Position> openBorder, Position entrance, int exitCount){
+    private List<Position> pickFarthestExits(List<Position> openBorder, Position entrance, int exitCount) {
         Position farthest = null;
         Position secondFarthest = null;
 
         int maxDist = -1;
         int secondMaxDist = -1;
 
-        for (Position pos : openBorder){
-            if (pos.equals(entrance)){
+        for (Position pos : openBorder) {
+            if (pos.equals(entrance)) {
                 continue;
             }
 
             int dist = entrance.getManhattanDistance(pos);
-            if (dist > maxDist){
+
+            if (dist > maxDist) {
                 secondFarthest = farthest;
                 secondMaxDist = maxDist;
                 farthest = pos;
                 maxDist = dist;
             }
-            else if (dist > secondMaxDist){
+            else if (dist > secondMaxDist) {
                 secondFarthest = pos;
                 secondMaxDist = dist;
             }
@@ -177,13 +167,15 @@ public class MazeGenerator {
         return exits;
     }
 
-
-    private void placeWellsAndLoopholes(MazeBuilder builder, List<Position> openFloors, MazeSize size){ 
-        for (int i = 0; i < size.getWellCount() && !openFloors.isEmpty(); i++){
+    /**
+     * Places wells and loopholes randomly on all available floors.
+     */
+    private void placeWellsAndLoopholes(MazeBuilder builder, List<Position> openFloors, MazeSize size) {
+        for (int i = 0; i < size.getWellCount() && !openFloors.isEmpty(); i++) {
             builder.setCell(new Well(takeRandomFloor(openFloors)));
         }
 
-        for (int i = 0; i < size.getLoopholePairs() && openFloors.size() >= 2; i++){
+        for (int i = 0; i < size.getLoopholePairs() && openFloors.size() >= 2; i++) {
             Position a = takeRandomFloor(openFloors);
             Position b = takeRandomFloor(openFloors);
 
@@ -193,8 +185,7 @@ public class MazeGenerator {
         }
     }
 
-
-    private Position takeRandomFloor(List<Position> openFloors){
+    private Position takeRandomFloor(List<Position> openFloors) {
         return openFloors.remove(random.nextInt(openFloors.size()));
     }
 }

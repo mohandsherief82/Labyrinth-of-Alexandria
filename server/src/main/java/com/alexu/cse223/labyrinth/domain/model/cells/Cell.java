@@ -1,7 +1,8 @@
 package com.alexu.cse223.labyrinth.domain.model.cells;
 
-import com.alexu.cse223.labyrinth.domain.model.Hero;
+import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.Hero;
 
 /**
  * One square of the labyrinth grid. A cell knows where it is, who may enter it
@@ -19,7 +20,7 @@ public interface Cell {
      * @return {@code true} if the hero may enter, {@code false} if a move here
      *         must be rejected
      */
-    boolean isWalkable();
+    default boolean isWalkable() { return true; }
 
     /**
      * Tells whether an enemy may move onto this cell.
@@ -27,7 +28,7 @@ public interface Cell {
      * @return {@code true} if enemies may enter; {@code false} for walls, wells
      *         and loopholes
      */
-    boolean allowsEnemy();
+    default boolean allowsEnemy() { return true; }
 
     /**
      * Gives the location of this cell in the maze.
@@ -37,12 +38,13 @@ public interface Cell {
     Position getPosition();
 
     /**
-     * Gives the name of this cell's type, for describing the maze to clients.
+     * Gives the type of this cell, for describing the maze to clients.
      *
-     * @return one of {@code "WALL"}, {@code "FLOOR"}, {@code "ENTRANCE"},
-     *         {@code "EXIT"}, {@code "WELL"} or {@code "LOOPHOLE"}
+     * @return one of {@link CellType#WALL}, {@link CellType#FLOOR},
+     *         {@link CellType#ENTRANCE}, {@link CellType#EXIT},
+     *         {@link CellType#WELL} or {@link CellType#LOOPHOLE}
      */
-    String getType();
+    CellType getType();
 
     /**
      * Applies this cell's effect to a hero who has just moved onto it. The
@@ -51,7 +53,5 @@ public interface Cell {
      *
      * @param player the hero who arrived; must not be {@code null}
      */
-    void playerEffect(Hero player);
+    default void playerEffect(Hero player) {}
 }
-
-

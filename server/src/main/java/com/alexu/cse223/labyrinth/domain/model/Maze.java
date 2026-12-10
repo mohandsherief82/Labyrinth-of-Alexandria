@@ -1,6 +1,7 @@
 package com.alexu.cse223.labyrinth.domain.model;
 
 import com.alexu.cse223.labyrinth.domain.model.cells.Cell;
+import lombok.Getter;
 
 import java.util.List;
 import java.util.Map;
@@ -11,10 +12,38 @@ import java.util.Map;
  * Contains a fixed grid of cells, the entrance and the loophole pairs.
  */
 public final class Maze implements MazeReader{
+    /**
+     * -- GETTER --
+     *  Returns the number of columns.
+     *
+     * @return the maze width (between 8 and 40)
+     */
+    @Getter
     private final int width;
+    /**
+     * -- GETTER --
+     *  Returns the number of rows.
+     *
+     * @return the grid height (between 8 and 40)
+     */
+    @Getter
     private final int height;
     private final Cell[][] cells;
+    /**
+     * -- GETTER --
+     *  Returns the entrance of this maze.
+     *
+     * @return the entrance position
+     */
+    @Getter
     private final Position entrance;
+    /**
+     * -- GETTER --
+     *  Returns a list of all exit positions in this maze.
+     *
+     * @return list of exit positions
+     */
+    @Getter
     private final List<Position> exits;
     private final Map<Position, Position> loopholePairs;
 
@@ -31,8 +60,10 @@ public final class Maze implements MazeReader{
     public Maze(int width, int height, Cell[][] cells, Position entrance, List<Position> exits, Map<Position, Position> loopholePairs){
         this.width = width;
         this.height = height;
+
         this.entrance = entrance;
         this.exits = List.copyOf(exits);
+
         this.loopholePairs = Map.copyOf(loopholePairs);
         this.cells = new Cell[width][];
 
@@ -49,7 +80,7 @@ public final class Maze implements MazeReader{
      * @throws IllegalArgumentException if position is outside the maze
      */
     public Cell getCell(Position pos){
-        if(!isInside(pos)){
+        if(!this.isInside(pos)){
             throw new IllegalArgumentException("Position outside the maze: " + pos);
         }
 
@@ -64,9 +95,8 @@ public final class Maze implements MazeReader{
      */
     @Override
     public boolean isWalkable(Position pos){
-        return isInside(pos) && getCell(pos).isWalkable();
+        return getCell(pos).isWalkable();
     }
-
 
     /**
      * Returns the paired partner position for a loophole cell.
@@ -79,42 +109,11 @@ public final class Maze implements MazeReader{
     }
 
     /**
-     * Returns the entrance of this maze.
-     *
-     * @return the entrance position
+     * Checks if a position is inside the maze or not
+     * @param pos {@code Position} to check
+     * @return the status whether the position is inside the cell or not
      */
-    public Position getEntrance(){
-        return entrance;
-    }
-
-    /**
-     * Returns a list of all exit positions in this maze.
-     *
-     * @return list of exit positions
-     */
-    public List<Position> getExits() {
-        return exits;
-    }
-
-    /**
-     * Returns the number of columns.
-     * 
-     * @return the maze width (between 8 and 40)
-     */
-    public int getWidth(){
-        return width;
-    }
-    
-    /**
-     * Returns the number of rows.
-     * 
-     * @return the grid height (between 8 and 40)
-     */
-    public int getHeight(){
-        return height;
-    }
-
-    private boolean isInside(Position pos){
-        return ( (pos.getX() >= 0) && (pos.getX() < width) ) && ( (pos.getY() >= 0) && (pos.getY() < height) );
+    public boolean isInside(Position pos){
+        return ( pos != null && (pos.getX() >= 0) && (pos.getX() < width) ) && ( (pos.getY() >= 0) && (pos.getY() < height) );
     }
 }

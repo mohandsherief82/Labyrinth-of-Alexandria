@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JsonMazeAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.adapter</a> &gt; <span class="el_source">JsonMazeAdapter.java</span></div><h1>JsonMazeAdapter.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.adapter;
+
+import java.io.IOException;
+import java.nio.file.Path;
+
+import com.alexu.cse223.labyrinth.domain.creation.MazeBuilder;
+import com.alexu.cse223.labyrinth.domain.model.cells.*;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+/**
+ * Adapts a JSON into maze.
+ */
+<span class="fc" id="L16">public class JsonMazeAdapter implements MazeFormatAdapter {</span>
+
+<span class="fc" id="L18">    private final ObjectMapper objectMapper = new ObjectMapper();</span>
+
+    /**
+     * Parses JSON string into a maze.
+     *
+     * @param source JSON file with (width, height, rows and optional loopholes)
+     * @return the maze
+     * @throws IllegalArgumentException if soruce is invalid JSON or missing required fields
+     */
+    @Override
+    public Maze load(Object source) {
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        if (!(source instanceof Path path)) {</span>
+<span class="fc" id="L30">            throw new IllegalArgumentException(&quot;JSON maze source must be a path&quot;);</span>
+        }
+
+        JsonNode root;
+        try{
+<span class="fc" id="L35">            root = objectMapper.readTree(path.toFile());</span>
+        }
+<span class="fc" id="L37">        catch (IOException e) {</span>
+<span class="fc" id="L38">            throw new IllegalArgumentException(&quot;Can't read or parse JSON maze file&quot;, e);</span>
+<span class="fc" id="L39">        }</span>
+
+<span class="fc" id="L41">        int width = root.path(&quot;width&quot;).asInt();         //if it's missing from the JSON it will return 0 and setDimensions will handle it</span>
+<span class="fc" id="L42">        int height = root.path(&quot;height&quot;).asInt();</span>
+<span class="fc" id="L43">        JsonNode rows = root.path(&quot;rows&quot;);</span>
+
+<span class="pc bpc" id="L45" title="2 of 4 branches missed.">        if (!rows.isArray() || rows.size() != height) {</span>
+<span class="nc" id="L46">            throw new IllegalArgumentException(&quot;Rows count must match height &quot; + height);</span>
+        }
+        
+<span class="fc" id="L49">        MazeBuilder builder = new MazeBuilder().setDimensions(width, height);</span>
+
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        for (int y = 0; y &lt; height; y++) {</span>
+<span class="fc" id="L52">            String row = rows.get(y).asText();</span>
+
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">            if (row.length() != width) {</span>
+<span class="nc" id="L55">                throw new IllegalArgumentException(&quot;Row &quot; + y + &quot; length does not match width &quot; + width);</span>
+            }
+
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            for (int x = 0; x &lt; width; x++) {</span>
+<span class="fc" id="L59">                builder.setCell(TextMazeAdapter.createCell(row.charAt(x), new Position(x, y)));</span>
+            }
+        }
+
+<span class="fc" id="L63">        JsonNode loopholes = root.get(&quot;loopholes&quot;);</span>
+<span class="pc bpc" id="L64" title="2 of 4 branches missed.">        if (loopholes != null &amp;&amp; loopholes.isArray()) {     //if loopholes is null then skip this that's why it's optional</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">            for (JsonNode pair : loopholes) {</span>
+
+<span class="fc" id="L67">                Position a = readPosition(pair.get(&quot;a&quot;));</span>
+<span class="fc" id="L68">                Position b = readPosition(pair.get(&quot;b&quot;));</span>
+
+<span class="fc" id="L70">                builder.setCell(new Loophole(a, b));</span>
+<span class="fc" id="L71">                builder.setCell(new Loophole(b, a));</span>
+<span class="fc" id="L72">                builder.addLoopholePair(a, b);</span>
+<span class="fc" id="L73">            }</span>
+        }
+
+<span class="fc" id="L76">        return builder.build();</span>
+    }
+
+    private Position readPosition(JsonNode node) {
+<span class="fc" id="L80">        int x = node.get(&quot;x&quot;).asInt();</span>
+<span class="fc" id="L81">        int y = node.get(&quot;y&quot;).asInt();</span>
+
+<span class="fc" id="L83">        return new Position(x, y);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,4 +1,6 @@
 package com.alexu.cse223.labyrinth.domain.model.cells;
+
+import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 
 /** An open cell with no effect of its own. */
@@ -9,7 +11,12 @@ public final class Floor extends BaseCell {
      *
      * @param pos the position of the floor cell
      */
-    public Floor(Position pos) { super(pos); }
+    public Floor(Position pos) {
+        super(pos);
+    }
 
-    @Override public String getType() { return "FLOOR"; }
+    @Override
+    public CellType getType() {
+        return CellType.FLOOR;
+    }
 }

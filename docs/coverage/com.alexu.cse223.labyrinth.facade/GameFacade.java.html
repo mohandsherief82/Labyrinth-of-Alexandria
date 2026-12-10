@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameFacade.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.facade</a> &gt; <span class="el_source">GameFacade.java</span></div><h1>GameFacade.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.facade;
+
+import com.alexu.cse223.labyrinth.api.dto.*;
+import com.alexu.cse223.labyrinth.domain.model.Level;
+import org.springframework.stereotype.Service;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Application facade serving as the single entry point from the REST layer into the game domain.
+ * Coordinates session lifecycle, turn execution, and HUD/DTO projection so controllers never
+ * interact directly with the engine, maze, or event bus.
+ */
+@Service
+<span class="nc" id="L18">public class GameFacade {</span>
+
+    // ==================== MOCK GAME DATA ====================
+    // Hardcoded in-memory game state until GameEngine, GameRegistry, and HudProjector are made.
+    
+<span class="nc" id="L23">    private Map&lt;String, GameStateDto&gt; mockGames = new HashMap&lt;&gt;();</span>
+
+<span class="nc" id="L25">    private String[][] SAMPLE_GRID = {</span>
+            {&quot;WALL&quot;, &quot;WALL&quot;,     &quot;WALL&quot;,  &quot;WALL&quot;,     &quot;WALL&quot;,  &quot;WALL&quot;,  &quot;WALL&quot;,  &quot;WALL&quot;},
+            {&quot;WALL&quot;, &quot;ENTRANCE&quot;, &quot;FLOOR&quot;, &quot;FLOOR&quot;,    &quot;FLOOR&quot;, &quot;FLOOR&quot;, &quot;FLOOR&quot;, &quot;WALL&quot;},
+            {&quot;WALL&quot;, &quot;FLOOR&quot;,    &quot;WALL&quot;,  &quot;FLOOR&quot;,    &quot;WELL&quot;,  &quot;FLOOR&quot;, &quot;FLOOR&quot;, &quot;WALL&quot;},
+            {&quot;WALL&quot;, &quot;FLOOR&quot;,    &quot;FLOOR&quot;, &quot;FLOOR&quot;,    &quot;WALL&quot;,  &quot;FLOOR&quot;, &quot;FLOOR&quot;, &quot;WALL&quot;},
+            {&quot;WALL&quot;, &quot;FLOOR&quot;,    &quot;WALL&quot;,  &quot;LOOPHOLE&quot;, &quot;FLOOR&quot;, &quot;FLOOR&quot;, &quot;FLOOR&quot;, &quot;WALL&quot;},
+            {&quot;WALL&quot;, &quot;FLOOR&quot;,    &quot;FLOOR&quot;, &quot;FLOOR&quot;,    &quot;FLOOR&quot;, &quot;FLOOR&quot;, &quot;FLOOR&quot;, &quot;WALL&quot;},
+            {&quot;WALL&quot;, &quot;FLOOR&quot;,    &quot;FLOOR&quot;, &quot;LOOPHOLE&quot;, &quot;FLOOR&quot;, &quot;FLOOR&quot;, &quot;EXIT&quot;,  &quot;WALL&quot;},
+            {&quot;WALL&quot;, &quot;WALL&quot;,     &quot;WALL&quot;,  &quot;WALL&quot;,     &quot;WALL&quot;,  &quot;WALL&quot;,  &quot;WALL&quot;,  &quot;WALL&quot;}
+    };
+
+<span class="nc" id="L36">    private List&lt;PositionDto&gt; ENEMIES = List.of(</span>
+            new PositionDto(5, 5),
+            new PositionDto(2, 6)
+    );
+
+<span class="nc" id="L41">    private List&lt;PositionDto&gt; GEMS = List.of(</span>
+            new PositionDto(3, 2)
+    );
+
+    private GameStateDto buildState(String id, Level level, PositionDto hero, List&lt;String&gt; events) {
+        
+<span class="nc" id="L47">        HudDto hud = new HudDto(3, hero, 1, 45.0, 0, level);</span>
+
+<span class="nc" id="L49">        return new GameStateDto(</span>
+                id,
+                &quot;IN_PROGRESS&quot;,
+                level,
+                8,
+                8,
+                SAMPLE_GRID,
+                hero,
+                ENEMIES,
+                GEMS,
+                hud,
+                events
+        );
+    }
+
+    // ==================== END MOCK GAME DATA ====================
+
+
+    /**
+     * Returns summary metadata for all mazes currently registered in the catalogue.
+     *
+     * @return list of available {@link MazeSummaryDto} entries; never {@code null}
+     */
+    public List&lt;MazeSummaryDto&gt; listMazes() {
+<span class="nc" id="L73">        return List.of(new MazeSummaryDto(&quot;maze-1&quot;, &quot;Kom El-Shoqafa&quot;, 8, 8));</span>
+    }
+
+    /**
+     * Initializes and registers a new game session using the requested maze and difficulty level.
+     *
+     * @param req start-game parameters including maze ID, difficulty level, and optional seed
+     * @return the newly created {@link GameStateDto} positioned at the maze entrance
+     */
+    public GameStateDto startGame(StartGameRequestDto req) {
+<span class="nc" id="L83">        String id = UUID.randomUUID().toString();</span>
+<span class="nc" id="L84">        GameStateDto initial = buildState(id, req.level(), new PositionDto(1, 1), List.of());</span>
+<span class="nc" id="L85">        mockGames.put(id, initial);</span>
+<span class="nc" id="L86">        return initial;</span>
+    }
+
+    /**
+     * Fetches the current state snapshot of a registered game session.
+     *
+     * @param id unique id of the game session
+     * @return the {@link GameStateDto} for {@code id}
+     */
+    public GameStateDto getGame(String id) {
+<span class="nc" id="L96">        return mockGames.get(id);</span>
+    }
+
+    /**
+     * Applies one hero movement step in the specified direction and returns the resulting game state.
+     *
+     * @param id  unique id of the active game session
+     * @param req movement payload containing the cardinal direction ({@code UP}, {@code DOWN}, {@code LEFT}, {@code RIGHT})
+     * @return updated {@link GameStateDto} reflecting the hero's new position and emitted turn events
+     */
+    public GameStateDto move(String id, MoveRequestDto req) {
+<span class="nc" id="L107">        GameStateDto current = mockGames.get(id);</span>
+<span class="nc" id="L108">        PositionDto pos = current.heroPosition();</span>
+
+<span class="nc bnc" id="L110" title="All 5 branches missed.">        PositionDto next = switch (req.direction()) {</span>
+<span class="nc" id="L111">            case &quot;UP&quot;    -&gt; new PositionDto(pos.x(), pos.y() - 1);</span>
+<span class="nc" id="L112">            case &quot;DOWN&quot;  -&gt; new PositionDto(pos.x(), pos.y() + 1);</span>
+<span class="nc" id="L113">            case &quot;LEFT&quot;  -&gt; new PositionDto(pos.x() - 1, pos.y());</span>
+<span class="nc" id="L114">            case &quot;RIGHT&quot; -&gt; new PositionDto(pos.x() + 1, pos.y());</span>
+<span class="nc" id="L115">            default      -&gt; pos;</span>
+        };
+
+<span class="nc" id="L118">        GameStateDto updated = buildState(id, current.level(), next, List.of(&quot;HeroMoved&quot;));</span>
+<span class="nc" id="L119">        mockGames.put(id, updated);</span>
+<span class="nc" id="L120">        return updated;</span>
+    }
+
+    /**
+     * Retrieves the latest HUD projection for the specified game session.
+     *
+     * @param id unique id of the game session
+     * @return the session's current {@link HudDto}
+     */
+    public HudDto getHud(String id) {
+<span class="nc" id="L130">        return mockGames.get(id).hud();</span>
+    }
+
+    /**
+     * Resets an existing game session back to the entrance with initial lives and empty turn events.
+     *
+     * @param id unique id of the game session to restart
+     * @return the reset {@link GameStateDto}
+     */
+    public GameStateDto restart(String id) {
+<span class="nc" id="L140">        GameStateDto current = mockGames.get(id);</span>
+<span class="nc" id="L141">        GameStateDto reset = buildState(id, current.level(), new PositionDto(1, 1), List.of());</span>
+<span class="nc" id="L142">        mockGames.put(id, reset);</span>
+<span class="nc" id="L143">        return reset;</span>
+    }
+
+    /**
+     * Removes a game session from active storage.
+     *
+     * @param id unique id of the game session to delete
+     */
+    public void delete(String id) {
+<span class="nc" id="L152">        mockGames.remove(id);</span>
+<span class="nc" id="L153">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.api</a> &gt; <span class="el_source">GameController.java</span></div><h1>GameController.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.api;
+
+import com.alexu.cse223.labyrinth.api.dto.*;
+import com.alexu.cse223.labyrinth.facade.GameFacade;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * REST controller exposing the game API under {@code /api}. Delegates all operations to {@link GameFacade} 
+ * to keep the presentation layer thin and decoupled from domain logic.
+ */
+@RestController
+@CrossOrigin(origins = &quot;http://localhost:4200&quot;)
+@RequestMapping(&quot;/api&quot;)
+public class GameController {
+
+    private final GameFacade gameFacade;
+
+    /**
+     * Constructs the controller with the required {@link GameFacade} entry point.
+     *
+     * @param gameFacade the application facade coordinating game sessions and turns.
+     */
+<span class="nc" id="L27">    public GameController(GameFacade gameFacade) {</span>
+<span class="nc" id="L28">        this.gameFacade = gameFacade;</span>
+<span class="nc" id="L29">    }</span>
+
+    /**
+     * Lists all mazes available in the catalogue so the client can present a selection menu.
+     *
+     * @return HTTP {@code 200 OK} with the list of {@link MazeSummaryDto} entries (empty if none are registered)
+     */
+    @GetMapping(&quot;/mazes&quot;)
+    public ResponseEntity&lt;List&lt;MazeSummaryDto&gt;&gt; listMazes() {
+<span class="nc" id="L38">        return ResponseEntity.ok(gameFacade.listMazes());</span>
+    }
+
+    /**
+     * Creates and initializes a new game session for the requested maze and difficulty level.
+     *
+     * @param request payload containing player name, maze identifier, difficulty level, and optional RNG seed
+     * @return HTTP {@code 201 Created} with the initial {@link GameStateDto}
+     */
+    @PostMapping(&quot;/games&quot;)
+    public ResponseEntity&lt;GameStateDto&gt; startGame(@RequestBody StartGameRequestDto request) {
+<span class="nc" id="L49">        return ResponseEntity.status(HttpStatus.CREATED).body(gameFacade.startGame(request));</span>
+    }
+
+    /**
+     * Retrieves the current snapshot of an existing game session.
+     *
+     * @param id unique id of the game session
+     * @return HTTP {@code 200 OK} with the session's {@link GameStateDto}
+     */
+    @GetMapping(&quot;/games/{id}&quot;)
+    public ResponseEntity&lt;GameStateDto&gt; getGame(@PathVariable String id) {
+<span class="nc" id="L60">        return ResponseEntity.ok(gameFacade.getGame(id));</span>
+    }
+
+    /**
+     * Executes one player turn by moving the hero in the requested cardinal direction.
+     *
+     * @param id      unique identifier of the active game session
+     * @param request payload specifying the hero's movement direction
+     * @return HTTP {@code 200 OK} with the updated {@link GameStateDto} and turn events
+     */
+    @PostMapping(&quot;/games/{id}/moves&quot;)
+    public ResponseEntity&lt;GameStateDto&gt; move(@PathVariable String id, @RequestBody MoveRequestDto request) {
+<span class="nc" id="L72">        return ResponseEntity.ok(gameFacade.move(id, request));</span>
+    }
+
+    /**
+     * Retrieves the latest Heads-Up Display snapshot for a game session.
+     *
+     * @param id unique identifier of the game session
+     * @return HTTP {@code 200 OK} with the projected {@link HudDto}
+     */
+    @GetMapping(&quot;/games/{id}/hud&quot;)
+    public ResponseEntity&lt;HudDto&gt; getHud(@PathVariable String id) {
+<span class="nc" id="L83">        return ResponseEntity.ok(gameFacade.getHud(id));</span>
+    }
+
+    /**
+     * Resets an existing game session back to its initial state at the maze entrance.
+     *
+     * @param id unique identifier of the game session to restart
+     * @return HTTP {@code 200 OK} with the reset {@link GameStateDto}
+     */
+    @PostMapping(&quot;/games/{id}/restart&quot;)
+    public ResponseEntity&lt;GameStateDto&gt; restart(@PathVariable String id) {
+<span class="nc" id="L94">        return ResponseEntity.ok(gameFacade.restart(id));</span>
+    }
+
+    /**
+     * Deletes an existing game session from active storage.
+     *
+     * @param id unique identifier of the game session to delete
+     * @return HTTP {@code 204 No Content} once the session is removed
+     */
+    @DeleteMapping(&quot;/games/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; delete(@PathVariable String id) {
+<span class="nc" id="L105">        gameFacade.delete(id);</span>
+<span class="nc" id="L106">        return ResponseEntity.noContent().build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

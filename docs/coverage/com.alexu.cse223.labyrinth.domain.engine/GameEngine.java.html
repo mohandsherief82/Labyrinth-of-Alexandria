@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameEngine.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.engine</a> &gt; <span class="el_source">GameEngine.java</span></div><h1>GameEngine.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.engine;
+
+import com.alexu.cse223.labyrinth.domain.events.Event;
+import com.alexu.cse223.labyrinth.domain.events.EnemyHit;
+import com.alexu.cse223.labyrinth.domain.events.EventPublisher;
+import com.alexu.cse223.labyrinth.domain.events.GemCollected;
+import com.alexu.cse223.labyrinth.domain.events.GemSpawned;
+import com.alexu.cse223.labyrinth.domain.events.LoopholeEvent;
+import com.alexu.cse223.labyrinth.domain.events.Lost;
+import com.alexu.cse223.labyrinth.domain.events.Moved;
+import com.alexu.cse223.labyrinth.domain.events.Result;
+import com.alexu.cse223.labyrinth.domain.events.WellEvent;
+import com.alexu.cse223.labyrinth.domain.events.Won;
+import com.alexu.cse223.labyrinth.domain.model.CellType;
+import com.alexu.cse223.labyrinth.domain.model.Direction;
+import com.alexu.cse223.labyrinth.domain.model.Enemy;
+import com.alexu.cse223.labyrinth.domain.model.GameSession;
+import com.alexu.cse223.labyrinth.domain.model.GameState;
+import com.alexu.cse223.labyrinth.domain.model.Gem;
+import com.alexu.cse223.labyrinth.domain.model.Hero;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.cells.Cell;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+ 
+/**
+ * Plays turns. The engine holds no game state of its own: everything lives in the
+ * {@link GameSession} it is given, so one engine can serve every game. It enforces
+ * the rules of section 2 of the handout and reports what happened as
+ * {@link Event}s, which it also publishes to the listeners of its publisher.
+ *
+ * &lt;p&gt;One turn is: the hero moves, the new cell's effect applies, every enemy moves,
+ * collisions are re-checked and a gem may spawn. The game ends the moment the hero
+ * reaches an exit or runs out of lives, and the rest of that turn is skipped.&lt;/p&gt;
+ */
+public class GameEngine {
+ 
+    private final EventPublisher publisher;
+ 
+    /**
+     * Creates an engine that announces every event to the given publisher. The
+     * publisher is shared by all games, so a listener that cares about one game must
+     * compare each event's game id with its own game's id.
+     *
+     * @param publisher where events are delivered; must not be {@code null}
+     * @throws NullPointerException if the publisher is {@code null}
+     */
+<span class="fc" id="L51">    public GameEngine(EventPublisher publisher) {</span>
+<span class="fc" id="L52">        this.publisher = Objects.requireNonNull(publisher);</span>
+<span class="fc" id="L53">    }</span>
+ 
+    /**
+     * Plays one turn. A rejected move changes nothing and does not consume a turn.
+     * The caller must not play two turns of the same session at once.
+     *
+     * @param session the game to advance; must not be {@code null}
+     * @param dir     the direction the hero steps in; must not be {@code null}
+     * @return the events of this turn in the order they happened, never empty for an
+     *         accepted move
+     * @throws NullPointerException     if an argument is {@code null}
+     * @throws IllegalStateException    if the game has already ended
+     * @throws IllegalArgumentException if the target cell is off the grid or not walkable
+     */
+    public List&lt;Event&gt; playTurn(GameSession session, Direction dir) {
+<span class="fc" id="L68">        Objects.requireNonNull(session);</span>
+<span class="fc" id="L69">        Objects.requireNonNull(dir);</span>
+
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (session.getState() != GameState.IN_PROGRESS) {</span>
+<span class="fc" id="L72">            throw new IllegalStateException(&quot;The game has already ended&quot;);</span>
+        }
+ 
+<span class="fc" id="L75">        Hero hero = session.getHero();</span>
+<span class="fc" id="L76">        Maze maze = session.getMaze();</span>
+
+<span class="fc" id="L78">        Position from = hero.getPosition();</span>
+<span class="fc" id="L79">        Position target = from.neighbor(dir);</span>
+
+<span class="fc" id="L81">        Cell cell = maze.getCell(target);</span>
+
+<span class="fc bfc" id="L83" title="All 4 branches covered.">        if (!maze.isInside(target) || !cell.isWalkable()) {</span>
+<span class="fc" id="L84">            throw new IllegalArgumentException(&quot;Cannot move &quot; + dir + &quot; from &quot; + from);</span>
+        }
+
+<span class="fc" id="L87">        List&lt;Event&gt; events = new ArrayList&lt;&gt;();</span>
+        
+<span class="fc" id="L89">        hero.move(cell);</span>
+
+<span class="fc bfc" id="L91" title="All 3 branches covered.">        switch (cell.getType()) {</span>
+<span class="fc" id="L92">            case WELL -&gt; emit(events, new WellEvent(session.getId()));</span>
+<span class="fc" id="L93">            case LOOPHOLE -&gt; emit(events, new LoopholeEvent(session.getId()));</span>
+            default -&gt; {}
+        }
+
+<span class="fc" id="L97">        emit(events, new Moved(session.getId(), hero.getPosition()));</span>
+<span class="fc" id="L98">        Gem collected = collectGem(hero, session.getGems(), session.getId(), events);</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        if (collected != null) {</span>
+<span class="fc" id="L100">            session.removeGem(collected);</span>
+        }
+
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        if (this.endIfOver(session, events, cell, target)) {</span>
+<span class="fc" id="L104">            return events;</span>
+        }
+ 
+        // The hero may have walked into an enemy
+<span class="fc" id="L108">        resolveContact(hero, session.getEnemies(), session.getId(), events);</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        if (endIfOver(session, events, null, null)) {</span>
+<span class="fc" id="L110">            return events;</span>
+        }
+ 
+        // Enemies move, then collisions are checked again
+<span class="fc" id="L114">        moveEnemies(session);</span>
+<span class="fc" id="L115">        resolveContact(hero, session.getEnemies(), session.getId(), events);</span>
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">        if (endIfOver(session, events, null, null)) {</span>
+<span class="nc" id="L117">            return events;</span>
+        }
+ 
+        // The world may spawn a gem
+<span class="fc" id="L121">        spawnGemIfDue(session, events);</span>
+<span class="fc" id="L122">        session.advanceTurn();</span>
+
+<span class="fc" id="L124">        return events;</span>
+    }
+ 
+    /** Picks up every gem on the hero's cell. Returns the collected gem, or {@code null} if none. */
+    private Gem collectGem(Hero hero, List&lt;Gem&gt; gems, String id, List&lt;Event&gt; events) {
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        for (Gem gem : gems) {</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">            if (gem.getLocation().equals(hero.getPosition())) {</span>
+<span class="fc" id="L131">                hero.gainLife();</span>
+
+<span class="fc" id="L133">                emit(events, new GemCollected(id));</span>
+
+<span class="fc" id="L135">                return gem;</span>
+            }
+<span class="fc" id="L137">        }</span>
+<span class="fc" id="L138">        return null;</span>
+    }
+ 
+    /** Costs one life if any enemy shares the hero's cell, however many there are. */
+    private void resolveContact(Hero hero, List&lt;Enemy&gt; enemies, String id, List&lt;Event&gt; events) {
+<span class="fc" id="L143">        Position at = hero.getPosition();</span>
+
+<span class="fc bfc" id="L145" title="All 2 branches covered.">        for (Enemy e : enemies) {</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">            if (e.getPosition().equals(at)) {</span>
+<span class="fc" id="L147">                hero.loseLife();</span>
+<span class="fc" id="L148">                emit(events,new EnemyHit(id));</span>
+                
+<span class="fc" id="L150">                return;</span>
+            }
+<span class="fc" id="L152">        }</span>
+<span class="fc" id="L153">    }</span>
+ 
+    /**
+     * Ends the game if the hero is out of lives, or stands on the exit it just stepped
+     * onto. Counts the turn when it does.
+     *
+     * @return {@code true} if the game ended and the turn must stop here
+     */
+    private boolean endIfOver(GameSession session, List&lt;Event&gt; events, Cell steppedOn, Position target) {
+<span class="fc" id="L162">        Hero hero = session.getHero();</span>
+
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        if (!hero.isAlive()) {</span>
+<span class="fc" id="L165">            finish(session, events, GameState.LOST);</span>
+<span class="fc" id="L166">            return true;</span>
+        }
+<span class="fc bfc" id="L168" title="All 4 branches covered.">        if (steppedOn != null &amp;&amp; steppedOn.getType() == CellType.EXIT</span>
+<span class="pc bpc" id="L169" title="1 of 2 branches missed.">                &amp;&amp; hero.getPosition().equals(target)) {</span>
+<span class="fc" id="L170">            finish(session, events, GameState.WON);</span>
+<span class="fc" id="L171">            return true;</span>
+        }
+<span class="fc" id="L173">        return false;</span>
+    }
+ 
+    /**
+     * Counts the final turn, ends the session, then announces the outcome followed by
+     * a {@link Result} event carrying the score: gems collected, turns taken, lives
+     * remaining and the time the game ended. Elapsed time is the session's start time
+     * up to that end time.
+     */
+    private void finish(GameSession session, List&lt;Event&gt; events, GameState result) {
+<span class="fc" id="L183">        session.advanceTurn();</span>
+<span class="fc" id="L184">        session.end(result);</span>
+
+        Event event;
+
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        if (result == GameState.WON)  event = new Won(session.getId());</span>
+<span class="fc" id="L189">        else event = new Lost(session.getId());</span>
+
+<span class="fc" id="L191">        emit(events, event);</span>
+ 
+<span class="fc" id="L193">        Hero hero = session.getHero();</span>
+
+<span class="fc" id="L195">        emit(events, new Result(hero.getGems(), session.getTurn(),session.getEndTime(), hero.getLives(), session.getId()));</span>
+<span class="fc" id="L196">    }</span>
+ 
+    /**
+     * Moves each enemy one cell as its strategy decides. The engine itself refuses a
+     * target that is off the grid, forbidden to enemies or held by another enemy, so a
+     * faulty strategy cannot break the rules. A refused enemy stays where it is.
+     */
+    private void moveEnemies(GameSession session) {
+<span class="fc" id="L204">        Maze maze = session.getMaze();</span>
+<span class="fc" id="L205">        Position heroAt = session.getHero().getPosition();</span>
+
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        for (Enemy e : session.getEnemies()) {</span>
+<span class="fc" id="L208">            e.move(maze, heroAt);</span>
+ 
+<span class="fc" id="L210">        }</span>
+<span class="fc" id="L211">    }</span>
+ 
+    /**
+     * With probability {@code gemRate}, and while fewer than {@code maxGems} lie on the
+     * board, puts a gem on a random free floor cell. The random source is always
+     * consulted in the same order, so a seeded game replays identically.
+     */
+    private void spawnGemIfDue(GameSession session, List&lt;Event&gt; events) {
+<span class="fc bfc" id="L219" title="All 2 branches covered.">        if (session.getGems().size() &gt;= session.getMaxGems()) {</span>
+<span class="fc" id="L220">            return;</span>
+        }
+
+<span class="fc bfc" id="L223" title="All 2 branches covered.">        if (session.getRandom().nextDouble() &gt;= session.getGemRate()) {</span>
+<span class="fc" id="L224">            return;</span>
+        }
+
+<span class="fc" id="L227">        Maze maze = session.getMaze();</span>
+<span class="fc" id="L228">        boolean hasFreeCell = false;</span>
+
+<span class="pc bpc" id="L230" title="1 of 2 branches missed.">        for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
+<span class="pc bpc" id="L231" title="1 of 2 branches missed.">            for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
+<span class="fc" id="L232">                Position p = new Position(x, y);</span>
+
+<span class="pc bpc" id="L234" title="2 of 4 branches missed.">                if (maze.getCell(p).getType() == CellType.FLOOR &amp;&amp; isFree(session, p)) {</span>
+<span class="fc" id="L235">                    hasFreeCell = true;</span>
+<span class="fc" id="L236">                    break;</span>
+                }
+            }
+
+<span class="pc bpc" id="L240" title="1 of 2 branches missed.">            if (hasFreeCell) {</span>
+<span class="fc" id="L241">                break;</span>
+            }
+        }
+
+<span class="pc bpc" id="L245" title="1 of 2 branches missed.">        if (!hasFreeCell) {</span>
+<span class="nc" id="L246">            return;</span>
+        }
+
+<span class="fc" id="L249">        Gem gem = session.getLevelFactory().createGem();</span>
+
+<span class="fc" id="L251">        session.addGem(gem);</span>
+
+<span class="fc" id="L253">        emit(events, new GemSpawned(session.getId(), gem.getLocation()));</span>
+<span class="fc" id="L254">    }</span>
+ 
+    /** A cell is free when neither the hero, an enemy nor a gem is on it. */
+    private boolean isFree(GameSession session, Position p) {
+<span class="pc bpc" id="L258" title="2 of 4 branches missed.">        if (p.equals(session.getHero().getPosition()) || enemyAt(session, p)) {</span>
+<span class="nc" id="L259">            return false;</span>
+        }
+
+<span class="pc bpc" id="L262" title="1 of 2 branches missed.">        for (Gem g : session.getGems()) {</span>
+<span class="nc bnc" id="L263" title="All 2 branches missed.">            if (g.getLocation().equals(p)) {</span>
+<span class="nc" id="L264">                return false;</span>
+            }
+<span class="nc" id="L266">        }</span>
+
+<span class="fc" id="L268">        return true;</span>
+    }
+ 
+    private boolean enemyAt(GameSession session, Position p) {
+<span class="pc bpc" id="L272" title="1 of 2 branches missed.">        for (Enemy e : session.getEnemies()) {</span>
+<span class="nc bnc" id="L273" title="All 2 branches missed.">            if (e.getPosition().equals(p)) {</span>
+<span class="nc" id="L274">                return true;</span>
+            }
+<span class="nc" id="L276">        }</span>
+
+<span class="fc" id="L278">        return false;</span>
+    }
+ 
+    /** Records an event in the turn's list and delivers it to the listeners. */
+    private void emit(List&lt;Event&gt; events, Event event) {
+<span class="fc" id="L283">        events.add(event);</span>
+
+<span class="fc" id="L285">        publisher.publish(event);</span>
+<span class="fc" id="L286">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
