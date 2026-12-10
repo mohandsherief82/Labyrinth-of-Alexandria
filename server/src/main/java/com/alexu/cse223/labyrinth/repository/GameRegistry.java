@@ -1,7 +1,7 @@
 package com.alexu.cse223.labyrinth.repository;
 
-import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.GameSession;
+import com.alexu.cse223.labyrinth.domain.model.MazeTemplate;
 
 import java.util.Map;
 import java.util.Objects;
@@ -10,15 +10,20 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The single place that holds all live game sessions and the catalogue of available
- * mazes. There is exactly one instance, reached through {@link #getInstance()}.
+ * maze templates. There is exactly one instance, reached through {@link #getInstance()}.
  * All methods are safe to call from several request threads.
+ *
+ * <p>Mazes are stored as lightweight {@link MazeTemplate} records (seed, width, height)
+ * rather than full cell grids. Because {@link com.alexu.cse223.labyrinth.domain.creation.MazeGenerator}
+ * is deterministic for a given seed, the full maze can be regenerated on demand,
+ * keeping memory usage low even with many templates.</p>
  */
 public class GameRegistry {
 
     private static volatile GameRegistry instance;
 
     private final Map<String, GameSession> sessions = new ConcurrentHashMap<>();
-    private final Map<String, Maze> mazes = new ConcurrentHashMap<>();
+    private final Map<String, MazeTemplate> mazeTemplates = new ConcurrentHashMap<>();
 
     private GameRegistry() {
         if (instance != null) {
@@ -83,51 +88,69 @@ public class GameRegistry {
      * Removes a session, for example when the client deletes the game.
      *
      * @param id the session id; must not be {@code null}
-     * @return {@code true} if a session was removed, {@code false} if none had that id
      * @throws NullPointerException if {@code id} is {@code null}
      */
-    public boolean removeSession(String id) {
+    public void removeSession(String id) {
         Objects.requireNonNull(id, "id must not be null");
 
-        return sessions.remove(id) != null;
+        sessions.remove(id);
     }
 
     /**
-     * Adds a maze to the catalogue. A maze with the same id is replaced. The registry
-     * does not validate the maze; the loader must already have checked it.
+     * Registers a maze template in the catalogue. A template with the same id is
+     * replaced. The template is not validated here; the caller must ensure that the
+     * seed can generate a valid maze before registering.
      *
-     * @param id   the id clients use to choose the maze; must not be {@code null}
-     * @param maze the maze; must not be {@code null}
-     * @throws NullPointerException if either argument is {@code null}
+     * @param id    the id clients use to choose the maze; must not be {@code null}
+     * @param seed  the RNG seed used to generate the maze
+     * @param width number of columns (between 8 and 40)
+     * @param height numbernumber of rows (between 8 and 40)
+     * @throws NullPointerException if {@code id} is {@code null}
+     * @throws IllegalArgumentException if width or height is outside 8-40
      */
-    public void registerMaze(String id, Maze maze) {
+    public void registerMazeTemplate(String id, long seed, int width, int height) {
         Objects.requireNonNull(id, "id must not be null");
 
-        Objects.requireNonNull(maze, "maze must not be null");
+        if (width < 8 || width > 40 || height < 8 || height > 40) {
+            throw new IllegalArgumentException("Maze dimensions must be between 8 and 40, got: (" + width + "x" + height + ")");
+        }
 
-        mazes.put(id, maze);
+        mazeTemplates.put(id, new MazeTemplate(seed, width, height));
     }
 
     /**
-     * Finds a maze by id.
+     * Finds a maze template by id.
      *
-     * @param id the maze id; must not be {@code null}
-     * @return the maze, or {@code null} if there is none with that id
+     * @param id the template id; must not be {@code null}
+     * @return the {@link MazeTemplate}, or {@code null} if there is none with that id
      * @throws NullPointerException if {@code id} is {@code null}
      */
-    public Maze getMaze(String id) {
+    public MazeTemplate getMazeTemplate(String id) {
         Objects.requireNonNull(id, "id must not be null");
 
-        return mazes.get(id);
+        return mazeTemplates.get(id);
     }
 
     /**
-     * Lists the ids of the available mazes, for the maze list endpoint.
+     * Deletes a maze template from the catalogue.
+     *
+     * @param id the template id; must not be {@code null}
+     * @return {@code true} if a template was removed, {@code false} if none had that id
+     * @throws NullPointerException if {@code id} is {@code null}
+     */
+    public boolean deleteMazeTemplate(String id) {
+        Objects.requireNonNull(id, "id must not be null");
+
+        return mazeTemplates.remove(id) != null;
+    }
+
+    /**
+     * Lists the ids of the available maze templates, for the maze list endpoint.
      *
      * @return a snapshot of the ids; changing it does not affect the registry
      */
     public Set<String> getMazeIds() {
-        return Set.copyOf(mazes.keySet());
+        return Set.copyOf(mazeTemplates.keySet());
     }
 
     /**
@@ -140,11 +163,11 @@ public class GameRegistry {
     }
 
     /**
-     * Removes every session and maze. It exists for tests, since the instance is
+     * Removes every session and maze template. It exists for tests, since the instance is
      * shared by the whole JVM and tests would otherwise affect each other.
      */
     public void clear() {
         sessions.clear();
-        mazes.clear();
+        mazeTemplates.clear();
     }
 }

@@ -11,7 +11,6 @@ import com.alexu.cse223.labyrinth.domain.model.Level;
  * @param seed       optional RNG seed for deterministic replay
  */
 public record StartGameRequestDto(
-        String playerName,
         String mazeId,
         Level level,
         Long seed

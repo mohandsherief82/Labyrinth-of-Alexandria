@@ -45,6 +45,7 @@ public final class Maze implements MazeReader{
      */
     @Getter
     private final List<Position> exits;
+    @Getter
     private final Map<Position, Position> loopholePairs;
 
     /**

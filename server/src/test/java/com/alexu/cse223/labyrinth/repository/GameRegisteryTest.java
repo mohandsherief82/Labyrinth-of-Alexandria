@@ -64,7 +64,7 @@ class GameRegistryTest {
     @Test
     @DisplayName("registers and finds a maze")
     void testRegistersAndFindsMaze() {
-        registry.registerMaze("maze1", maze);
+        registry.registerMazeTemplate("maze1", maze);
 
         assertSame(maze, registry.getMaze("maze1"));
         assertTrue(registry.getMazeIds().contains("maze1"));
