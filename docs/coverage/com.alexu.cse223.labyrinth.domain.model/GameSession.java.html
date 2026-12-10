@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameSession.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.model</a> &gt; <span class="el_source">GameSession.java</span></div><h1>GameSession.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.model;
+
+import com.alexu.cse223.labyrinth.domain.creation.factories.LevelContentFactory;
+import lombok.Getter;
+
+import java.time.Instant;
+import java.time.Duration;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * One running game: the maze, the hero, the enemies, the gems on the board and the
+ * progress of the game. The session only holds state; the turn rules live in the engine.
+ * It is not thread-safe, so callers must not play two turns of one session at once.
+ */
+public class GameSession {
+
+    /**
+     * -- GETTER --
+     *  Gives the unique id that the REST API uses to find this game.
+     *
+     * @return the id, generated when the session was created
+     */
+<span class="fc" id="L27">    @Getter</span>
+<span class="fc" id="L28">    final String id = UUID.randomUUID().toString();</span>
+
+    /**
+     * -- GETTER --
+     *  Gives the maze of this game.
+     *
+     * @return the maze, shared and never replaced
+     */
+<span class="fc" id="L36">    @Getter</span>
+    Maze maze;
+<span class="fc" id="L38">    @Getter</span>
+    final Level level;
+
+    /**
+     * -- GETTER --
+     *  Gives the source of randomness for this game.
+     *
+     * @return the random source supplied at creation
+     */
+<span class="fc" id="L47">    @Getter</span>
+    final RandomSource random;
+
+    /**
+     * -- GETTER --
+     *  Gives the hero of this game.
+     *
+     * @return the hero
+     */
+<span class="fc" id="L56">    @Getter</span>
+    Hero hero;
+
+    /**
+     * -- GETTER --
+     *  Gives the number of enemies this session was configured to have.
+     *
+     * @return the configured enemy count
+     */
+<span class="fc" id="L65">    @Getter</span>
+    int enemyCount;
+    /**
+     * -- GETTER --
+     *  Gives the most gems allowed on the board at once.
+     *
+     * @return the gem limit
+     */
+<span class="fc" id="L73">    @Getter</span>
+    final int maxGems;
+
+    /**
+     * -- GETTER --
+     *  Gives the probability of a gem spawning each turn.
+     *
+     * @return a probability from 0 to 1
+     */
+<span class="fc" id="L82">    @Getter</span>
+    final double gemRate;
+
+<span class="fc" id="L85">    final List&lt;Enemy&gt; enemies = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L86">    final List&lt;Gem&gt; gems = new ArrayList&lt;&gt;();</span>
+
+    final LevelContentFactory factory;
+
+    // Used to indicate possible positions where a gem can get spawned.
+<span class="fc" id="L91">    final List&lt;Position&gt; candidates = new ArrayList&lt;&gt;();</span>
+    
+<span class="nc" id="L93">    @Getter</span>
+    final Instant start;
+<span class="fc" id="L95">    @Getter</span>
+    GameState state = GameState.IN_PROGRESS;
+<span class="fc" id="L97">    @Getter</span>
+    int turn = 0;
+    /**
+     * -- GETTER --
+     *  Gives the moment the game ended.
+     *
+     * @return the end time, or {@code null} while the game is still in progress
+     */
+<span class="fc" id="L105">    @Getter</span>
+    Instant endTime;
+
+    /**
+     * Creates a session that has not started its first turn.
+     *
+     * @param maze       the maze to play
+     * @param level      the difficulty
+     * @param random     the source of all randomness in this game
+     * @param hero       the hero, standing on the entrance
+     * @param enemies    the enemies, already placed on cells that allow enemies; the
+     *                   array is copied, so later changes to it do not affect the session
+     * @param maxGems    the most gems allowed on the board at once
+     * @param gemRate    the probability of a gem spawning each turn, from 0 to 1
+     * @throws NullPointerException if any object argument, or any enemy, is null
+     */
+<span class="fc" id="L121">    public GameSession(Maze maze, Level level, RandomSource random, Hero hero, int maxGems, double gemRate, Enemy[] enemies, int enemycount, LevelContentFactory factory) {</span>
+<span class="fc" id="L122">        this.maze = Objects.requireNonNull(maze);</span>
+<span class="fc" id="L123">        this.level = Objects.requireNonNull(level);</span>
+
+<span class="fc" id="L125">        this.random = Objects.requireNonNull(random);</span>
+
+<span class="fc" id="L127">        this.hero = Objects.requireNonNull(hero);</span>
+
+<span class="fc" id="L129">        Objects.requireNonNull(enemies);</span>
+
+<span class="fc bfc" id="L131" title="All 2 branches covered.">        for (Enemy e : enemies) {</span>
+<span class="fc" id="L132">            this.enemies.add(Objects.requireNonNull(e));</span>
+        }
+
+<span class="fc" id="L135">        this.start=Instant.now();</span>
+
+<span class="fc" id="L137">        this.maxGems = maxGems;</span>
+<span class="fc" id="L138">        this.gemRate = gemRate;</span>
+
+<span class="fc" id="L140">        this.enemyCount=enemycount;</span>
+<span class="fc" id="L141">        this.factory=factory;</span>
+
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">            for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
+<span class="fc" id="L145">                Position pos = new Position(x, y);</span>
+
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">                if (Objects.equals(maze.getCell(pos).getType(), CellType.FLOOR)){</span>
+<span class="fc" id="L148">                    candidates.add(pos);</span>
+                }
+            }
+        }
+<span class="fc" id="L152">    }</span>
+
+    /**
+     * Gives the time played. It grows while the game is in progress and stops
+     * growing once the game has ended.
+     *
+     * @return the time from the start of the session to its end, or to now if the
+     *         game is still in progress
+     */
+    public Duration getElapsed() {
+<span class="nc bnc" id="L162" title="All 2 branches missed.">        return Duration.between(start, endTime != null ? endTime : Instant.now());</span>
+    }
+
+    /**
+     * Gives the enemies currently in the game.
+     *
+     * @return a snapshot copy; changing it does not change the session
+     */
+<span class="fc" id="L170">    public List&lt;Enemy&gt; getEnemies() { return List.copyOf(enemies); }</span>
+
+    /**
+     * Gives the gems currently lying on the board.
+     *
+     * @return a snapshot copy; changing it does not change the session
+     */
+<span class="fc" id="L177">    public List&lt;Gem&gt; getGems() { return List.copyOf(gems); }</span>
+    
+  /**
+     * Gives the factory the engine uses to create gems.
+     *
+     * @return the level's content factory, never {@code null}
+     */
+<span class="fc" id="L184">    public LevelContentFactory getLevelFactory() { return factory; }</span>
+ 
+    /**
+     * Puts a gem on the board.
+     *
+     * @param gem the gem, lying on a free floor cell
+     */
+    public void addGem(Gem gem) {
+<span class="fc" id="L192">        gems.add(gem);</span>
+<span class="fc" id="L193">     }</span>
+
+    /**
+     * Removes a gem after the hero collects it.
+     *
+     * @param gem the gem to remove
+     */
+    public void removeGem(Gem gem) {
+<span class="fc" id="L201">        gems.remove(gem);</span>
+<span class="fc" id="L202">    }</span>
+
+    /**
+     * Counts one more completed turn. Call it only for moves that were accepted,
+     * since a rejected move does not consume a turn.
+     */
+<span class="fc" id="L208">    public void advanceTurn() { turn++; }</span>
+    
+    public Position getHeroPos(){
+<span class="fc" id="L211">        return hero.getPosition();</span>
+    }
+
+     /**
+     * Ends the game with a result. After this the engine must refuse further moves.
+     *
+     * @param result {@link GameState#WON} or {@link GameState#LOST}
+     * @throws IllegalArgumentException if the result is {@code IN_PROGRESS}
+     * @throws IllegalStateException    if the game has already ended
+     */
+    public void end(GameState result) {
+<span class="pc bpc" id="L222" title="1 of 2 branches missed.">        if (result == GameState.IN_PROGRESS) {</span>
+<span class="nc" id="L223">            throw new IllegalArgumentException(&quot;A finished game must be WON or LOST&quot;);</span>
+        }
+<span class="pc bpc" id="L225" title="1 of 2 branches missed.">        if (state != GameState.IN_PROGRESS) {</span>
+<span class="nc" id="L226">            throw new IllegalStateException(&quot;The game has already ended&quot;);</span>
+        }
+<span class="fc" id="L228">        state = result;</span>
+<span class="fc" id="L229">        endTime = Instant.now();</span>
+<span class="fc" id="L230">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

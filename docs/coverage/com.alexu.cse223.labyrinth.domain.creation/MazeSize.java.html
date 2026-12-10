@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MazeSize.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.creation</a> &gt; <span class="el_source">MazeSize.java</span></div><h1>MazeSize.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.creation;
+
+/**
+ * The size classes of a generated maze and what each one contains.
+ */
+<span class="fc" id="L6">public enum MazeSize{</span>
+
+<span class="fc" id="L8">    SMALL(1, 1, 1),         // 8x8 - 13x13</span>
+<span class="fc" id="L9">    MEDIUM(2, 2, 1),        // 14x14 - 27x27</span>
+<span class="fc" id="L10">    LARGE(3, 3, 2);         // 28x28 - 40x40</span>
+
+    private static final int SMALL_MAX_AREA = 13 * 13;
+    private static final int MEDIUM_MAX_AREA = 27 * 27;
+
+    private final int wellCount;
+    private final int loopholePairs;
+    private final int exitCount;
+
+<span class="fc" id="L19">    MazeSize(int wellCount, int loopholePairs, int exitCount){</span>
+<span class="fc" id="L20">        this.wellCount = wellCount;</span>
+<span class="fc" id="L21">        this.loopholePairs = loopholePairs;</span>
+<span class="fc" id="L22">        this.exitCount = exitCount;</span>
+<span class="fc" id="L23">    }</span>
+
+    /**
+     * Returns how many wells a maze of this size gets.
+     *
+     * @return the number of wells to place
+     */
+    public int getWellCount(){
+<span class="fc" id="L31">        return wellCount;</span>
+    }
+
+    /**
+     * Returns how many loophole pairs a maze of this size gets.
+     *
+     * @return the number of loophole pairs to place each pair uses two cells
+     */
+    public int getLoopholePairs(){
+<span class="fc" id="L40">        return loopholePairs;</span>
+    }
+
+    /**
+     * Returns how many exits a maze of this size gets.
+     *
+     * @return the number of exits to place
+     */
+    public int getExitCount(){
+<span class="fc" id="L49">        return exitCount;</span>
+    }
+
+    /**
+     * Picks the size class of a maze from its dimensions.
+     *
+     * @param width  number of columns
+     * @param height number of rows
+     * @return small up to 13x13 in area, medium up to 27x27, large above that
+     */
+    public static MazeSize fromDimensions(int width, int height){
+<span class="fc" id="L60">        int area = width * height;</span>
+
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        if (area &lt;= SMALL_MAX_AREA) {</span>
+<span class="fc" id="L63">            return SMALL;</span>
+        }
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (area &lt;= MEDIUM_MAX_AREA) {</span>
+<span class="fc" id="L66">            return MEDIUM;</span>
+        }
+<span class="fc" id="L68">        return LARGE;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
