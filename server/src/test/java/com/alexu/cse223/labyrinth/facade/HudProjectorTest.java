@@ -123,8 +123,8 @@ class HudProjectorTest {
     @DisplayName("Won and Lost events do not change lives or position")
     void testWonAndLostNoChange() {
         HudProjector projector = new HudProjector();
-        projector.onEvent(new Won("game-1"));
-        projector.onEvent(new Lost("game-1"));
+        projector.onEvent(new Won("game-1", 1000L));
+        projector.onEvent(new Lost("game-1", 1000L));
 
         assertEquals(3, projector.toDto().lives());
         assertEquals(new PositionDto(1, 1), projector.toDto().position());
