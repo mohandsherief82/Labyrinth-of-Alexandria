@@ -185,14 +185,14 @@ public class GameEngine {
 
         Event event;
 
-<span class="fc bfc" id="L188" title="All 2 branches covered.">        if (result == GameState.WON)  event = new Won(session.getId());</span>
-<span class="fc" id="L189">        else event = new Lost(session.getId());</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        if (result == GameState.WON)  event = new Won(session.getId(), session.getElapsed().toMillis());</span>
+<span class="fc" id="L189">        else event = new Lost(session.getId(), session.getElapsed().toMillis());</span>
 
 <span class="fc" id="L191">        emit(events, event);</span>
  
 <span class="fc" id="L193">        Hero hero = session.getHero();</span>
 
-<span class="fc" id="L195">        emit(events, new Result(hero.getGems(), session.getTurn(),session.getEndTime(), hero.getLives(), session.getId()));</span>
+<span class="fc" id="L195">        emit(events, new Result(hero.getGems(), session.getTurn(),session.getEndTime(), hero.getLives(), session.getElapsed().toMillis(), session.getId()));</span>
 <span class="fc" id="L196">    }</span>
  
     /**

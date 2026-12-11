@@ -4,30 +4,48 @@ import java.time.Instant;
 import lombok.Getter;
 
 
+/**
+ * Result event emitted when a game session ends (won or lost).
+ * Contains the final game statistics including elapsed time.
+ */
 public class Result extends Event {
     
-<span class="nc" id="L9">    @Getter </span>
+<span class="nc" id="L13">    @Getter </span>
     private int gems;
-<span class="nc" id="L11">     @Getter </span>
-    private Instant timestamp ;
-<span class="nc" id="L13">     @Getter </span>
-    private int lives;
 <span class="nc" id="L15">     @Getter </span>
-    private int turns;
-    
-    public Result(int gems,int turns,Instant time,int lives,String id){
-<span class="fc" id="L19">        super(id);</span>
-<span class="fc" id="L20">        this.gems=gems;</span>
-<span class="fc" id="L21">        this.turns=turns;</span>
-<span class="fc" id="L22">        this.timestamp=time;</span>
-<span class="fc" id="L23">        this.lives=lives;</span>
-        
-<span class="fc" id="L25">    }</span>
-    
-    @Override 
-    public String getType(){
-<span class="nc" id="L29">        return &quot;result&quot;;</span>
-    }
+     private Instant timestamp ;
+<span class="nc" id="L17">      @Getter </span>
+     private int lives;
+<span class="nc" id="L19">      @Getter </span>
+     private int turns;
+      /** Elapsed game time in milliseconds from session start to end. */
+<span class="fc" id="L22">      @Getter </span>
+     private long elapsedTime;
+     
+     /**
+      * Creates a {@link Result} event carrying end-of-game summary statistics.
+      *
+      * @param gems        total gems collected by the hero
+      * @param turns       total turns played
+      * @param time        timestamp when the session ended
+      * @param lives       remaining hero lives at game end
+      * @param elapsedTime elapsed game time in milliseconds from session start to end
+      * @param id          the game session id
+      */
+     public Result(int gems,int turns,Instant time,int lives,long elapsedTime,String id){
+<span class="fc" id="L36">         super(id);</span>
+<span class="fc" id="L37">         this.gems=gems;</span>
+<span class="fc" id="L38">         this.turns=turns;</span>
+<span class="fc" id="L39">         this.timestamp=time;</span>
+<span class="fc" id="L40">         this.lives=lives;</span>
+<span class="fc" id="L41">         this.elapsedTime=elapsedTime;</span>
+         
+<span class="fc" id="L43">     }</span>
+     
+     @Override 
+     public String getType(){
+<span class="nc" id="L47">         return &quot;result&quot;;</span>
+     }
 
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
