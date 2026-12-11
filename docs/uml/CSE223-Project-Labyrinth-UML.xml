@@ -428,6 +428,24 @@
         <mxCell id="n87" edge="1" parent="1" source="n82" style="endArrow=block;endFill=0;endSize=16;html=1;rounded=0;" target="n77" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+        <mxCell id="result_node" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Result&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-gems: int&lt;br&gt;-timestamp: Instant&lt;br&gt;-lives: int&lt;br&gt;-turns: int&lt;br&gt;-elapsedTime: long" vertex="1">
+          <mxGeometry height="100" width="220" x="650" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="won_node" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Won&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-elapsedTime: long" vertex="1">
+          <mxGeometry height="70" width="160" x="650" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="lost_node" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Lost&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-elapsedTime: long" vertex="1">
+          <mxGeometry height="70" width="160" x="650" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="result_edge" edge="1" parent="1" source="result_node" style="endArrow=block;endFill=0;endSize=16;html=1;rounded=0;" target="n77" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="won_edge" edge="1" parent="1" source="won_node" style="endArrow=block;endFill=0;endSize=16;html=1;rounded=0;" target="n77" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lost_edge" edge="1" parent="1" source="lost_node" style="endArrow=block;endFill=0;endSize=16;html=1;rounded=0;" target="n77" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
         <mxCell id="n88" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;GameEventListener&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+onEvent(e: DomainEvent): void" vertex="1">
           <mxGeometry height="70" width="220" x="40" y="250" as="geometry" />
         </mxCell>
