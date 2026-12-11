@@ -1,6 +1,5 @@
 package com.alexu.cse223.labyrinth.repository;
 
-import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.GameSession;
 
 import org.junit.jupiter.api.AfterEach;
@@ -21,9 +20,6 @@ class GameRegistryTest {
 
     @Mock
     GameSession session;
-
-    @Mock
-    Maze maze;
 
     GameRegistry registry = GameRegistry.getInstance();
 
@@ -62,11 +58,24 @@ class GameRegistryTest {
     }
 
     @Test
-    @DisplayName("registers and finds a maze")
-    void testRegistersAndFindsMaze() {
-        registry.registerMazeTemplate("maze1", maze);
+    @DisplayName("registers and finds a maze template")
+    void testRegistersAndFindsMazeTemplate() {
+        registry.registerMazeTemplate("maze1", 42L, 12, 12);
 
-        assertSame(maze, registry.getMaze("maze1"));
+        var template = registry.getMazeTemplate("maze1");
+        assertEquals(42L, template.seed());
+        assertEquals(12, template.width());
+        assertEquals(12, template.height());
         assertTrue(registry.getMazeIds().contains("maze1"));
+    }
+
+    @Test
+    @DisplayName("deletes a maze template")
+    void testDeletesMazeTemplate() {
+        registry.registerMazeTemplate("maze1", 42L, 12, 12);
+
+        assertTrue(registry.deleteMazeTemplate("maze1"));
+        assertNull(registry.getMazeTemplate("maze1"));
+        assertEquals(0, registry.getMazeIds().size());
     }
 }

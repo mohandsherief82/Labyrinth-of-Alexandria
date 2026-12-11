@@ -11,23 +11,38 @@ import com.alexu.cse223.labyrinth.domain.events.WellEvent;
 import com.alexu.cse223.labyrinth.domain.events.Won;
 import com.alexu.cse223.labyrinth.api.dto.HudDto;
 import com.alexu.cse223.labyrinth.api.dto.PositionDto;
+import lombok.Setter;
 
 /**
  * Observer that accumulates domain events and projects them to a {@link HudDto}.
  * One {@code HudProjector} is created per game session and updated as events
  * are emitted by the engine during each turn.
  *
- * <p>Implements the Observer pattern: the {@link GameEngine} publishes events
+ * <p>Implements the Observer pattern: the {@link com.alexu.cse223.labyrinth.domain.engine.GameEngine} publishes events
  * through {@link com.alexu.cse223.labyrinth.domain.events.EventPublisher}, and this
  * projector registers as a listener to stay in sync without the engine needing
  * to know anything about the HUD.</p>
  */
 public class HudProjector implements GameEventListener {
 
+    /**
+     * -- SETTER --
+     *  Sets the hero's lives (used on game start or restart).
+     *
+     * @param lives starting lives
+     */
+    @Setter
     private int lives = 3;
     private int x = 1;
     private int y = 1;
     private int turnNumber = 0;
+    /**
+     * -- SETTER --
+     *  Sets the compass bearing toward the nearest exit.
+     *
+     * @param bearing bearing in degrees
+     */
+    @Setter
     private double compassBearing = 0.0;
     private int gemsCollected = 0;
 
@@ -60,24 +75,6 @@ public class HudProjector implements GameEventListener {
     public void setPosition(int x, int y) {
         this.x = x;
         this.y = y;
-    }
-
-    /**
-     * Sets the hero's lives (used on game start or restart).
-     *
-     * @param lives starting lives
-     */
-    public void setLives(int lives) {
-        this.lives = lives;
-    }
-
-    /**
-     * Sets the compass bearing toward the nearest exit.
-     *
-     * @param bearing bearing in degrees
-     */
-    public void setCompassBearing(double bearing) {
-        this.compassBearing = bearing;
     }
 
     /**

@@ -17,12 +17,23 @@ import com.alexu.cse223.labyrinth.domain.creation.factories.MediumLevelFactory;
 import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
 import com.alexu.cse223.labyrinth.domain.events.Event;
 import com.alexu.cse223.labyrinth.domain.events.EventPublisher;
-import com.alexu.cse223.labyrinth.domain.model.*;
+import com.alexu.cse223.labyrinth.domain.model.CellType;
+import com.alexu.cse223.labyrinth.domain.model.Direction;
+import com.alexu.cse223.labyrinth.domain.model.Enemy;
+import com.alexu.cse223.labyrinth.domain.model.GameSession;
+import com.alexu.cse223.labyrinth.domain.model.Hero;
+import com.alexu.cse223.labyrinth.domain.model.Level;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.MazeTemplate;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
 import com.alexu.cse223.labyrinth.repository.GameRegistry;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -31,15 +42,18 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Application facade serving as the single entry point from the REST layer into the game domain.
- * Coordinates session lifecycle, turn execution, and HUD/DTO projection so controllers never
- * interact directly with the engine, maze, or event bus.
+ * Coordinates session lifecycle, turn execution, maze template management, and HUD/DTO
+ * projection so controllers never interact directly with the engine, maze, or event bus.
  *
  * <p>The facade creates and owns its dependencies ({@link GameEngine}, {@link EventPublisher},
  * {@link MazeGenerator}, per-session {@link HudProjector}) and looks up shared singletons
  * ({@link GameRegistry}, {@link ConcreteLevelRegistry}). This keeps the REST layer thin and the
  * domain free of Spring imports.</p>
+ *
+ * <p>Mazes are stored as lightweight {@link MazeTemplate} records (seed, width, height) rather
+ * than full cell grids. Because {@link MazeGenerator} is deterministic for a given seed, the full
+ * maze can be regenerated on demand, keeping memory usage low even with many templates.</p>
  */
-@Service
 public class GameFacade {
 
     private final GameRegistry registry = GameRegistry.getInstance();
@@ -51,10 +65,16 @@ public class GameFacade {
 
     private final Map<String, HudProjector> hudProjectors = new ConcurrentHashMap<>();
 
+    private final Map<String, Instant> savedSessions = new ConcurrentHashMap<>();
+
     /**
      * Constructs the facade and registers the built-in difficulty factories
      * with the level registry. A fourth level can be added later without
      * touching this class — only a new factory and a registration call.
+     *
+     * @param seed the RNG seed used to initialise the random sources for all
+     *             level content factories; the same seed always produces the
+     *             same factory behaviour
      */
     public GameFacade(long seed) {
         RandomSource randomizer = new SeededRandomSource(seed);
@@ -65,7 +85,9 @@ public class GameFacade {
     }
 
     /**
-     * Returns summary metadata for all mazes currently registered in the catalogue.
+     * Returns summary metadata for all maze templates currently registered in the
+     * catalogue. Each template is procedurally generated on demand to compute
+     * exit and loophole counts.
      *
      * @return list of available {@link MazeSummaryDto} entries; never {@code null}
      */
@@ -73,15 +95,21 @@ public class GameFacade {
         List<MazeSummaryDto> summaries = new ArrayList<>();
 
         for (String id : this.registry.getMazeIds()) {
-            Maze maze = this.registry.getMaze(id);
+            MazeTemplate template = this.registry.getMazeTemplate(id);
+            if (template == null) {
+                continue;
+            }
+
+            Maze maze = new MazeGenerator(new SeededRandomSource(template.seed()))
+                    .generate(template.width(), template.height());
 
             summaries.add(
                     new MazeSummaryDto(
                             id,
                             maze.getWidth(),
                             maze.getHeight(),
-                            (maze.getExits()).size(),
-                            (maze.getLoopholePairs()).size()
+                            maze.getExits().size(),
+                            maze.getLoopholePairs().size()
                     )
             );
         }
@@ -90,23 +118,86 @@ public class GameFacade {
     }
 
     /**
-     * Registers a generated maze in the catalogue so it can be selected when
-     * starting a game.
+     * Registers a maze template in the catalogue so it can be selected when
+     * starting a game. The template is only stored after a maze has been
+     * successfully generated from the seed, ensuring that invalid seeds are
+     * never persisted.
      *
-     * @param id   unique maze identifier
-     * @param maze the maze to register
+     * @param id    the unique maze identifier; must not be {@code null}
+     * @param seed  the RNG seed used to generate the maze
+     * @param width number of columns (between 8 and 40)
+     * @param height number of rows (between 8 and 40)
+     * @throws NullPointerException     if {@code id} is {@code null}
+     * @throws IllegalArgumentException if the seed cannot generate a valid maze
+     *                                  or dimensions are outside 8-40
      */
-    public void registerMaze(String id, Maze maze) {
-        // TODO: Needs to change what it is saved
-        this.registry.registerMaze(id, maze);
+    public void saveMazeTemplate(String id, long seed, int width, int height) {
+        Objects.requireNonNull(id, "id must not be null");
+
+        // Validate that the seed can generate a valid maze before persisting
+        try {
+            Maze testMaze = new MazeGenerator(new SeededRandomSource(seed))
+                    .generate(width, height);
+            // If we get here, the maze generated successfully
+            this.registry.registerMazeTemplate(id, seed, width, height);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "Seed " + seed + " cannot generate a valid maze with dimensions " +
+                            width + "x" + height + ": " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Deletes a maze template from the catalogue.
+     *
+     * @param id the template id; must not be {@code null}
+     * @return {@code true} if a template was removed, {@code false} if none had that id
+     * @throws NullPointerException if {@code id} is {@code null}
+     */
+    public boolean deleteMazeTemplate(String id) {
+        Objects.requireNonNull(id, "id must not be null");
+        return this.registry.deleteMazeTemplate(id);
+    }
+
+    /**
+     * Finds a maze template by id.
+     *
+     * @param id the template id; must not be {@code null}
+     * @return the {@link MazeTemplate}, or {@code null} if there is none with that id
+     * @throws NullPointerException if {@code id} is {@code null}
+     */
+    public MazeTemplate getMazeTemplate(String id) {
+        Objects.requireNonNull(id, "id must not be null");
+        return this.registry.getMazeTemplate(id);
+    }
+
+    /**
+     * Generates a {@link Maze} from a registered template on demand. Because the
+     * generator is deterministic, the same template always produces the same maze.
+     *
+     * @param id the template id; must not be {@code null}
+     * @return the generated {@link Maze}, or {@code null} if no template exists
+     * @throws NullPointerException if {@code id} is {@code null}
+     */
+    public Maze generateMaze(String id) {
+        Objects.requireNonNull(id, "id must not be null");
+        MazeTemplate template = this.registry.getMazeTemplate(id);
+        if (template == null) {
+            return null;
+        }
+        return new MazeGenerator(new SeededRandomSource(template.seed()))
+                .generate(template.width(), template.height());
     }
 
     /**
      * Initializes and registers a new game session using the requested maze and difficulty level.
-     * Generates a maze procedurally if none is registered for the given maze id.
+     * If a maze template exists for the given maze id, it is used to generate the maze;
+     * otherwise a new maze is generated procedurally from the provided seed.
      *
      * @param req start-game parameters including maze ID, difficulty level, and optional seed
      * @return the newly created {@link GameStateDto} positioned at the maze entrance
+     * @throws NullPointerException     if {@code req} or {@code req.level()} is {@code null}
+     * @throws IllegalArgumentException if no factory is registered for the given level
      */
     public GameStateDto startGame(StartGameRequestDto req) {
         Objects.requireNonNull(req, "request must not be null");
@@ -116,11 +207,13 @@ public class GameFacade {
         long seed = req.seed() != null ? req.seed() : 42L;
 
         // Obtain or generate the maze
-        Maze maze = this.registry.getMaze(req.mazeId());
-        if (maze == null) {
+        Maze maze;
+        MazeTemplate template = this.registry.getMazeTemplate(req.mazeId());
+        if (template != null) {
+            maze = new MazeGenerator(new SeededRandomSource(template.seed()))
+                    .generate(template.width(), template.height());
+        } else {
             maze = new MazeGenerator(new SeededRandomSource(seed)).generate(12, 12);
-
-            this.registry.registerMaze(req.mazeId(), maze);
         }
 
         // Create hero at the maze entrance
@@ -137,7 +230,7 @@ public class GameFacade {
                 req.level(),
                 new SeededRandomSource(seed),
                 hero
-        )       .setMaze(maze)
+        ).setMaze(maze)
                 .factory(factory)
                 .setEnemyCount(2)
                 .setMaxGems(3)
@@ -166,6 +259,7 @@ public class GameFacade {
      *
      * @param id unique id of the game session
      * @return the {@link GameStateDto} for {@code id}, or {@code null} if not found
+     * @throws NullPointerException if {@code id} is {@code null}
      */
     public GameStateDto getGame(String id) {
         Objects.requireNonNull(id, "id must not be null");
@@ -184,6 +278,8 @@ public class GameFacade {
      * @param id   unique id of the active game session
      * @param req  movement payload containing the cardinal direction
      * @return updated {@link GameStateDto} reflecting the hero's new position and emitted turn events
+     * @throws NullPointerException if {@code id} or {@code req} is {@code null}
+     * @throws IllegalArgumentException if the direction is not one of UP, DOWN, LEFT, RIGHT
      */
     public GameStateDto move(String id, MoveRequestDto req) {
         Objects.requireNonNull(id, "id must not be null");
@@ -222,6 +318,7 @@ public class GameFacade {
      *
      * @param id unique id of the game session
      * @return the session's current {@link HudDto}, or {@code null} if not found
+     * @throws NullPointerException if {@code id} is {@code null}
      */
     public HudDto getHud(String id) {
         Objects.requireNonNull(id, "id must not be null");
@@ -239,6 +336,7 @@ public class GameFacade {
      *
      * @param id unique id of the game session to restart
      * @return the reset {@link GameStateDto}, or {@code null} if not found
+     * @throws NullPointerException if {@code id} is {@code null}
      */
     public GameStateDto restart(String id) {
         Objects.requireNonNull(id, "id must not be null");
@@ -263,17 +361,51 @@ public class GameFacade {
     }
 
     /**
+     * Saves the entire game session state, including the hero position, enemies on the
+     * board, and the last played time. The session is already held in memory by the
+     * registry; this method records the save timestamp so the session can be identified
+     * as saved and resumed later.
+     *
+     * @param id unique id of the game session to save
+     * @return {@code true} if the session was saved, {@code false} if no session exists
+     * @throws NullPointerException if {@code id} is {@code null}
+     */
+    public boolean saveSession(String id) {
+        Objects.requireNonNull(id, "id must not be null");
+
+        GameSession session = this.registry.getSession(id);
+        if (session == null) {
+            return false;
+        }
+
+        this.savedSessions.put(id, Instant.now());
+        return true;
+    }
+
+    /**
+     * Returns the ids of all saved game sessions, along with their last saved time.
+     *
+     * @return an unmodifiable map of session id to last saved timestamp
+     */
+    public Map<String, Instant> getSavedSessions() {
+        return Map.copyOf(this.savedSessions);
+    }
+
+    /**
      * Removes a game session and its HUD projector from active storage.
      *
      * @param id unique id of the game session to delete
+     * @throws NullPointerException if {@code id} is {@code null}
      */
     public void delete(String id) {
         Objects.requireNonNull(id, "id must not be null");
 
         this.registry.removeSession(id);
-
         this.hudProjectors.remove(id);
+        this.savedSessions.remove(id);
     }
+
+    // ==================== Private Helpers ====================
 
     private Direction parseDirection(String direction) {
         Objects.requireNonNull(direction, "direction must not be null");
@@ -301,7 +433,6 @@ public class GameFacade {
 
             if (dist < minDist) {
                 minDist = dist;
-
                 nearest = exits.get(i);
             }
         }
@@ -335,6 +466,7 @@ public class GameFacade {
         List<PositionDto> gemDtos = new ArrayList<>();
         for (var gem : session.getGems()) {
             Position pos = gem.getLocation();
+
             gemDtos.add(new PositionDto(pos.getX(), pos.getY()));
         }
 

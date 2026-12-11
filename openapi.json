@@ -1,0 +1,814 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Labyrinth of Alexandria API",
+    "description": "REST API for the Labyrinth of Alexandria maze-escape game. Provides endpoints for starting games, playing turns, managing maze templates, saving sessions, and retrieving HUD data.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Labyrinth of Alexandria Team"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api",
+      "description": "API base path"
+    }
+  ],
+  "paths": {
+    "/mazes": {
+      "get": {
+        "tags": ["mazes"],
+        "summary": "List maze templates",
+        "description": "Returns summary metadata for all maze templates currently registered in the catalogue. Each template is procedurally generated on demand to compute exit and loophole counts.",
+        "operationId": "listMazes",
+        "responses": {
+          "200": {
+            "description": "List of maze templates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MazeSummaryDto"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["mazes"],
+        "summary": "Save a maze template",
+        "description": "Registers a maze template in the catalogue. The template is only stored after a maze has been successfully generated from the seed, ensuring that invalid seeds are never persisted.",
+        "operationId": "saveMazeTemplate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MazeTemplateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Maze template saved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MazeTemplateDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid seed or dimensions - the seed cannot generate a valid maze",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mazes/templates/{id}": {
+      "delete": {
+        "tags": ["mazes"],
+        "summary": "Delete a maze template",
+        "description": "Deletes a maze template from the catalogue.",
+        "operationId": "deleteMazeTemplate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The maze template id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Template deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean",
+                  "description": "true if a template was removed, false if none had that id"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Maze template not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games": {
+      "post": {
+        "tags": ["games"],
+        "summary": "Start a new game",
+        "description": "Initializes and registers a new game session using the requested maze and difficulty level. If a maze template exists for the given maze id, it is used to generate the maze; otherwise a new maze is generated procedurally from the provided seed.",
+        "operationId": "startGame",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartGameRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Game started successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameStateDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request - no factory registered for the given level",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}": {
+      "get": {
+        "tags": ["games"],
+        "summary": "Get game state",
+        "description": "Fetches the current state snapshot of a registered game session.",
+        "operationId": "getGame",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Unique id of the game session",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Game state snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameStateDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Game session not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["games"],
+        "summary": "Delete a game session",
+        "description": "Removes a game session and its HUD projector from active storage.",
+        "operationId": "deleteGame",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Unique id of the game session to delete",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Session deleted successfully"
+          },
+          "404": {
+            "description": "Game session not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/moves": {
+      "post": {
+        "tags": ["games"],
+        "summary": "Play one turn",
+        "description": "Applies one hero movement step in the specified direction and returns the resulting game state.",
+        "operationId": "playTurn",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Unique id of the active game session",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated game state after the turn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameStateDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid direction or game session not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/hud": {
+      "get": {
+        "tags": ["games"],
+        "summary": "Get HUD data",
+        "description": "Retrieves the latest HUD projection for the specified game session. Fed by domain events, not polling.",
+        "operationId": "getHud",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Unique id of the game session",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "HUD snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HudDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Game session not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/restart": {
+      "post": {
+        "tags": ["games"],
+        "summary": "Restart a game",
+        "description": "Resets an existing game session back to the entrance with initial lives and empty turn events.",
+        "operationId": "restartGame",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Unique id of the game session to restart",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reset game state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameStateDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Game session not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/save": {
+      "post": {
+        "tags": ["games"],
+        "summary": "Save a game session",
+        "description": "Saves the entire game session state, including the hero position, enemies on the board, and the last played time. The session can be identified as saved and resumed later.",
+        "operationId": "saveSession",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Unique id of the game session to save",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Session saved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean",
+                  "description": "true if the session was saved, false if no session exists"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Game session not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}/saved": {
+      "get": {
+        "tags": ["games"],
+        "summary": "List saved sessions",
+        "description": "Returns the ids of all saved game sessions along with their last saved time.",
+        "operationId": "getSavedSessions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": false,
+            "description": "Optional session id filter (not used, returns all saved sessions)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Map of session id to last saved timestamp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "StartGameRequestDto": {
+        "type": "object",
+        "required": ["mazeId", "level"],
+        "properties": {
+          "mazeId": {
+            "type": "string",
+            "description": "Id of the maze to load from the maze catalogue"
+          },
+          "level": {
+            "type": "string",
+            "enum": ["EASY", "MEDIUM", "HARD"],
+            "description": "Difficulty level"
+          },
+          "seed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Optional RNG seed for deterministic replay. If omitted, a random seed is used."
+          }
+        }
+      },
+      "MoveRequestDto": {
+        "type": "object",
+        "required": ["direction"],
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": ["UP", "DOWN", "LEFT", "RIGHT"],
+            "description": "Cardinal movement direction"
+          }
+        }
+      },
+      "MazeTemplateRequest": {
+        "type": "object",
+        "required": ["id", "seed", "width", "height"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique maze identifier"
+          },
+          "seed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "RNG seed used to generate the maze"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 40,
+            "description": "Number of columns (between 8 and 40)"
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 40,
+            "description": "Number of rows (between 8 and 40)"
+          }
+        }
+      },
+      "MazeTemplateDto": {
+        "type": "object",
+        "required": ["id", "seed", "width", "height"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique maze identifier"
+          },
+          "seed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "RNG seed used to generate the maze"
+          },
+          "width": {
+            "type": "integer",
+            "description": "Number of columns"
+          },
+          "height": {
+            "type": "integer",
+            "description": "Number of rows"
+          }
+        }
+      },
+      "MazeSummaryDto": {
+        "type": "object",
+        "required": ["id", "width", "height", "numExits", "numLoopHolePairs"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique maze identifier"
+          },
+          "width": {
+            "type": "integer",
+            "description": "Number of columns in the maze grid"
+          },
+          "height": {
+            "type": "integer",
+            "description": "Number of rows in the maze grid"
+          },
+          "numExits": {
+            "type": "integer",
+            "description": "Number of exits in the maze"
+          },
+          "numLoopHolePairs": {
+            "type": "integer",
+            "description": "Number of loophole pairs in the maze"
+          }
+        }
+      },
+      "GameStateDto": {
+        "type": "object",
+        "required": ["gameId", "state", "level", "width", "height", "cells", "heroPosition", "enemyPositions", "gemPositions", "events"],
+        "properties": {
+          "gameId": {
+            "type": "string",
+            "description": "Unique identifier of the active or finished game session"
+          },
+          "state": {
+            "type": "string",
+            "enum": ["IN_PROGRESS", "WON", "LOST"],
+            "description": "Lifecycle state"
+          },
+          "level": {
+            "type": "string",
+            "enum": ["EASY", "MEDIUM", "HARD"],
+            "description": "Active difficulty level"
+          },
+          "width": {
+            "type": "integer",
+            "description": "Number of columns in the grid"
+          },
+          "height": {
+            "type": "integer",
+            "description": "Number of rows in the grid"
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["WALL", "FLOOR", "ENTRANCE", "EXIT", "WELL", "LOOPHOLE"]
+              }
+            },
+            "description": "2D array [row][col] of cell types"
+          },
+          "heroPosition": {
+            "$ref": "#/components/schemas/PositionDto"
+          },
+          "enemyPositions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PositionDto"
+            },
+            "description": "Current positions for all enemies"
+          },
+          "gemPositions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PositionDto"
+            },
+            "description": "Current positions for uncollected gems on the board"
+          },
+          "hud": {
+            "$ref": "#/components/schemas/HudDto"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Names of domain events emitted during the last turn"
+          }
+        }
+      },
+      "HudDto": {
+        "type": "object",
+        "required": ["lives", "position", "turnNumber", "compassBearing", "gemsCollected", "level"],
+        "properties": {
+          "lives": {
+            "type": "integer",
+            "description": "Remaining hero lives"
+          },
+          "position": {
+            "$ref": "#/components/schemas/PositionDto"
+          },
+          "turnNumber": {
+            "type": "integer",
+            "description": "Total number of valid turns elapsed in the current session"
+          },
+          "compassBearing": {
+            "type": "number",
+            "format": "double",
+            "description": "Bearing in degrees toward the nearest exit"
+          },
+          "gemsCollected": {
+            "type": "integer",
+            "description": "Number of gems gathered so far in the current session"
+          },
+          "level": {
+            "type": "string",
+            "enum": ["EASY", "MEDIUM", "HARD"],
+            "description": "Active difficulty level"
+          }
+        }
+      },
+      "PositionDto": {
+        "type": "object",
+        "required": ["x", "y"],
+        "properties": {
+          "x": {
+            "type": "integer",
+            "description": "Horizontal column index"
+          },
+          "y": {
+            "type": "integer",
+            "description": "Vertical row index"
+          }
+        }
+      },
+      "ErrorDto": {
+        "type": "object",
+        "required": ["timestamp", "status", "error", "message", "path"],
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time when the error occurred"
+          },
+          "status": {
+            "type": "integer",
+            "description": "HTTP status code"
+          },
+          "error": {
+            "type": "string",
+            "description": "HTTP error name"
+          },
+          "message": {
+            "type": "string",
+            "description": "Detailed error message"
+          },
+          "path": {
+            "type": "string",
+            "description": "The request path that caused the error"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "mazes",
+      "description": "Maze template management operations"
+    },
+    {
+      "name": "games",
+      "description": "Game session operations"
+    }
+  ]
+}
