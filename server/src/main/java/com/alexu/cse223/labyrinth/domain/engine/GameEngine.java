@@ -192,7 +192,7 @@ public class GameEngine {
  
         Hero hero = session.getHero();
 
-        emit(events, new Result(hero.getGems(), session.getTurn(),session.getEndTime(), hero.getLives(), session.getId()));
+        emit(events, new Result(hero.getGems(), session.getTurn(),session.getEndTime(), hero.getLives(), session.getElapsed().toMillis(), session.getId()));
     }
  
     /**

@@ -33,7 +33,7 @@ class EventPublisherTest {
                 new GemSpawned("game", new Position(2, 2)),
                 new Won("game"),
                 new Lost("game"),
-                new Result(2, 5, Instant.now(), 3, "game")
+                new Result(2, 5, Instant.now(), 3, 1000L, "game")
         );
 
         for (Event event : events) {
