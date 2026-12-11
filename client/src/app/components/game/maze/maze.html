@@ -1,0 +1,27 @@
+<div class="maze" [class.moving]="isSliding()" [style.opacity]="mazeOpacity()">
+    <div class="maze-grid" [style.transform]="mazeTransform()">
+    
+        @for (row of tiles(); track $index) {
+            @for (tile of row; track $index) {
+    
+                <div class="tile {{ tile.type }} {{ tile.variant }}">
+                    @for (entity of tile.entities; track $index) {
+                        <div class="glow {{ entity.type }}"></div>
+                        <img class="entity {{ entity.type }}" [class.hop]="isSliding() && entity.moves" src="/game/{{entity.type}}/{{entity.asset}}.png ">
+                    }
+                    @if (tile.decor) {
+                        @if (tile.decor === 'wall_torch') {
+                            <div class="glow torch"></div>
+                        }
+                        <img class="decor" src="/game/decor/{{tile.decor}}.png">
+                    }
+                    <img class="tile_img" src="/game/tiles/{{tile.type}}.png ">
+                </div>
+    
+            }
+        }
+    
+    </div>
+    
+    <img class="player" src="/game/hero/hero.png">
+</div>
