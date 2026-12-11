@@ -26,7 +26,7 @@ import java.util.Map;
  *   <li>{@code POST /api/games/{id}/save} - save a game session</li>
  *   <li>{@code GET /api/games/{id}/saved} - list saved sessions</li>
  *   <li>{@code DELETE /api/games/{id}} - delete a game session</li>
- * </ul></p>
+ * </ul>
  */
 @RestController
 @CrossOrigin(origins = "http://localhost:4200")

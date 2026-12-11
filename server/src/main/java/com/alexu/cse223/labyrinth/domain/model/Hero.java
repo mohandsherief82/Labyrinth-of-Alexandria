@@ -135,8 +135,6 @@ public class Hero {
 
     /**
      * set winning to true called by exit cells{@link Exit}
-     *
-     * @return the position, which is the entrance after a life is lost
      */
     public void setWin() {
         // TODO: the hero returning to the winning position shouldn't be here.

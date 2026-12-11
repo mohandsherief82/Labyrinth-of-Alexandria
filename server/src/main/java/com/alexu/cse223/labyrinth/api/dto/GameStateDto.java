@@ -13,7 +13,7 @@ import java.util.List;
  * @param level          active difficulty level ({@code EASY}, {@code MEDIUM}, or {@code HARD})
  * @param width          number of columns in {@code grid}
  * @param height         number of rows in {@code grid}
- * @param grid           2D array {@code [row][col]} of cell types ({@code WALL}, {@code FLOOR}, {@code ENTRANCE}, {@code EXIT}, {@code WELL}, {@code LOOPHOLE})
+ * @param cells          2D array {@code [row][col]} of cell types ({@code WALL}, {@code FLOOR}, {@code ENTRANCE}, {@code EXIT}, {@code WELL}, {@code LOOPHOLE})
  * @param heroPosition   hero's current {@link PositionDto}
  * @param enemyPositions current {@link PositionDto} list for all enemies
  * @param gemPositions   current {@link PositionDto} list for uncollected gems on the board
