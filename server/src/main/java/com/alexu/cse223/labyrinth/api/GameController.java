@@ -7,10 +7,26 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
- * REST controller exposing the game API under {@code /api}. Delegates all operations to {@link GameFacade} 
+ * REST controller exposing the game API under {@code /api}. Delegates all operations to {@link GameFacade}
  * to keep the presentation layer thin and decoupled from domain logic.
+ *
+ * <p>Endpoints:
+ * <ul>
+ *   <li>{@code GET /api/mazes} - list maze templates</li>
+ *   <li>{@code POST /api/mazes/templates} - save a maze template</li>
+ *   <li>{@code DELETE /api/mazes/templates/{id}} - delete a maze template</li>
+ *   <li>{@code POST /api/games} - start a new game</li>
+ *   <li>{@code GET /api/games/{id}} - get game state</li>
+ *   <li>{@code POST /api/games/{id}/moves} - play one turn</li>
+ *   <li>{@code GET /api/games/{id}/hud} - get HUD data</li>
+ *   <li>{@code POST /api/games/{id}/restart} - restart a game</li>
+ *   <li>{@code POST /api/games/{id}/save} - save a game session</li>
+ *   <li>{@code GET /api/games/{id}/saved} - list saved sessions</li>
+ *   <li>{@code DELETE /api/games/{id}} - delete a game session</li>
+ * </ul></p>
  */
 @RestController
 @CrossOrigin(origins = "http://localhost:4200")
@@ -39,6 +55,32 @@ public class GameController {
     }
 
     /**
+     * Saves a maze template in the catalogue. The template is only stored after a maze
+     * has been successfully generated from the seed, ensuring that invalid seeds are
+     * never persisted.
+     *
+     * @param request payload containing maze id, seed, width, and height
+     * @return HTTP {@code 200 OK} when the template was saved successfully
+     */
+    @PostMapping("/mazes/templates")
+    public ResponseEntity<Void> saveMazeTemplate(@RequestBody MazeTemplateRequest request) {
+        gameFacade.saveMazeTemplate(request.id(), request.seed(), request.width(), request.height());
+        return ResponseEntity.ok().build();
+    }
+
+    /**
+     * Deletes a maze template from the catalogue.
+     *
+     * @param id the maze template id
+     * @return HTTP {@code 200 OK} with {@code true} if a template was removed, {@code false} if none existed
+     */
+    @DeleteMapping("/mazes/templates/{id}")
+    public ResponseEntity<Boolean> deleteMazeTemplate(@PathVariable String id) {
+        boolean deleted = gameFacade.deleteMazeTemplate(id);
+        return ResponseEntity.ok(deleted);
+    }
+
+    /**
      * Creates and initializes a new game session for the requested maze and difficulty level.
      *
      * @param request payload containing player name, maze identifier, difficulty level, and optional RNG seed
@@ -57,7 +99,11 @@ public class GameController {
      */
     @GetMapping("/games/{id}")
     public ResponseEntity<GameStateDto> getGame(@PathVariable String id) {
-        return ResponseEntity.ok(gameFacade.getGame(id));
+        GameStateDto session = gameFacade.getGame(id);
+        if (session == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(session);
     }
 
     /**
@@ -69,7 +115,11 @@ public class GameController {
      */
     @PostMapping("/games/{id}/moves")
     public ResponseEntity<GameStateDto> move(@PathVariable String id, @RequestBody MoveRequestDto request) {
-        return ResponseEntity.ok(gameFacade.move(id, request));
+        GameStateDto updated = gameFacade.move(id, request);
+        if (updated == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(updated);
     }
 
     /**
@@ -80,7 +130,11 @@ public class GameController {
      */
     @GetMapping("/games/{id}/hud")
     public ResponseEntity<HudDto> getHud(@PathVariable String id) {
-        return ResponseEntity.ok(gameFacade.getHud(id));
+        HudDto hud = gameFacade.getHud(id);
+        if (hud == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(hud);
     }
 
     /**
@@ -91,7 +145,35 @@ public class GameController {
      */
     @PostMapping("/games/{id}/restart")
     public ResponseEntity<GameStateDto> restart(@PathVariable String id) {
-        return ResponseEntity.ok(gameFacade.restart(id));
+        GameStateDto restarted = gameFacade.restart(id);
+        if (restarted == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(restarted);
+    }
+
+    /**
+     * Saves the entire game session state, including hero position, enemies on the board,
+     * and the last played time.
+     *
+     * @param id unique identifier of the game session to save
+     * @return HTTP {@code 200 OK} with {@code true} if saved, {@code false} if session not found
+     */
+    @PostMapping("/games/{id}/save")
+    public ResponseEntity<Boolean> saveSession(@PathVariable String id) {
+        boolean saved = gameFacade.saveSession(id);
+        return ResponseEntity.ok(saved);
+    }
+
+    /**
+     * Returns the ids of all saved game sessions along with their last saved time.
+     *
+     * @return HTTP {@code 200 OK} with a map of session id to last saved timestamp
+     */
+    @GetMapping("/games/saved")
+    public ResponseEntity<Map<String, java.time.Instant>> getSavedSessions() {
+        Map<String, java.time.Instant> saved = gameFacade.getSavedSessions();
+        return ResponseEntity.ok(saved);
     }
 
     /**

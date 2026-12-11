@@ -1,0 +1,237 @@
+package com.alexu.cse223.labyrinth.api;
+
+import com.alexu.cse223.labyrinth.api.dto.*;
+import com.alexu.cse223.labyrinth.domain.creation.LevelRegistry;
+import com.alexu.cse223.labyrinth.domain.creation.MazeGenerator;
+import com.alexu.cse223.labyrinth.domain.creation.ConcreteLevelRegistry;
+import com.alexu.cse223.labyrinth.domain.creation.factories.EasyLevelFactory;
+import com.alexu.cse223.labyrinth.domain.creation.factories.HardLevelFactory;
+import com.alexu.cse223.labyrinth.domain.creation.factories.LevelContentFactory;
+import com.alexu.cse223.labyrinth.domain.creation.factories.MediumLevelFactory;
+import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
+import com.alexu.cse223.labyrinth.domain.events.EventPublisher;
+import com.alexu.cse223.labyrinth.domain.model.Level;
+import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
+import com.alexu.cse223.labyrinth.repository.GameRegistry;
+import com.alexu.cse223.labyrinth.facade.GameFacade;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Tests for {@link GameController}. Uses real domain objects (no Mockito) because
+ * {@link GameFacade} creates its own dependencies internally.
+ */
+class GameControllerTest {
+
+    private GameFacade newFacade(long seed) {
+        GameRegistry registry = GameRegistry.getInstance();
+        LevelRegistry levelRegistry = ConcreteLevelRegistry.getInstance();
+        EventPublisher eventPublisher = new EventPublisher();
+        GameEngine engine = new GameEngine(eventPublisher);
+        MazeGenerator mazeGenerator = new MazeGenerator(new SeededRandomSource(seed));
+
+        RandomSource randomizer = new SeededRandomSource(seed);
+        levelRegistry.register(Level.EASY, new EasyLevelFactory(randomizer.nextLong()));
+        levelRegistry.register(Level.MEDIUM, new MediumLevelFactory(randomizer.nextLong()));
+        levelRegistry.register(Level.HARD, new HardLevelFactory(randomizer.nextLong()));
+
+        return new GameFacade(registry, levelRegistry, eventPublisher, engine, mazeGenerator, seed);
+    }
+
+    private GameController newController(long seed) {
+        return new GameController(newFacade(seed));
+    }
+
+    @Test
+    @DisplayName("GET /api/mazes returns list of maze templates")
+    void testListMazes() {
+        GameController controller = newController(42L);
+
+        ResponseEntity<List<MazeSummaryDto>> response = controller.listMazes();
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+    }
+
+    @Test
+    @DisplayName("POST /api/mazes/templates saves a template")
+    void testSaveMazeTemplate() {
+        GameController controller = newController(42L);
+
+        MazeTemplateRequest request = new MazeTemplateRequest("template-1", 42L, 12, 12);
+        ResponseEntity<Void> response = controller.saveMazeTemplate(request);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("DELETE /api/mazes/templates/{id} deletes a template")
+    void testDeleteMazeTemplate() {
+        GameController controller = newController(42L);
+        controller.saveMazeTemplate(new MazeTemplateRequest("template-del", 42L, 12, 12));
+
+        ResponseEntity<Boolean> response = controller.deleteMazeTemplate("template-del");
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertTrue(response.getBody());
+    }
+
+    @Test
+    @DisplayName("POST /api/games starts a new game")
+    void testStartGame() {
+        GameController controller = newController(42L);
+
+        StartGameRequestDto request = new StartGameRequestDto("maze-1", Level.EASY, 42L);
+        ResponseEntity<GameStateDto> response = controller.startGame(request);
+
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(Level.EASY, response.getBody().level());
+        assertNotNull(response.getBody().heroPosition());
+    }
+
+    @Test
+    @DisplayName("GET /api/games/{id} returns game state")
+    void testGetGame() {
+        GameController controller = newController(42L);
+        StartGameRequestDto request = new StartGameRequestDto("maze-1", Level.EASY, 42L);
+        GameStateDto session = controller.startGame(request).getBody();
+        String id = session.gameId();
+
+        ResponseEntity<GameStateDto> response = controller.getGame(id);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(id, response.getBody().gameId());
+    }
+
+    @Test
+    @DisplayName("GET /api/games/{id} returns 404 for unknown session")
+    void testGetGameNotFound() {
+        GameController controller = newController(42L);
+
+        ResponseEntity<GameStateDto> response = controller.getGame("nonexistent");
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("POST /api/games/{id}/moves plays a turn")
+    void testMove() {
+        GameController controller = newController(42L);
+        StartGameRequestDto request = new StartGameRequestDto("maze-1", Level.EASY, 42L);
+        GameStateDto session = controller.startGame(request).getBody();
+        String id = session.gameId();
+
+        MoveRequestDto moveRequest = new MoveRequestDto("RIGHT");
+        ResponseEntity<GameStateDto> response = controller.move(id, moveRequest);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+    }
+
+    @Test
+    @DisplayName("POST /api/games/{id}/moves returns 404 for unknown session")
+    void testMoveNotFound() {
+        GameController controller = newController(42L);
+
+        MoveRequestDto moveRequest = new MoveRequestDto("RIGHT");
+        ResponseEntity<GameStateDto> response = controller.move("nonexistent", moveRequest);
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("GET /api/games/{id}/hud returns HUD data")
+    void testGetHud() {
+        GameController controller = newController(42L);
+        StartGameRequestDto request = new StartGameRequestDto("maze-1", Level.EASY, 42L);
+        GameStateDto session = controller.startGame(request).getBody();
+        String id = session.gameId();
+
+        ResponseEntity<HudDto> response = controller.getHud(id);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(3, response.getBody().lives());
+    }
+
+    @Test
+    @DisplayName("GET /api/games/{id}/hud returns 404 for unknown session")
+    void testGetHudNotFound() {
+        GameController controller = newController(42L);
+
+        ResponseEntity<HudDto> response = controller.getHud("nonexistent");
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("POST /api/games/{id}/restart resets the game")
+    void testRestart() {
+        GameController controller = newController(42L);
+        StartGameRequestDto request = new StartGameRequestDto("maze-1", Level.EASY, 42L);
+        GameStateDto session = controller.startGame(request).getBody();
+        String id = session.gameId();
+
+        ResponseEntity<GameStateDto> response = controller.restart(id);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals("IN_PROGRESS", response.getBody().state());
+    }
+
+    @Test
+    @DisplayName("POST /api/games/{id}/save saves a session")
+    void testSaveSession() {
+        GameController controller = newController(42L);
+        StartGameRequestDto request = new StartGameRequestDto("maze-1", Level.EASY, 42L);
+        GameStateDto session = controller.startGame(request).getBody();
+        String id = session.gameId();
+
+        ResponseEntity<Boolean> response = controller.saveSession(id);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertTrue(response.getBody());
+    }
+
+    @Test
+    @DisplayName("GET /api/games/saved lists saved sessions")
+    void testGetSavedSessions() {
+        GameController controller = newController(42L);
+        StartGameRequestDto request = new StartGameRequestDto("maze-1", Level.EASY, 42L);
+        GameStateDto session = controller.startGame(request).getBody();
+        String id = session.gameId();
+
+        controller.saveSession(id);
+
+        ResponseEntity<Map<String, Instant>> response = controller.getSavedSessions();
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertTrue(response.getBody().containsKey(id));
+    }
+
+    @Test
+    @DisplayName("DELETE /api/games/{id} deletes a session")
+    void testDeleteGame() {
+        GameController controller = newController(42L);
+        StartGameRequestDto request = new StartGameRequestDto("maze-1", Level.EASY, 42L);
+        GameStateDto session = controller.startGame(request).getBody();
+        String id = session.gameId();
+
+        ResponseEntity<Void> response = controller.delete(id);
+
+        assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
+        assertNull(controller.getGame(id).getBody());
+    }
+}

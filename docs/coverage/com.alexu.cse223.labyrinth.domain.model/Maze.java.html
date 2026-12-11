@@ -45,6 +45,7 @@ public final class Maze implements MazeReader{
      */
 <span class="fc" id="L46">    @Getter</span>
     private final List&lt;Position&gt; exits;
+<span class="fc" id="L48">    @Getter</span>
     private final Map&lt;Position, Position&gt; loopholePairs;
 
     /**
@@ -57,20 +58,20 @@ public final class Maze implements MazeReader{
      * @param exits     the list of all exit positions
      * @param loopholePairs     map from each loophole position to its paired partner
      */
-<span class="fc" id="L60">    public Maze(int width, int height, Cell[][] cells, Position entrance, List&lt;Position&gt; exits, Map&lt;Position, Position&gt; loopholePairs){</span>
-<span class="fc" id="L61">        this.width = width;</span>
-<span class="fc" id="L62">        this.height = height;</span>
+<span class="fc" id="L61">    public Maze(int width, int height, Cell[][] cells, Position entrance, List&lt;Position&gt; exits, Map&lt;Position, Position&gt; loopholePairs){</span>
+<span class="fc" id="L62">        this.width = width;</span>
+<span class="fc" id="L63">        this.height = height;</span>
 
-<span class="fc" id="L64">        this.entrance = entrance;</span>
-<span class="fc" id="L65">        this.exits = List.copyOf(exits);</span>
+<span class="fc" id="L65">        this.entrance = entrance;</span>
+<span class="fc" id="L66">        this.exits = List.copyOf(exits);</span>
 
-<span class="fc" id="L67">        this.loopholePairs = Map.copyOf(loopholePairs);</span>
-<span class="fc" id="L68">        this.cells = new Cell[width][];</span>
+<span class="fc" id="L68">        this.loopholePairs = Map.copyOf(loopholePairs);</span>
+<span class="fc" id="L69">        this.cells = new Cell[width][];</span>
 
-<span class="fc bfc" id="L70" title="All 2 branches covered.">        for (int x = 0; x &lt; width; x++) {</span>
-<span class="fc" id="L71">            this.cells[x] = cells[x].clone();</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        for (int x = 0; x &lt; width; x++) {</span>
+<span class="fc" id="L72">            this.cells[x] = cells[x].clone();</span>
         }
-<span class="fc" id="L73">    }</span>
+<span class="fc" id="L74">    }</span>
     
     /**
      * Returns the cell at the given position.
@@ -80,11 +81,11 @@ public final class Maze implements MazeReader{
      * @throws IllegalArgumentException if position is outside the maze
      */
     public Cell getCell(Position pos){
-<span class="fc bfc" id="L83" title="All 2 branches covered.">        if(!this.isInside(pos)){</span>
-<span class="fc" id="L84">            throw new IllegalArgumentException(&quot;Position outside the maze: &quot; + pos);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        if(!this.isInside(pos)){</span>
+<span class="fc" id="L85">            throw new IllegalArgumentException(&quot;Position outside the maze: &quot; + pos);</span>
         }
 
-<span class="fc" id="L87">        return cells[pos.getX()][pos.getY()];</span>
+<span class="fc" id="L88">        return cells[pos.getX()][pos.getY()];</span>
     }
 
     /**
@@ -95,7 +96,7 @@ public final class Maze implements MazeReader{
      */
     @Override
     public boolean isWalkable(Position pos){
-<span class="fc" id="L98">        return getCell(pos).isWalkable();</span>
+<span class="fc" id="L99">        return getCell(pos).isWalkable();</span>
     }
 
     /**
@@ -105,7 +106,7 @@ public final class Maze implements MazeReader{
      * @return the partner position or null position is not a loophole
      */
     public Position getLoopholePartner(Position pos){
-<span class="fc" id="L108">        return loopholePairs.get(pos);</span>
+<span class="fc" id="L109">        return loopholePairs.get(pos);</span>
     }
 
     /**
@@ -114,7 +115,7 @@ public final class Maze implements MazeReader{
      * @return the status whether the position is inside the cell or not
      */
     public boolean isInside(Position pos){
-<span class="pc bpc" id="L117" title="3 of 10 branches missed.">        return ( pos != null &amp;&amp; (pos.getX() &gt;= 0) &amp;&amp; (pos.getX() &lt; width) ) &amp;&amp; ( (pos.getY() &gt;= 0) &amp;&amp; (pos.getY() &lt; height) );</span>
+<span class="pc bpc" id="L118" title="3 of 10 branches missed.">        return ( pos != null &amp;&amp; (pos.getX() &gt;= 0) &amp;&amp; (pos.getX() &lt; width) ) &amp;&amp; ( (pos.getY() &gt;= 0) &amp;&amp; (pos.getY() &lt; height) );</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

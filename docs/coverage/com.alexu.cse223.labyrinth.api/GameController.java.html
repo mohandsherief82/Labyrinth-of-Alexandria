@@ -7,10 +7,26 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
- * REST controller exposing the game API under {@code /api}. Delegates all operations to {@link GameFacade} 
+ * REST controller exposing the game API under {@code /api}. Delegates all operations to {@link GameFacade}
  * to keep the presentation layer thin and decoupled from domain logic.
+ *
+ * &lt;p&gt;Endpoints:
+ * &lt;ul&gt;
+ *   &lt;li&gt;{@code GET /api/mazes} - list maze templates&lt;/li&gt;
+ *   &lt;li&gt;{@code POST /api/mazes/templates} - save a maze template&lt;/li&gt;
+ *   &lt;li&gt;{@code DELETE /api/mazes/templates/{id}} - delete a maze template&lt;/li&gt;
+ *   &lt;li&gt;{@code POST /api/games} - start a new game&lt;/li&gt;
+ *   &lt;li&gt;{@code GET /api/games/{id}} - get game state&lt;/li&gt;
+ *   &lt;li&gt;{@code POST /api/games/{id}/moves} - play one turn&lt;/li&gt;
+ *   &lt;li&gt;{@code GET /api/games/{id}/hud} - get HUD data&lt;/li&gt;
+ *   &lt;li&gt;{@code POST /api/games/{id}/restart} - restart a game&lt;/li&gt;
+ *   &lt;li&gt;{@code POST /api/games/{id}/save} - save a game session&lt;/li&gt;
+ *   &lt;li&gt;{@code GET /api/games/{id}/saved} - list saved sessions&lt;/li&gt;
+ *   &lt;li&gt;{@code DELETE /api/games/{id}} - delete a game session&lt;/li&gt;
+ * &lt;/ul&gt;&lt;/p&gt;
  */
 @RestController
 @CrossOrigin(origins = &quot;http://localhost:4200&quot;)
@@ -24,9 +40,9 @@ public class GameController {
      *
      * @param gameFacade the application facade coordinating game sessions and turns.
      */
-<span class="nc" id="L27">    public GameController(GameFacade gameFacade) {</span>
-<span class="nc" id="L28">        this.gameFacade = gameFacade;</span>
-<span class="nc" id="L29">    }</span>
+<span class="fc" id="L43">    public GameController(GameFacade gameFacade) {</span>
+<span class="fc" id="L44">        this.gameFacade = gameFacade;</span>
+<span class="fc" id="L45">    }</span>
 
     /**
      * Lists all mazes available in the catalogue so the client can present a selection menu.
@@ -35,7 +51,33 @@ public class GameController {
      */
     @GetMapping(&quot;/mazes&quot;)
     public ResponseEntity&lt;List&lt;MazeSummaryDto&gt;&gt; listMazes() {
-<span class="nc" id="L38">        return ResponseEntity.ok(gameFacade.listMazes());</span>
+<span class="fc" id="L54">        return ResponseEntity.ok(gameFacade.listMazes());</span>
+    }
+
+    /**
+     * Saves a maze template in the catalogue. The template is only stored after a maze
+     * has been successfully generated from the seed, ensuring that invalid seeds are
+     * never persisted.
+     *
+     * @param request payload containing maze id, seed, width, and height
+     * @return HTTP {@code 200 OK} when the template was saved successfully
+     */
+    @PostMapping(&quot;/mazes/templates&quot;)
+    public ResponseEntity&lt;Void&gt; saveMazeTemplate(@RequestBody MazeTemplateRequest request) {
+<span class="fc" id="L67">        gameFacade.saveMazeTemplate(request.id(), request.seed(), request.width(), request.height());</span>
+<span class="fc" id="L68">        return ResponseEntity.ok().build();</span>
+    }
+
+    /**
+     * Deletes a maze template from the catalogue.
+     *
+     * @param id the maze template id
+     * @return HTTP {@code 200 OK} with {@code true} if a template was removed, {@code false} if none existed
+     */
+    @DeleteMapping(&quot;/mazes/templates/{id}&quot;)
+    public ResponseEntity&lt;Boolean&gt; deleteMazeTemplate(@PathVariable String id) {
+<span class="fc" id="L79">        boolean deleted = gameFacade.deleteMazeTemplate(id);</span>
+<span class="fc" id="L80">        return ResponseEntity.ok(deleted);</span>
     }
 
     /**
@@ -46,7 +88,7 @@ public class GameController {
      */
     @PostMapping(&quot;/games&quot;)
     public ResponseEntity&lt;GameStateDto&gt; startGame(@RequestBody StartGameRequestDto request) {
-<span class="nc" id="L49">        return ResponseEntity.status(HttpStatus.CREATED).body(gameFacade.startGame(request));</span>
+<span class="fc" id="L91">        return ResponseEntity.status(HttpStatus.CREATED).body(gameFacade.startGame(request));</span>
     }
 
     /**
@@ -57,7 +99,11 @@ public class GameController {
      */
     @GetMapping(&quot;/games/{id}&quot;)
     public ResponseEntity&lt;GameStateDto&gt; getGame(@PathVariable String id) {
-<span class="nc" id="L60">        return ResponseEntity.ok(gameFacade.getGame(id));</span>
+<span class="fc" id="L102">        GameStateDto session = gameFacade.getGame(id);</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        if (session == null) {</span>
+<span class="fc" id="L104">            return ResponseEntity.notFound().build();</span>
+        }
+<span class="fc" id="L106">        return ResponseEntity.ok(session);</span>
     }
 
     /**
@@ -69,7 +115,11 @@ public class GameController {
      */
     @PostMapping(&quot;/games/{id}/moves&quot;)
     public ResponseEntity&lt;GameStateDto&gt; move(@PathVariable String id, @RequestBody MoveRequestDto request) {
-<span class="nc" id="L72">        return ResponseEntity.ok(gameFacade.move(id, request));</span>
+<span class="fc" id="L118">        GameStateDto updated = gameFacade.move(id, request);</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        if (updated == null) {</span>
+<span class="fc" id="L120">            return ResponseEntity.notFound().build();</span>
+        }
+<span class="fc" id="L122">        return ResponseEntity.ok(updated);</span>
     }
 
     /**
@@ -80,7 +130,11 @@ public class GameController {
      */
     @GetMapping(&quot;/games/{id}/hud&quot;)
     public ResponseEntity&lt;HudDto&gt; getHud(@PathVariable String id) {
-<span class="nc" id="L83">        return ResponseEntity.ok(gameFacade.getHud(id));</span>
+<span class="fc" id="L133">        HudDto hud = gameFacade.getHud(id);</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        if (hud == null) {</span>
+<span class="fc" id="L135">            return ResponseEntity.notFound().build();</span>
+        }
+<span class="fc" id="L137">        return ResponseEntity.ok(hud);</span>
     }
 
     /**
@@ -91,7 +145,35 @@ public class GameController {
      */
     @PostMapping(&quot;/games/{id}/restart&quot;)
     public ResponseEntity&lt;GameStateDto&gt; restart(@PathVariable String id) {
-<span class="nc" id="L94">        return ResponseEntity.ok(gameFacade.restart(id));</span>
+<span class="fc" id="L148">        GameStateDto restarted = gameFacade.restart(id);</span>
+<span class="pc bpc" id="L149" title="1 of 2 branches missed.">        if (restarted == null) {</span>
+<span class="nc" id="L150">            return ResponseEntity.notFound().build();</span>
+        }
+<span class="fc" id="L152">        return ResponseEntity.ok(restarted);</span>
+    }
+
+    /**
+     * Saves the entire game session state, including hero position, enemies on the board,
+     * and the last played time.
+     *
+     * @param id unique identifier of the game session to save
+     * @return HTTP {@code 200 OK} with {@code true} if saved, {@code false} if session not found
+     */
+    @PostMapping(&quot;/games/{id}/save&quot;)
+    public ResponseEntity&lt;Boolean&gt; saveSession(@PathVariable String id) {
+<span class="fc" id="L164">        boolean saved = gameFacade.saveSession(id);</span>
+<span class="fc" id="L165">        return ResponseEntity.ok(saved);</span>
+    }
+
+    /**
+     * Returns the ids of all saved game sessions along with their last saved time.
+     *
+     * @return HTTP {@code 200 OK} with a map of session id to last saved timestamp
+     */
+    @GetMapping(&quot;/games/saved&quot;)
+    public ResponseEntity&lt;Map&lt;String, java.time.Instant&gt;&gt; getSavedSessions() {
+<span class="fc" id="L175">        Map&lt;String, java.time.Instant&gt; saved = gameFacade.getSavedSessions();</span>
+<span class="fc" id="L176">        return ResponseEntity.ok(saved);</span>
     }
 
     /**
@@ -102,8 +184,8 @@ public class GameController {
      */
     @DeleteMapping(&quot;/games/{id}&quot;)
     public ResponseEntity&lt;Void&gt; delete(@PathVariable String id) {
-<span class="nc" id="L105">        gameFacade.delete(id);</span>
-<span class="nc" id="L106">        return ResponseEntity.noContent().build();</span>
+<span class="fc" id="L187">        gameFacade.delete(id);</span>
+<span class="fc" id="L188">        return ResponseEntity.noContent().build();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

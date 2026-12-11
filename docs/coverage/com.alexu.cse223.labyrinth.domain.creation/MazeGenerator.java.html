@@ -5,6 +5,7 @@ import com.alexu.cse223.labyrinth.domain.model.Direction;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,9 +21,9 @@ public class MazeGenerator {
      *
      * @param random deterministic random source used for making path and exit,entry and other special cells placement
      */
-<span class="fc" id="L23">    public MazeGenerator(RandomSource random) {</span>
-<span class="fc" id="L24">        this.random = random;</span>
-<span class="fc" id="L25">    }</span>
+<span class="fc" id="L24">    public MazeGenerator(RandomSource random) {</span>
+<span class="fc" id="L25">        this.random = random;</span>
+<span class="fc" id="L26">    }</span>
 
      /**
      * Generates a valid solvable maze of the requested dimensions.
@@ -32,161 +33,176 @@ public class MazeGenerator {
      * @return a generated valid Maze
      */
     public Maze generate(int width, int height) {
-<span class="fc" id="L35">        MazeBuilder builder = new MazeBuilder().setDimensions(width, height);</span>
-<span class="fc" id="L36">        MazeSize size = MazeSize.fromDimensions(width, height); // size to determine number of wells,loopholes,exits</span>
+<span class="fc" id="L36">        return generate(random.nextLong(), width, height);</span>
+    }
 
-<span class="fc" id="L38">        boolean[][] walkable = new boolean[width][height];</span>
+    /**
+     * Generates a valid solvable maze of the requested dimensions using the
+     * given seed. Because the generator is deterministic, the same seed always
+     * produces the same maze layout.
+     *
+     * @param seed   the RNG seed for deterministic generation
+     * @param width  number of columns (between 8 and 40)
+     * @param height number of rows (between 8 and 40)
+     * @return a generated valid Maze
+     */
+    public Maze generate(long seed, int width, int height) {
+<span class="fc" id="L50">        MazeBuilder builder = new MazeBuilder().setDimensions(width, height);</span>
+<span class="fc" id="L51">        MazeSize size = MazeSize.fromDimensions(width, height); // size to determine number of wells,loopholes,exits</span>
 
-<span class="fc" id="L40">        makePath(1, 1, width, height, walkable);</span>
+<span class="fc" id="L53">        RandomSource seeded = new SeededRandomSource(seed);</span>
+<span class="fc" id="L54">        boolean[][] walkable = new boolean[width][height];</span>
 
-<span class="fc" id="L42">        List&lt;Position&gt; openBorder = findBorderGates(width, height, walkable);   //find border to place exit and enterance</span>
+<span class="fc" id="L56">        makePath(1, 1, width, height, walkable, seeded);</span>
 
-<span class="fc" id="L44">        Position entrance = pickEntrance(openBorder);</span>
-<span class="fc" id="L45">        List&lt;Position&gt; exits = pickFarthestExits(openBorder, entrance, size.getExitCount());</span>
+<span class="fc" id="L58">        List&lt;Position&gt; openBorder = findBorderGates(width, height, walkable);   //find border to place exit and enterance</span>
 
-<span class="fc" id="L47">        List&lt;Position&gt; openFloors = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L60">        Position entrance = pickEntrance(openBorder, seeded);</span>
+<span class="fc" id="L61">        List&lt;Position&gt; exits = pickFarthestExits(openBorder, entrance, size.getExitCount());</span>
 
-<span class="fc bfc" id="L49" title="All 2 branches covered.">        for (int x = 0; x &lt; width; x++) {</span>
-<span class="fc bfc" id="L50" title="All 2 branches covered.">            for (int y = 0; y &lt; height; y++) {</span>
-<span class="fc" id="L51">                Position pos = new Position(x, y);</span>
+<span class="fc" id="L63">        List&lt;Position&gt; openFloors = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        for (int x = 0; x &lt; width; x++) {</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            for (int y = 0; y &lt; height; y++) {</span>
+<span class="fc" id="L67">                Position pos = new Position(x, y);</span>
                 Cell cell;
 
-<span class="fc bfc" id="L54" title="All 2 branches covered.">                if (pos.equals(entrance)) { cell = new Entrance(pos); }</span>
-<span class="fc bfc" id="L55" title="All 2 branches covered.">                else if (exits.contains(pos)) { cell = new Exit(pos); }</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">                if (pos.equals(entrance)) { cell = new Entrance(pos); }</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">                else if (exits.contains(pos)) { cell = new Exit(pos); }</span>
 
-<span class="fc bfc" id="L57" title="All 2 branches covered.">                else if (walkable[x][y]) {</span>
-<span class="fc" id="L58">                    cell = new Floor(pos);</span>
-<span class="fc" id="L59">                    openFloors.add(pos);</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">                else if (walkable[x][y]) {</span>
+<span class="fc" id="L74">                    cell = new Floor(pos);</span>
+<span class="fc" id="L75">                    openFloors.add(pos);</span>
                 }
 
-<span class="fc" id="L62">                else { cell = new Wall(pos); }</span>
+<span class="fc" id="L78">                else { cell = new Wall(pos); }</span>
 
-<span class="fc" id="L64">                builder.setCell(cell);</span>
+<span class="fc" id="L80">                builder.setCell(cell);</span>
             }
         }
 
-<span class="fc" id="L68">        placeWellsAndLoopholes(builder, openFloors, size);</span>
+<span class="fc" id="L84">        placeWellsAndLoopholes(builder, openFloors, size, seeded);</span>
 
-<span class="fc" id="L70">        builder.connectEnemyRegions();      // break walls so enemy can reach any cell</span>
+<span class="fc" id="L86">        builder.connectEnemyRegions();      // break walls so enemy can reach any cell</span>
 
-<span class="fc" id="L72">        return builder.build();</span>
+<span class="fc" id="L88">        return builder.build();</span>
     }
 
-    private void makePath(int x, int y, int width, int height, boolean[][] walkable) {
-<span class="fc" id="L76">        walkable[x][y] = true;</span>
+    private void makePath(int x, int y, int width, int height, boolean[][] walkable, RandomSource seeded) {
+<span class="fc" id="L92">        walkable[x][y] = true;</span>
 
-<span class="fc" id="L78">        Direction[] dirs = Direction.values();</span>
-<span class="fc" id="L79">        shuffleDirections(dirs);</span>
+<span class="fc" id="L94">        Direction[] dirs = Direction.values();</span>
+<span class="fc" id="L95">        shuffleDirections(dirs, seeded);</span>
 
-<span class="fc bfc" id="L81" title="All 2 branches covered.">        for (Direction dir : dirs) {</span>
-<span class="fc" id="L82">            int nx = x + dir.dx() * 2;      //move 2 steps to make a path of width 1 and leave walls between</span>
-<span class="fc" id="L83">            int ny = y + dir.dy() * 2;</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        for (Direction dir : dirs) {</span>
+<span class="fc" id="L98">            int nx = x + dir.dx() * 2;      //move 2 steps to make a path of width 1 and leave walls between</span>
+<span class="fc" id="L99">            int ny = y + dir.dy() * 2;</span>
 
-<span class="fc bfc" id="L85" title="All 8 branches covered.">            boolean insideGrid = (nx &gt; 0) &amp;&amp; (nx &lt; width - 1) &amp;&amp; (ny &gt; 0) &amp;&amp; (ny &lt; height - 1);</span>
+<span class="fc bfc" id="L101" title="All 8 branches covered.">            boolean insideGrid = (nx &gt; 0) &amp;&amp; (nx &lt; width - 1) &amp;&amp; (ny &gt; 0) &amp;&amp; (ny &lt; height - 1);</span>
 
-<span class="fc bfc" id="L87" title="All 4 branches covered.">            if (insideGrid &amp;&amp; !walkable[nx][ny]) {          // no loops are allowed so no 2 paths join (before breaking walls)</span>
-<span class="fc" id="L88">                walkable[x + dir.dx()][y + dir.dy()] = true;    // the cell between them</span>
-<span class="fc" id="L89">                makePath(nx, ny, width, height, walkable);</span>
+<span class="fc bfc" id="L103" title="All 4 branches covered.">            if (insideGrid &amp;&amp; !walkable[nx][ny]) {          // no loops are allowed so no 2 paths join (before breaking walls)</span>
+<span class="fc" id="L104">                walkable[x + dir.dx()][y + dir.dy()] = true;    // the cell between them</span>
+<span class="fc" id="L105">                makePath(nx, ny, width, height, walkable, seeded);</span>
             }
         }
-<span class="fc" id="L92">    }</span>
+<span class="fc" id="L108">    }</span>
 
-    private void shuffleDirections(Direction[] dirs) {
-<span class="fc bfc" id="L95" title="All 2 branches covered.">        for (int i = dirs.length - 1; i &gt; 0; i--) {</span>
-<span class="fc" id="L96">            int randIndex = random.nextInt(i + 1);</span>
+    private void shuffleDirections(Direction[] dirs, RandomSource seeded) {
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        for (int i = dirs.length - 1; i &gt; 0; i--) {</span>
+<span class="fc" id="L112">            int randIndex = seeded.nextInt(i + 1);</span>
 
-<span class="fc" id="L98">            Direction temp = dirs[i];</span>
-<span class="fc" id="L99">            dirs[i] = dirs[randIndex];</span>
-<span class="fc" id="L100">            dirs[randIndex] = temp;</span>
+<span class="fc" id="L114">            Direction temp = dirs[i];</span>
+<span class="fc" id="L115">            dirs[i] = dirs[randIndex];</span>
+<span class="fc" id="L116">            dirs[randIndex] = temp;</span>
         }
-<span class="fc" id="L102">    }</span>
+<span class="fc" id="L118">    }</span>
 
     private List&lt;Position&gt; findBorderGates(int width, int height, boolean[][] walkable) {
-<span class="fc" id="L105">        List&lt;Position&gt; openBorder = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L121">        List&lt;Position&gt; openBorder = new ArrayList&lt;&gt;();</span>
 
-<span class="fc bfc" id="L107" title="All 2 branches covered.">        for (int x = 1; x &lt; width - 1; x++) {</span>
-<span class="fc bfc" id="L108" title="All 2 branches covered.">            if (walkable[x][1]) {</span>
-<span class="fc" id="L109">                openBorder.add(new Position(x, 0));</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        for (int x = 1; x &lt; width - 1; x++) {</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">            if (walkable[x][1]) {</span>
+<span class="fc" id="L125">                openBorder.add(new Position(x, 0));</span>
             }
 
-<span class="pc bpc" id="L112" title="1 of 2 branches missed.">            if (walkable[x][height - 2]) {</span>
-<span class="nc" id="L113">                openBorder.add(new Position(x, height - 1));</span>
-            }
-        }
-
-<span class="fc bfc" id="L117" title="All 2 branches covered.">        for (int y = 1; y &lt; height - 1; y++) {</span>
-<span class="fc bfc" id="L118" title="All 2 branches covered.">            if (walkable[1][y]) {</span>
-<span class="fc" id="L119">                openBorder.add(new Position(0, y));</span>
-            }
-
-<span class="pc bpc" id="L122" title="1 of 2 branches missed.">            if (walkable[width - 2][y]) {</span>
-<span class="nc" id="L123">                openBorder.add(new Position(width - 1, y));</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">            if (walkable[x][height - 2]) {</span>
+<span class="nc" id="L129">                openBorder.add(new Position(x, height - 1));</span>
             }
         }
 
-<span class="fc" id="L127">        return openBorder;</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        for (int y = 1; y &lt; height - 1; y++) {</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">            if (walkable[1][y]) {</span>
+<span class="fc" id="L135">                openBorder.add(new Position(0, y));</span>
+            }
+
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">            if (walkable[width - 2][y]) {</span>
+<span class="nc" id="L139">                openBorder.add(new Position(width - 1, y));</span>
+            }
+        }
+
+<span class="fc" id="L143">        return openBorder;</span>
     }
 
-    private Position pickEntrance(List&lt;Position&gt; openBorder) {
-<span class="fc" id="L131">        return openBorder.get(random.nextInt(openBorder.size()));</span>
+    private Position pickEntrance(List&lt;Position&gt; openBorder, RandomSource seeded) {
+<span class="fc" id="L147">        return openBorder.get(seeded.nextInt(openBorder.size()));</span>
     }
 
     private List&lt;Position&gt; pickFarthestExits(List&lt;Position&gt; openBorder, Position entrance, int exitCount) {
-<span class="fc" id="L135">        Position farthest = null;</span>
-<span class="fc" id="L136">        Position secondFarthest = null;</span>
+<span class="fc" id="L151">        Position farthest = null;</span>
+<span class="fc" id="L152">        Position secondFarthest = null;</span>
 
-<span class="fc" id="L138">        int maxDist = -1;</span>
-<span class="fc" id="L139">        int secondMaxDist = -1;</span>
+<span class="fc" id="L154">        int maxDist = -1;</span>
+<span class="fc" id="L155">        int secondMaxDist = -1;</span>
 
-<span class="fc bfc" id="L141" title="All 2 branches covered.">        for (Position pos : openBorder) {</span>
-<span class="fc bfc" id="L142" title="All 2 branches covered.">            if (pos.equals(entrance)) {</span>
-<span class="fc" id="L143">                continue;</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        for (Position pos : openBorder) {</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">            if (pos.equals(entrance)) {</span>
+<span class="fc" id="L159">                continue;</span>
             }
 
-<span class="fc" id="L146">            int dist = entrance.getManhattanDistance(pos);</span>
+<span class="fc" id="L162">            int dist = entrance.getManhattanDistance(pos);</span>
 
-<span class="fc bfc" id="L148" title="All 2 branches covered.">            if (dist &gt; maxDist) {</span>
-<span class="fc" id="L149">                secondFarthest = farthest;</span>
-<span class="fc" id="L150">                secondMaxDist = maxDist;</span>
-<span class="fc" id="L151">                farthest = pos;</span>
-<span class="fc" id="L152">                maxDist = dist;</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">            if (dist &gt; maxDist) {</span>
+<span class="fc" id="L165">                secondFarthest = farthest;</span>
+<span class="fc" id="L166">                secondMaxDist = maxDist;</span>
+<span class="fc" id="L167">                farthest = pos;</span>
+<span class="fc" id="L168">                maxDist = dist;</span>
             }
-<span class="pc bpc" id="L154" title="1 of 2 branches missed.">            else if (dist &gt; secondMaxDist) {</span>
-<span class="nc" id="L155">                secondFarthest = pos;</span>
-<span class="nc" id="L156">                secondMaxDist = dist;</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">            else if (dist &gt; secondMaxDist) {</span>
+<span class="fc" id="L171">                secondFarthest = pos;</span>
+<span class="fc" id="L172">                secondMaxDist = dist;</span>
             }
-<span class="fc" id="L158">        }</span>
+<span class="fc" id="L174">        }</span>
 
-<span class="fc" id="L160">        List&lt;Position&gt; exits = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L161">        exits.add(farthest);</span>
+<span class="fc" id="L176">        List&lt;Position&gt; exits = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L177">        exits.add(farthest);</span>
 
-<span class="pc bpc" id="L163" title="1 of 2 branches missed.">        if (exitCount == 2) {</span>
-<span class="nc" id="L164">            exits.add(secondFarthest);</span>
+<span class="pc bpc" id="L179" title="1 of 2 branches missed.">        if (exitCount == 2) {</span>
+<span class="nc" id="L180">            exits.add(secondFarthest);</span>
         }
 
-<span class="fc" id="L167">        return exits;</span>
+<span class="fc" id="L183">        return exits;</span>
     }
 
     /**
      * Places wells and loopholes randomly on all available floors.
      */
-    private void placeWellsAndLoopholes(MazeBuilder builder, List&lt;Position&gt; openFloors, MazeSize size) {
-<span class="pc bpc" id="L174" title="1 of 4 branches missed.">        for (int i = 0; i &lt; size.getWellCount() &amp;&amp; !openFloors.isEmpty(); i++) {</span>
-<span class="fc" id="L175">            builder.setCell(new Well(takeRandomFloor(openFloors)));</span>
+    private void placeWellsAndLoopholes(MazeBuilder builder, List&lt;Position&gt; openFloors, MazeSize size, RandomSource seeded) {
+<span class="pc bpc" id="L190" title="1 of 4 branches missed.">        for (int i = 0; i &lt; size.getWellCount() &amp;&amp; !openFloors.isEmpty(); i++) {</span>
+<span class="fc" id="L191">            builder.setCell(new Well(takeRandomFloor(openFloors, seeded)));</span>
         }
 
-<span class="pc bpc" id="L178" title="1 of 4 branches missed.">        for (int i = 0; i &lt; size.getLoopholePairs() &amp;&amp; openFloors.size() &gt;= 2; i++) {</span>
-<span class="fc" id="L179">            Position a = takeRandomFloor(openFloors);</span>
-<span class="fc" id="L180">            Position b = takeRandomFloor(openFloors);</span>
+<span class="pc bpc" id="L194" title="1 of 4 branches missed.">        for (int i = 0; i &lt; size.getLoopholePairs() &amp;&amp; openFloors.size() &gt;= 2; i++) {</span>
+<span class="fc" id="L195">            Position a = takeRandomFloor(openFloors, seeded);</span>
+<span class="fc" id="L196">            Position b = takeRandomFloor(openFloors, seeded);</span>
 
-<span class="fc" id="L182">            builder.setCell(new Loophole(a, b));</span>
-<span class="fc" id="L183">            builder.setCell(new Loophole(b, a));</span>
-<span class="fc" id="L184">            builder.addLoopholePair(a, b);</span>
+<span class="fc" id="L198">            builder.setCell(new Loophole(a, b));</span>
+<span class="fc" id="L199">            builder.setCell(new Loophole(b, a));</span>
+<span class="fc" id="L200">            builder.addLoopholePair(a, b);</span>
         }
-<span class="fc" id="L186">    }</span>
+<span class="fc" id="L202">    }</span>
 
-    private Position takeRandomFloor(List&lt;Position&gt; openFloors) {
-<span class="fc" id="L189">        return openFloors.remove(random.nextInt(openFloors.size()));</span>
+    private Position takeRandomFloor(List&lt;Position&gt; openFloors, RandomSource seeded) {
+<span class="fc" id="L205">        return openFloors.remove(seeded.nextInt(openFloors.size()));</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

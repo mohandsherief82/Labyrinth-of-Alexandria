@@ -64,14 +64,7 @@
         },
         "responses": {
           "200": {
-            "description": "Maze template saved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MazeTemplateDto"
-                }
-              }
-            }
+            "description": "Maze template saved successfully"
           },
           "400": {
             "description": "Invalid seed or dimensions - the seed cannot generate a valid maze",
@@ -125,16 +118,6 @@
               }
             }
           },
-          "404": {
-            "description": "Maze template not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -165,7 +148,7 @@
           }
         },
         "responses": {
-          "200": {
+          "201": {
             "description": "Game started successfully",
             "content": {
               "application/json": {
@@ -268,16 +251,6 @@
           "204": {
             "description": "Session deleted successfully"
           },
-          "404": {
-            "description": "Game session not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDto"
-                }
-              }
-            }
-          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -329,8 +302,8 @@
               }
             }
           },
-          "400": {
-            "description": "Invalid direction or game session not found",
+          "404": {
+            "description": "Game session not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -506,23 +479,12 @@
         }
       }
     },
-    "/games/{id}/saved": {
+    "/games/saved": {
       "get": {
         "tags": ["games"],
         "summary": "List saved sessions",
         "description": "Returns the ids of all saved game sessions along with their last saved time.",
         "operationId": "getSavedSessions",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": false,
-            "description": "Optional session id filter (not used, returns all saved sessions)",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "description": "Map of session id to last saved timestamp",
