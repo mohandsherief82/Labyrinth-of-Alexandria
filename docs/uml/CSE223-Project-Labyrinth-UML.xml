@@ -458,7 +458,7 @@
         <mxCell id="n97" edge="1" parent="1" source="n95" style="endArrow=open;endFill=0;dashed=1;html=1;rounded=0;fontSize=11;" target="n77" value="publishes">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="n98" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;Singleton&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;GameRegistry&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-&lt;u&gt;instance&lt;/u&gt;: GameRepository&lt;br&gt;&lt;hr size=&quot;1&quot;&gt;-GameRegistry()&lt;br&gt;&lt;div&gt;+&lt;u&gt;getInstance&lt;/u&gt;(): GameRepository&lt;br&gt;+registerSession(s: GameSession): void&lt;br&gt;+getSession(id: String): GameSession&lt;/div&gt;&lt;div&gt;+removeSession(String id): boolean&lt;/div&gt;&lt;div&gt;+sessionCount(): int&lt;/div&gt;&lt;div&gt;+clear(): void&lt;/div&gt;" vertex="1">
+        <mxCell id="n98" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;Singleton&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;GameRegistry&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-&lt;u&gt;instance&lt;/u&gt;: GameRegistry&lt;br&gt;-sessions: Map&lt;String, GameSession&gt;&lt;br&gt;-mazeTemplates: Map&lt;String, MazeTemplate&gt;&lt;hr size=&quot;1&quot;/&gt;+getInstance(): GameRegistry&lt;br&gt;+registerSession(s: GameSession): void&lt;br&gt;+getSession(id: String): GameSession&lt;br&gt;+removeSession(id: String): boolean&lt;br&gt;+registerMazeTemplate(id: String, seed: long, width: int, height: int): void&lt;br&gt;+getMazeTemplate(id: String): MazeTemplate&lt;br&gt;+deleteMazeTemplate(id: String): boolean&lt;br&gt;+getMazeIds(): Set&lt;String&gt;&lt;br&gt;+sessionCount(): int&lt;br&gt;+clear(): void" vertex="1">
           <mxGeometry height="200" width="230" x="-340" y="560" as="geometry" />
         </mxCell>
         <mxCell id="n99" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;GameRepository&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;+save(s: GameSession): void&lt;br&gt;+getById(id: String): GameSession&lt;div&gt;+size(): int&lt;/div&gt;&lt;div&gt;+clear(): void&lt;/div&gt;" vertex="1">
@@ -470,8 +470,32 @@
         <mxCell id="n102" edge="1" parent="1" source="n98" style="startArrow=diamondThin;startFill=0;endArrow=none;html=1;rounded=0;fontSize=11;" target="n99" value="1&lt;br/&gt;1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="n103" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;GameFacade&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-registry: GameRegistry&lt;br/&gt;-engine: GameEngine&lt;hr size=&quot;1&quot;/&gt;+startGame(req: StartGameRequestDto): GameStateDto&lt;br/&gt;+move(id: String, dir: Direction): GameStateDto&lt;br/&gt;+getHud(id: String): HudDto&lt;br/&gt;+restart(id: String): GameStateDto&lt;br/&gt;+delete(id: String): void" vertex="1">
-          <mxGeometry height="170" width="300" x="-710" y="325" as="geometry" />
+        <mxCell id="n103" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;GameFacade&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-registry: GameRegistry&lt;br/&gt;-levelRegistry: LevelRegistry&lt;br/&gt;-eventPublisher: EventPublisher&lt;br/&gt;-engine: GameEngine&lt;br/&gt;-mazeGenerator: MazeGenerator&lt;hr size=&quot;1&quot;/&gt;+GameFacade(registry, levelRegistry, eventPublisher, engine, mazeGenerator, seed)&lt;br/&gt;+startGame(req: StartGameRequestDto): GameStateDto&lt;br/&gt;+move(id: String, dir: Direction): GameStateDto&lt;br/&gt;+getHud(id: String): HudDto&lt;br/&gt;+restart(id: String): GameStateDto&lt;br/&gt;+delete(id: String): void&lt;br/&gt;+saveSession(id: String): boolean&lt;br/&gt;+saveMazeTemplate(id: String, seed: long, width: int, height: int): void&lt;br/&gt;+deleteMazeTemplate(id: String): boolean&lt;br/&gt;+getSavedSessions(): Map&lt;String, Instant&gt;&lt;br/&gt;+generateMaze(id: String): Maze" vertex="1">
+          <mxGeometry height="270" width="300" x="-710" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="n114" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;AppConfig&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;&lt;&lt;configuration&gt;&gt;&lt;br/&gt;+gameFacade(seed: long): GameFacade&lt;br/&gt;+gameRegistry(): GameRegistry&lt;br/&gt;+levelRegistry(): LevelRegistry&lt;br/&gt;+eventPublisher(): EventPublisher&lt;br/&gt;+gameEngine(publisher): GameEngine&lt;br/&gt;+mazeGenerator(seed: long): MazeGenerator" vertex="1">
+          <mxGeometry height="170" width="260" x="-450" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="n115" edge="1" parent="1" source="n114" style="endArrow=open;endFill=0;dashed=1;html=1;rounded=0;fontSize=11;" target="n103" value="creates">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n117" edge="1" parent="1" source="n114" style="endArrow=open;endFill=0;dashed=1;html=1;rounded=0;fontSize=11;" target="n98" value="creates">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n118" edge="1" parent="1" source="n114" style="endArrow=open;endFill=0;dashed=1;html=1;rounded=0;fontSize=11;" target="n502" value="creates">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n119" edge="1" parent="1" source="n114" style="endArrow=open;endFill=0;dashed=1;html=1;rounded=0;fontSize=11;" target="n89" value="creates">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n120" edge="1" parent="1" source="n114" style="endArrow=open;endFill=0;dashed=1;html=1;rounded=0;fontSize=11;" target="n95" value="creates">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n121" edge="1" parent="1" source="n103" style="startArrow=diamondThin;startFill=0;endArrow=none;html=1;rounded=0;fontSize=11;" target="n116" value="uses">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n116" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;MazeTemplate&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-seed: long&lt;br/&gt;-width: int&lt;br/&gt;-height: int&lt;hr size=&quot;1&quot;/&gt;+MazeTemplate(seed, width, height)" vertex="1">
+          <mxGeometry height="100" width="200" x="-450" y="550" as="geometry" />
         </mxCell>
         <mxCell id="n104" edge="1" parent="1" source="n103" style="startArrow=diamondThin;startFill=0;endArrow=none;html=1;rounded=0;fontSize=11;" target="n98" value="1&lt;br/&gt;1">
           <mxGeometry relative="1" as="geometry" />
@@ -500,7 +524,7 @@
         <mxCell id="n112" edge="1" parent="1" source="n110" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n108" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="n113" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;dashed=1;" value="Pattern summary on this page:&lt;br/&gt;Observer - GameEngine (subject) publishes DomainEvent objects through EventPublisher; HudProjector and GameLogListener are observers; a new observer needs no change to the engine.&lt;br/&gt;Facade - GameFacade is the single entry point the REST layer talks to; it hides the engine, the registry, the repository and the factories.&lt;br/&gt;Singleton - GameRegistry holds the live sessions and the maze catalogue behind a private constructor and getInstance().&lt;br/&gt;Adapter - LegacyTextMazeAdapter and JsonMazeAdapter both expose MazeFormatAdapter.load(...) so the rest of the system is indifferent to the source file format; both build the result through MazeBuilder (see CD-2)." vertex="1">
+        <mxCell id="n113" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;dashed=1;" value="Pattern summary on this page:&lt;br/&gt;Strategy - EnemyMovementStrategy and its three implementations let a new difficulty be added as one new class, with no change to Enemy or the engine.&lt;br/&gt;Abstract Factory - LevelContentFactory produces a matched family (enemy + strategy + spawn policy) per difficulty level; BaseLevelContentFactory holds shared spawn-selection logic.&lt;br/&gt;Dependency Injection - AppConfig wires GameFacade with GameEngine, EventPublisher, MazeGenerator, GameRegistry, LevelRegistry as Spring beans; GameFacade receives all dependencies via constructor.&lt;br/&gt;Singleton - GameRegistry holds live sessions and maze template catalogue behind private constructor and getInstance(); ConcreteLevelRegistry is the single level-content creator.&lt;br/&gt;Builder - MazeBuilder assembles a Maze cell-by-cell; GameSessionBuilder assembles a full GameSession.&lt;br/&gt;Maze Templates - stored as MazeTemplate (seed, width, height) instead of full grids; regenerated deterministically on demand." vertex="1">
           <mxGeometry height="150" width="480" x="460" y="550" as="geometry" />
         </mxCell>
         <mxCell id="I8IFSd9Ir3y_mYwGDWbP-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;InMemoryGameRepository&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-sessions: Map&lt;br&gt;-mazeCatalogue: Map&lt;hr size=&quot;1&quot;&gt;+save(s)&lt;br&gt;+getById(id)&lt;div&gt;+size(): int&lt;/div&gt;&lt;div&gt;+clear(): void&lt;/div&gt;" vertex="1">
