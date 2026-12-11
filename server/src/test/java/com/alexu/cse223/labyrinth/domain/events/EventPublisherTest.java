@@ -31,8 +31,8 @@ class EventPublisherTest {
                 new EnemyHit("game"),
                 new GemCollected("game"),
                 new GemSpawned("game", new Position(2, 2)),
-                new Won("game"),
-                new Lost("game"),
+                new Won("game", 1000L),
+                new Lost("game", 1000L),
                 new Result(2, 5, Instant.now(), 3, 1000L, "game")
         );
 
@@ -69,7 +69,7 @@ class EventPublisherTest {
         publisher.subscribe(listener);
         assertTrue(publisher.unsubscribe(listener));
 
-        publisher.publish(new Won("game"));
+        publisher.publish(new Won("game", 1000L));
 
         assertTrue(received.isEmpty());
         assertFalse(publisher.unsubscribe(listener));
@@ -81,7 +81,7 @@ class EventPublisherTest {
         EventPublisher publisher = new EventPublisher();
         List<Event> received = new ArrayList<>();
         GameEventListener listener = event -> received.add(event);
-        Event event = new Won("game");
+        Event event = new Won("game", 1000L);
 
         publisher.subscribe(listener);
         publisher.subscribe(listener);
