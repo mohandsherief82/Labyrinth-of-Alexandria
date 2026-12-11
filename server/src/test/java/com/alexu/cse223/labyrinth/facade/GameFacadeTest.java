@@ -1,11 +1,13 @@
 package com.alexu.cse223.labyrinth.facade;
 
+import com.alexu.cse223.labyrinth.api.dto.GameEventDto;
 import com.alexu.cse223.labyrinth.api.dto.GameStateDto;
 import com.alexu.cse223.labyrinth.api.dto.HudDto;
 import com.alexu.cse223.labyrinth.api.dto.MazeSummaryDto;
 import com.alexu.cse223.labyrinth.api.dto.MoveRequestDto;
 import com.alexu.cse223.labyrinth.api.dto.StartGameRequestDto;
 import com.alexu.cse223.labyrinth.domain.creation.LevelRegistry;
+import com.alexu.cse223.labyrinth.domain.creation.MazeBuilder;
 import com.alexu.cse223.labyrinth.domain.creation.MazeGenerator;
 import com.alexu.cse223.labyrinth.domain.creation.ConcreteLevelRegistry;
 import com.alexu.cse223.labyrinth.domain.creation.factories.EasyLevelFactory;
@@ -14,10 +16,21 @@ import com.alexu.cse223.labyrinth.domain.creation.factories.LevelContentFactory;
 import com.alexu.cse223.labyrinth.domain.creation.factories.MediumLevelFactory;
 import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
 import com.alexu.cse223.labyrinth.domain.events.EventPublisher;
+import com.alexu.cse223.labyrinth.domain.model.Enemy;
+import com.alexu.cse223.labyrinth.domain.model.GameSession;
+import com.alexu.cse223.labyrinth.domain.model.Hero;
 import com.alexu.cse223.labyrinth.domain.model.Level;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
 import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
+import com.alexu.cse223.labyrinth.domain.model.cells.Cell;
+import com.alexu.cse223.labyrinth.domain.model.cells.Entrance;
+import com.alexu.cse223.labyrinth.domain.model.cells.Exit;
+import com.alexu.cse223.labyrinth.domain.model.cells.Floor;
+import com.alexu.cse223.labyrinth.domain.model.cells.Well;
 import com.alexu.cse223.labyrinth.repository.GameRegistry;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -66,6 +79,7 @@ class GameFacadeTest {
         assertNotNull(session.heroPosition());
         assertFalse(session.enemyPositions().isEmpty());
         assertEquals("IN_PROGRESS", session.state());
+        assertNull(session.elapsedTime());
     }
 
     @Test
@@ -185,5 +199,82 @@ class GameFacadeTest {
 
         // Should not throw
         facade.delete("nonexistent");
+    }
+
+    private Maze buildOpenMazeWithTarget(Cell targetCell, Position exitPos) {
+        MazeBuilder builder = new MazeBuilder().setDimensions(8, 8);
+        for (int x = 0; x < 8; x++) {
+            for (int y = 0; y < 8; y++) {
+                builder.setCell(new Floor(new Position(x, y)));
+            }
+        }
+        builder.setCell(new Entrance(new Position(1, 1)));
+        builder.setCell(new Exit(exitPos));
+        builder.setCell(targetCell);
+        return builder.build();
+    }
+
+    @Test
+    @DisplayName("sends elapsedTime only on Won and Lost events and omits it otherwise")
+    void testElapsedTimeSentOnlyForWinAndLoseEvents() throws Exception {
+        GameFacade facade = newFacade(42L);
+        ObjectMapper mapper = new ObjectMapper();
+
+        // 1. Non-terminal move omits elapsedTime in DTO and JSON
+        Maze walkMaze = buildOpenMazeWithTarget(new Floor(new Position(2, 1)), new Position(6, 6));
+        GameSession walkSession = new GameSession(
+                walkMaze, Level.EASY, new SeededRandomSource(42L),
+                new Hero(3, new Position(1, 1)), 3, 0.0, new Enemy[0], 0, new EasyLevelFactory(42L));
+        GameRegistry.getInstance().registerSession(walkSession);
+
+        GameStateDto inProgress = facade.move(walkSession.getId(), new MoveRequestDto("RIGHT"));
+        assertEquals("IN_PROGRESS", inProgress.state());
+        assertNull(inProgress.elapsedTime());
+        assertTrue(inProgress.events().stream().allMatch(e -> e.elapsedTime() == null));
+        String inProgressJson = mapper.writeValueAsString(inProgress);
+        assertFalse(inProgressJson.contains("\"elapsedTime\""));
+
+        // 2. Winning move includes elapsedTime on GameStateDto and only on Won event
+        Maze winMaze = buildOpenMazeWithTarget(new Exit(new Position(2, 1)), new Position(2, 1));
+        GameSession winSession = new GameSession(
+                winMaze, Level.EASY, new SeededRandomSource(42L),
+                new Hero(3, new Position(1, 1)), 3, 0.0, new Enemy[0], 0, new EasyLevelFactory(42L));
+        GameRegistry.getInstance().registerSession(winSession);
+
+        GameStateDto wonState = facade.move(winSession.getId(), new MoveRequestDto("RIGHT"));
+        assertEquals("WON", wonState.state());
+        assertNotNull(wonState.elapsedTime());
+        assertTrue(wonState.elapsedTime() >= 0);
+
+        GameEventDto wonEvent = wonState.events().stream()
+                .filter(e -> "Won".equals(e.type()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(wonState.elapsedTime(), wonEvent.elapsedTime());
+        assertTrue(wonState.events().stream()
+                .filter(e -> !"Won".equals(e.type()))
+                .allMatch(e -> e.elapsedTime() == null));
+        assertNull(facade.getGame(winSession.getId()).elapsedTime());
+
+        // 3. Losing move includes elapsedTime on GameStateDto and only on Lost event
+        Maze loseMaze = buildOpenMazeWithTarget(new Well(new Position(2, 1)), new Position(6, 6));
+        GameSession loseSession = new GameSession(
+                loseMaze, Level.EASY, new SeededRandomSource(42L),
+                new Hero(1, new Position(1, 1)), 3, 0.0, new Enemy[0], 0, new EasyLevelFactory(42L));
+        GameRegistry.getInstance().registerSession(loseSession);
+
+        GameStateDto lostState = facade.move(loseSession.getId(), new MoveRequestDto("RIGHT"));
+        assertEquals("LOST", lostState.state());
+        assertNotNull(lostState.elapsedTime());
+        assertTrue(lostState.elapsedTime() >= 0);
+
+        GameEventDto lostEvent = lostState.events().stream()
+                .filter(e -> "Lost".equals(e.type()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(lostState.elapsedTime(), lostEvent.elapsedTime());
+        assertTrue(lostState.events().stream()
+                .filter(e -> !"Lost".equals(e.type()))
+                .allMatch(e -> e.elapsedTime() == null));
     }
 }

@@ -15,6 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+import java.time.Duration;
+
 @ExtendWith(MockitoExtension.class)
 class GameSessionTest {
 
@@ -78,5 +80,23 @@ class GameSessionTest {
 
         assertEquals(GameState.WON, session.getState());
         assertNotNull(session.getEndTime());
+    }
+
+    @Test
+    @DisplayName("tracks elapsed time while running and freezes after game ends")
+    void testElapsedTimeLifecycle() throws InterruptedException {
+        GameSession session = createSession();
+
+        Duration runningElapsed = session.getElapsed();
+        assertNotNull(runningElapsed);
+        assertFalse(runningElapsed.isNegative());
+
+        Thread.sleep(15);
+        session.end(GameState.WON);
+        Duration endedElapsed = session.getElapsed();
+        assertEquals(Duration.between(session.getStart(), session.getEndTime()), endedElapsed);
+
+        Thread.sleep(15);
+        assertEquals(endedElapsed, session.getElapsed());
     }
 }

@@ -90,7 +90,7 @@ public class GameSession {
     // Used to indicate possible positions where a gem can get spawned.
 <span class="fc" id="L91">    final List&lt;Position&gt; candidates = new ArrayList&lt;&gt;();</span>
     
-<span class="nc" id="L93">    @Getter</span>
+<span class="fc" id="L93">    @Getter</span>
     final Instant start;
 <span class="fc" id="L95">    @Getter</span>
     GameState state = GameState.IN_PROGRESS;
@@ -132,7 +132,7 @@ public class GameSession {
 <span class="fc" id="L132">            this.enemies.add(Objects.requireNonNull(e));</span>
         }
 
-<span class="fc" id="L135">        this.start=Instant.now();</span>
+<span class="fc" id="L135">        this.start = Instant.now();</span>
 
 <span class="fc" id="L137">        this.maxGems = maxGems;</span>
 <span class="fc" id="L138">        this.gemRate = gemRate;</span>
@@ -159,7 +159,7 @@ public class GameSession {
      *         game is still in progress
      */
     public Duration getElapsed() {
-<span class="nc bnc" id="L162" title="All 2 branches missed.">        return Duration.between(start, endTime != null ? endTime : Instant.now());</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        return Duration.between(start, endTime != null ? endTime : Instant.now());</span>
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.alexu.cse223.labyrinth.facade;
 
+import com.alexu.cse223.labyrinth.api.dto.GameEventDto;
 import com.alexu.cse223.labyrinth.api.dto.GameStateDto;
 import com.alexu.cse223.labyrinth.api.dto.HudDto;
 import com.alexu.cse223.labyrinth.api.dto.MazeSummaryDto;
@@ -16,6 +17,8 @@ import com.alexu.cse223.labyrinth.domain.creation.factories.MediumLevelFactory;
 import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
 import com.alexu.cse223.labyrinth.domain.events.Event;
 import com.alexu.cse223.labyrinth.domain.events.EventPublisher;
+import com.alexu.cse223.labyrinth.domain.events.Lost;
+import com.alexu.cse223.labyrinth.domain.events.Won;
 import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.Direction;
 import com.alexu.cse223.labyrinth.domain.model.Enemy;
@@ -34,7 +37,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -255,7 +257,7 @@ public class GameFacade {
         // Subscribe the projector to game events
         eventPublisher.subscribe(projector);
 
-        return toGameStateDto(session, sessionId, List.of());
+        return toGameStateDto(session, sessionId, List.of(), null);
     }
 
     /**
@@ -273,7 +275,7 @@ public class GameFacade {
             return null;
         }
 
-        return toGameStateDto(session, id, List.of());
+        return toGameStateDto(session, id, List.of(), null);
     }
 
     /**
@@ -309,12 +311,21 @@ public class GameFacade {
             projector.setPosition(heroPos.getX(), heroPos.getY());
         }
 
-        List<String> eventNames = new ArrayList<>();
+        List<GameEventDto> eventDtos = new ArrayList<>();
+        Long elapsedTime = null;
         for (Event event : events) {
-            eventNames.add(event.getClass().getSimpleName());
+            if (event instanceof Won won) {
+                elapsedTime = won.getElapsedTime();
+                eventDtos.add(new GameEventDto("Won", elapsedTime));
+            } else if (event instanceof Lost lost) {
+                elapsedTime = lost.getElapsedTime();
+                eventDtos.add(new GameEventDto("Lost", elapsedTime));
+            } else {
+                eventDtos.add(new GameEventDto(event.getClass().getSimpleName()));
+            }
         }
 
-        return toGameStateDto(session, id, eventNames);
+        return toGameStateDto(session, id, eventDtos, elapsedTime);
     }
 
     /**
@@ -361,7 +372,7 @@ public class GameFacade {
             projector.setCompassBearing(bearingToNearestExit(session.getMaze(), entrance));
         }
 
-        return toGameStateDto(session, id, List.of("GameRestarted"));
+        return toGameStateDto(session, id, List.of(new GameEventDto("GameRestarted")), null);
     }
 
     /**
@@ -447,7 +458,10 @@ public class GameFacade {
         return Math.toDegrees(Math.atan2(dy, dx));
     }
 
-    private GameStateDto toGameStateDto(GameSession session, String id, List<String> events) {
+    private GameStateDto toGameStateDto(GameSession session,
+                                        String id,
+                                        List<GameEventDto> events,
+                                        Long elapsedTime) {
         Maze maze = session.getMaze();
         String[][] cells = new String[maze.getHeight()][maze.getWidth()];
 
@@ -497,7 +511,8 @@ public class GameFacade {
                 enemyDtos,
                 gemDtos,
                 hud,
-                events
+                events,
+                elapsedTime
         );
     }
 }

@@ -2,6 +2,7 @@ package com.alexu.cse223.labyrinth.api;
 
 import com.alexu.cse223.labyrinth.api.dto.*;
 import com.alexu.cse223.labyrinth.domain.creation.LevelRegistry;
+import com.alexu.cse223.labyrinth.domain.creation.MazeBuilder;
 import com.alexu.cse223.labyrinth.domain.creation.MazeGenerator;
 import com.alexu.cse223.labyrinth.domain.creation.ConcreteLevelRegistry;
 import com.alexu.cse223.labyrinth.domain.creation.factories.EasyLevelFactory;
@@ -10,9 +11,17 @@ import com.alexu.cse223.labyrinth.domain.creation.factories.LevelContentFactory;
 import com.alexu.cse223.labyrinth.domain.creation.factories.MediumLevelFactory;
 import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
 import com.alexu.cse223.labyrinth.domain.events.EventPublisher;
+import com.alexu.cse223.labyrinth.domain.model.Enemy;
+import com.alexu.cse223.labyrinth.domain.model.GameSession;
+import com.alexu.cse223.labyrinth.domain.model.Hero;
 import com.alexu.cse223.labyrinth.domain.model.Level;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
 import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
+import com.alexu.cse223.labyrinth.domain.model.cells.Entrance;
+import com.alexu.cse223.labyrinth.domain.model.cells.Exit;
+import com.alexu.cse223.labyrinth.domain.model.cells.Floor;
 import com.alexu.cse223.labyrinth.repository.GameRegistry;
 import com.alexu.cse223.labyrinth.facade.GameFacade;
 import org.junit.jupiter.api.DisplayName;
@@ -137,6 +146,7 @@ class GameControllerTest {
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
+        assertNull(response.getBody().elapsedTime());
     }
 
     @Test
@@ -233,5 +243,35 @@ class GameControllerTest {
 
         assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
         assertNull(controller.getGame(id).getBody());
+    }
+
+    @Test
+    @DisplayName("POST /api/games/{id}/moves returns elapsedTime when game is won")
+    void testMoveReturnsElapsedTimeOnWin() {
+        GameController controller = newController(42L);
+        MazeBuilder builder = new MazeBuilder().setDimensions(8, 8);
+        for (int x = 0; x < 8; x++) {
+            for (int y = 0; y < 8; y++) {
+                builder.setCell(new Floor(new Position(x, y)));
+            }
+        }
+        builder.setCell(new Entrance(new Position(1, 1)));
+        builder.setCell(new Exit(new Position(2, 1)));
+        Maze maze = builder.build();
+
+        GameSession session = new GameSession(
+                maze, Level.EASY, new SeededRandomSource(42L),
+                new Hero(3, new Position(1, 1)), 3, 0.0, new Enemy[0], 0, new EasyLevelFactory(42L));
+        GameRegistry.getInstance().registerSession(session);
+
+        ResponseEntity<GameStateDto> response = controller.move(session.getId(), new MoveRequestDto("RIGHT"));
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals("WON", response.getBody().state());
+        assertNotNull(response.getBody().elapsedTime());
+        assertTrue(response.getBody().elapsedTime() >= 0);
+        assertTrue(response.getBody().events().stream()
+                .anyMatch(e -> "Won".equals(e.type()) && e.elapsedTime() != null));
     }
 }

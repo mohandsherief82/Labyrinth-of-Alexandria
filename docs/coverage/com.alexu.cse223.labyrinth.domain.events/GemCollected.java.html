@@ -2,13 +2,18 @@
 
 public class GemCollected extends Event {
 
+    /**
+     * Creates the event.
+     *
+     * @param id the game session id
+     */
     public GemCollected(String id) {
-<span class="fc" id="L6">        super(id);</span>
-<span class="fc" id="L7">    }</span>
+<span class="fc" id="L11">        super(id);</span>
+<span class="fc" id="L12">    }</span>
     
     @Override 
     public String getType(){
-<span class="nc" id="L11">        return &quot;gem collected&quot;;</span>
+<span class="nc" id="L16">        return &quot;gem collected&quot;;</span>
     }
 
 }

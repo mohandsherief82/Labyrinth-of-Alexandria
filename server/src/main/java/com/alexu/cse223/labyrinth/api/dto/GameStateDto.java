@@ -1,6 +1,7 @@
 package com.alexu.cse223.labyrinth.api.dto;
 
 import com.alexu.cse223.labyrinth.domain.model.Level;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.util.List;
 
@@ -18,8 +19,10 @@ import java.util.List;
  * @param enemyPositions current {@link PositionDto} list for all enemies
  * @param gemPositions   current {@link PositionDto} list for uncollected gems on the board
  * @param hud            latest {@link HudDto} data for the HUD component
- * @param events         names/descriptions of domain events emitted during the last turn (empty on initial start)
+ * @param events         events emitted during the last turn (empty on initial start)
+ * @param elapsedTime    elapsed game time in milliseconds, populated only when a {@code Won} or {@code Lost} event is emitted
  */
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public record GameStateDto(
         String gameId,
         String state,
@@ -31,6 +34,7 @@ public record GameStateDto(
         List<PositionDto> enemyPositions,
         List<PositionDto> gemPositions,
         HudDto hud,
-        List<String> events
+        List<GameEventDto> events,
+        Long elapsedTime
 ) {
 }

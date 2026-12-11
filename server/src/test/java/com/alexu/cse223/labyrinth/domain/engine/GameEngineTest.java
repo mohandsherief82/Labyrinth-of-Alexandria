@@ -76,6 +76,7 @@ class GameEngineTest {
         assertEquals(new Position(2, 1), session.getHeroPos());
         assertEquals(1, session.getTurn());
         assertTrue(events.stream().anyMatch(event -> event instanceof Moved));
+        assertFalse(events.stream().anyMatch(event -> event instanceof Won || event instanceof Lost || event instanceof Result));
     }
 
     @Test
@@ -130,6 +131,12 @@ class GameEngineTest {
         assertEquals(1, session.getTurn());
         assertTrue(events.stream().anyMatch(event -> event instanceof Won));
         assertTrue(events.stream().anyMatch(event -> event instanceof Result));
+
+        Won won = events.stream().filter(Won.class::isInstance).map(Won.class::cast).findFirst().orElseThrow();
+        Result res = events.stream().filter(Result.class::isInstance).map(Result.class::cast).findFirst().orElseThrow();
+        assertEquals(session.getElapsed().toMillis(), won.getElapsedTime());
+        assertEquals(session.getElapsed().toMillis(), res.getElapsedTime());
+        assertTrue(won.getElapsedTime() >= 0);
     }
 
     @Test
@@ -145,6 +152,12 @@ class GameEngineTest {
         assertEquals(0, session.getHero().getLives());
         assertTrue(events.stream().anyMatch(event -> event instanceof Lost));
         assertTrue(events.stream().anyMatch(event -> event instanceof Result));
+
+        Lost lost = events.stream().filter(Lost.class::isInstance).map(Lost.class::cast).findFirst().orElseThrow();
+        Result res = events.stream().filter(Result.class::isInstance).map(Result.class::cast).findFirst().orElseThrow();
+        assertEquals(session.getElapsed().toMillis(), lost.getElapsedTime());
+        assertEquals(session.getElapsed().toMillis(), res.getElapsedTime());
+        assertTrue(lost.getElapsedTime() >= 0);
     }
 
     @Test

@@ -185,8 +185,8 @@ public class GameEngine {
 
         Event event;
 
-        if (result == GameState.WON)  event = new Won(session.getId());
-        else event = new Lost(session.getId());
+        if (result == GameState.WON)  event = new Won(session.getId(), session.getElapsed().toMillis());
+        else event = new Lost(session.getId(), session.getElapsed().toMillis());
 
         emit(events, event);
  
