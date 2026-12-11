@@ -683,9 +683,29 @@
           "events": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/GameEventDto"
             },
-            "description": "Names of domain events emitted during the last turn"
+            "description": "Events emitted during the last turn"
+          },
+          "elapsedTime": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Elapsed game time in milliseconds, included only when a Won or Lost event is emitted"
+          }
+        }
+      },
+      "GameEventDto": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Domain event name (e.g. Moved, EnemyHit, GemCollected, GemSpawned, WellEvent, LoopholeEvent, Won, Lost, Result, GameRestarted)"
+          },
+          "elapsedTime": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Elapsed game time in milliseconds, included only on Won and Lost events"
           }
         }
       },
