@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BaseLevelContentFactory.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.creation.factories</a> &gt; <span class="el_source">BaseLevelContentFactory.java</span></div><h1>BaseLevelContentFactory.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.creation.factories;
+
+import com.alexu.cse223.labyrinth.domain.model.Enemy;
+import com.alexu.cse223.labyrinth.domain.model.Gem;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
+import com.alexu.cse223.labyrinth.domain.model.cells.Cell;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * Abstract base factory for level content ({@link Enemy} and {@link Gem}).
+ * Holds shared state and spawn-selection logic shared by all difficulty
+ * factories. Concrete factories provide their own movement strategy and
+ * spawn distance band.
+ */
+public abstract class BaseLevelContentFactory implements LevelContentFactory {
+    protected final RandomSource randomizer;
+    protected Maze maze;
+<span class="fc" id="L26">    protected final Set&lt;Position&gt; taken = new HashSet&lt;&gt;();</span>
+
+    /**
+     * Constructs a base content factory using the given seed. The seed is used
+     * for spawn-selection randomness only; movement strategies manage their own
+     * randomness independently.
+     *
+     * @param seed the seed used to initialise the random source for spawn
+     *             selection
+     */
+<span class="fc" id="L36">    public BaseLevelContentFactory(long seed) {</span>
+<span class="fc" id="L37">        this.randomizer = new SeededRandomSource(seed);</span>
+<span class="fc" id="L38">    }</span>
+
+    /**
+     * Creates an {@link Enemy} at a spawn-selected position, configured with
+     * this factory's movement behavior. Must be implemented by each concrete
+     * factory because the movement strategy differs per difficulty level.
+     *
+     * @return a new {@link Enemy} instance with its movement behavior assigned
+     */
+    public abstract Enemy createEnemy();
+
+    /**
+     * Sets the maze this factory uses to select valid spawn positions.
+     *
+     * @param maze the maze, must not be {@code null}
+     * @throws NullPointerException if {@code maze} is {@code null}
+     */
+    @Override
+    public void setMaze(Maze maze) {
+<span class="fc" id="L57">        this.maze = Objects.requireNonNull(maze, &quot;maze must not be null&quot;);</span>
+<span class="fc" id="L58">    }</span>
+
+    /**
+     * Creates a {@link Gem} at a position chosen by {@link #selectSpawn()}.
+     *
+     * @return a new {@link Gem} instance placed at a factory-selected position
+     */
+    @Override
+    public Gem createGem() {
+<span class="fc" id="L67">        Position pos = selectSpawn();</span>
+<span class="fc" id="L68">        this.taken.add(pos);</span>
+<span class="fc" id="L69">        return new Gem(pos);</span>
+    }
+
+    /**
+     * Selects a valid spawn position. Candidates are cells that allow enemies,
+     * excluding the entrance and already-taken cells, filtered by this
+     * factory's distance band from the entrance. If the band is empty, falls
+     * back to any valid candidate so the game never fails to start.
+     *
+     * @return a valid {@link Position} for spawning
+     * @throws IllegalStateException if the maze has not been set or no valid
+     *                               spawn cell exists
+     */
+    protected Position selectSpawn() {
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (maze == null) {</span>
+<span class="fc" id="L84">            throw new IllegalStateException(&quot;Maze must be set before spawning&quot;);</span>
+        }
+
+<span class="fc" id="L87">        Position entrance = maze.getEntrance();</span>
+
+<span class="fc" id="L89">        List&lt;Position&gt; candidates = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">            for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
+<span class="fc" id="L92">                Position pos = new Position(x, y);</span>
+<span class="fc" id="L93">                Cell cell = maze.getCell(pos);</span>
+<span class="fc bfc" id="L94" title="All 6 branches covered.">                if (cell.allowsEnemy() &amp;&amp; !pos.equals(entrance) &amp;&amp; !taken.contains(pos)) {</span>
+<span class="fc" id="L95">                    candidates.add(pos);</span>
+                }
+            }
+        }
+
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">        if (candidates.isEmpty()) {</span>
+<span class="nc" id="L101">            throw new IllegalStateException(&quot;No valid spawn cells available&quot;);</span>
+        }
+
+<span class="fc" id="L104">        int minDist = getMinSpawnDistance();</span>
+<span class="fc" id="L105">        int maxDist = getMaxSpawnDistance();</span>
+
+<span class="fc" id="L107">        List&lt;Position&gt; inBand = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        for (Position pos : candidates) {</span>
+<span class="fc" id="L109">            int dist = entrance.getManhattanDistance(pos);</span>
+<span class="fc bfc" id="L110" title="All 4 branches covered.">            if (dist &gt;= minDist &amp;&amp; dist &lt;= maxDist) {</span>
+<span class="fc" id="L111">                inBand.add(pos);</span>
+            }
+<span class="fc" id="L113">        }</span>
+
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        List&lt;Position&gt; pool = inBand.isEmpty() ? candidates : inBand;</span>
+<span class="fc" id="L116">        return pool.get(randomizer.nextInt(pool.size()));</span>
+    }
+
+    /**
+     * Returns the minimum Manhattan distance from the entrance for this
+     * factory's spawn band.
+     *
+     * @return the minimum spawn distance
+     */
+    protected abstract int getMinSpawnDistance();
+
+    /**
+     * Returns the maximum Manhattan distance from the entrance for this
+     * factory's spawn band.
+     *
+     * @return the maximum spawn distance
+     */
+    protected abstract int getMaxSpawnDistance();
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

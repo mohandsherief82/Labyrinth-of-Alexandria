@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MazeBuilder.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.creation</a> &gt; <span class="el_source">MazeBuilder.java</span></div><h1>MazeBuilder.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.creation;
+
+import com.alexu.cse223.labyrinth.domain.model.cells.*;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.Direction;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Queue;
+
+/** Builds a maze step by step and validates all structural and reachability rules. */
+<span class="fc" id="L15">public class MazeBuilder {</span>
+    private int width;
+    private int height;
+    private Cell[][] cells;
+<span class="fc" id="L19">    private final Map&lt;Position, Position&gt; loopholePairs = new HashMap&lt;&gt;();</span>
+
+    /**
+     * Sets the grid size and creates an empty grid of cells.
+     *
+     * @param w number of columns (between 8 and 40)
+     * @param h number of rows (between 8 and 40)
+     * @return this builder
+     * @throws IllegalArgumentException if w or h is outside 8-40
+     */
+    public MazeBuilder setDimensions(int w, int h) {
+<span class="pc bpc" id="L30" title="2 of 8 branches missed.">        if (w &lt; 8 || w &gt; 40 || h &lt; 8 || h &gt; 40) {</span>
+<span class="fc" id="L31">            throw new IllegalArgumentException(&quot;Maze size must be between 8 and 40, got: (&quot; + w + &quot;x&quot; + h + &quot;)&quot;);</span>
+        }
+
+<span class="fc" id="L34">        this.width = w;</span>
+<span class="fc" id="L35">        this.height = h;</span>
+<span class="fc" id="L36">        this.cells = new Cell[w][h];</span>
+
+<span class="fc" id="L38">        return this;</span>
+    }
+
+    /**
+     * Places cell at its own position on the grid.
+     *
+     * @param cell the cell to place
+     * @return this builder
+     * @throws IllegalArgumentException if the cell's position is outside the grid
+     */
+    public MazeBuilder setCell(Cell cell) {
+<span class="fc" id="L49">        Position pos = cell.getPosition();</span>
+
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (!isInside(pos.getX(), pos.getY())) {</span>
+<span class="fc" id="L52">            throw new IllegalArgumentException(&quot;Cell outside the grid: &quot; + pos);</span>
+        }
+
+<span class="fc" id="L55">        cells[pos.getX()][pos.getY()] = cell;</span>
+
+<span class="fc" id="L57">        return this;</span>
+    }
+
+    /**
+     * Links two loophole positions as a pair.
+     *
+     * @param a the first loophole position
+     * @param b the second loophole position
+     * @return this builder
+     * @throws IllegalArgumentException if a equals b or either is already paired
+     */
+    public MazeBuilder addLoopholePair(Position a, Position b) {
+<span class="fc bfc" id="L69" title="All 6 branches covered.">        if (a.equals(b) || loopholePairs.containsKey(a) || loopholePairs.containsKey(b)) {</span>
+<span class="fc" id="L70">            throw new IllegalArgumentException(&quot;Loopholes must be different and not already paired: (&quot; + a + &quot;, &quot; + b + &quot;)&quot;);</span>
+        }
+
+<span class="fc" id="L73">        loopholePairs.put(a, b);</span>
+<span class="fc" id="L74">        loopholePairs.put(b, a);</span>
+
+<span class="fc" id="L76">        return this;</span>
+    }
+
+    /**
+     * Connects all enemy accessible areas by breaking only the walls needed.
+     */
+    public MazeBuilder connectEnemyRegions() {
+<span class="fc" id="L83">        Position entrance = findEntrance();</span>
+
+        while (true) {
+<span class="fc" id="L86">            boolean[][] reachable = findEnemyReachable(entrance);</span>
+
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            if (allEnemyCellsReached(reachable)) {</span>
+<span class="fc" id="L89">                return this;</span>
+            }
+
+<span class="fc" id="L92">            List&lt;Position&gt; walls = findWallsinPath(entrance, reachable);</span>
+
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">            if (walls.isEmpty()) {</span>
+<span class="nc" id="L95">                throw new IllegalStateException(&quot;Cannot connect areas&quot;);</span>
+            }
+
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            for (Position wall : walls) {</span>
+<span class="fc" id="L99">                setCell(new Floor(wall));</span>
+<span class="fc" id="L100">            }</span>
+<span class="fc" id="L101">        }</span>
+    }
+
+    /**
+     * Validates all maze rules and constructs the maze.
+     *
+     * @return the maze
+     * @throws IllegalStateException if entrance/exit rules or reachability fail
+     */
+    public Maze build() {
+<span class="fc" id="L111">        Position entrance = findEntrance();</span>
+<span class="fc" id="L112">        List&lt;Position&gt; exits = checkExits(entrance);</span>
+
+<span class="fc" id="L114">        return new Maze(width, height, cells, entrance, exits, loopholePairs);</span>
+    }
+
+    private Position findEntrance() {
+<span class="fc" id="L118">        Position entrance = null;</span>
+<span class="fc" id="L119">        int count = 0;</span>
+
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        for (int x = 0; x &lt; width; x++) {</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">            for (int y = 0; y &lt; height; y++) {</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">                if (cells[x][y] instanceof Entrance) {</span>
+<span class="fc" id="L124">                    entrance = cells[x][y].getPosition();</span>
+<span class="fc" id="L125">                    count++;</span>
+                }
+            }
+        }
+
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        if (count != 1) {</span>
+<span class="fc" id="L131">            throw new IllegalStateException(&quot;Maze needs exactly 1 ENTRANCE. found: &quot; + count);</span>
+        }
+
+<span class="fc" id="L134">        return entrance;</span>
+    }
+
+    private List&lt;Position&gt; checkExits(Position entrance) {
+<span class="fc" id="L138">        boolean[][] reachable = findReachable(entrance);</span>
+<span class="fc" id="L139">        boolean[][] enemyReachable = findEnemyReachable(entrance);</span>
+<span class="fc" id="L140">        List&lt;Position&gt; exits = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        for (int x = 0; x &lt; width; x++) {</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">            for (int y = 0; y &lt; height; y++) {</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">                if (cells[x][y] instanceof Exit) {</span>
+<span class="fc" id="L145">                    Position exitPos = cells[x][y].getPosition();</span>
+
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">                    if (!reachable[x][y]) {</span>
+<span class="nc" id="L148">                        throw new IllegalStateException(&quot;Exit not reachable from the entrance: &quot; + exitPos);</span>
+                    }
+
+<span class="fc" id="L151">                    exits.add(exitPos);</span>
+                }
+
+<span class="fc bfc" id="L154" title="All 4 branches covered.">                if (cells[x][y].allowsEnemy() &amp;&amp; !enemyReachable[x][y]) {</span>
+<span class="fc" id="L155">                    throw new IllegalStateException(&quot;Enemy cannot reach cell: &quot; + new Position(x, y));</span>
+                }
+            }
+        }
+
+<span class="fc bfc" id="L160" title="All 2 branches covered.">        if (exits.isEmpty()) {</span>
+<span class="fc" id="L161">            throw new IllegalStateException(&quot;Maze needs at least 1 EXIT&quot;);</span>
+        }
+
+<span class="fc" id="L164">        return exits;</span>
+    }
+
+    private boolean[][] findReachable(Position start) {
+<span class="fc" id="L168">        boolean[][] visited = new boolean[width][height];</span>
+<span class="fc" id="L169">        Queue&lt;Position&gt; queue = new ArrayDeque&lt;&gt;();</span>
+
+<span class="fc" id="L171">        visited[start.getX()][start.getY()] = true;</span>
+<span class="fc" id="L172">        queue.add(start);</span>
+
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        while (!queue.isEmpty()) {</span>
+<span class="fc" id="L175">            Position current = queue.poll();</span>
+
+<span class="fc bfc" id="L177" title="All 2 branches covered.">            for (Direction d : Direction.values()) {</span>
+<span class="fc" id="L178">                int x = current.getX() + d.dx();</span>
+<span class="fc" id="L179">                int y = current.getY() + d.dy();</span>
+
+<span class="fc bfc" id="L181" title="All 6 branches covered.">                if (isInside(x, y) &amp;&amp; !visited[x][y] &amp;&amp; cells[x][y].isWalkable()) {</span>
+<span class="fc" id="L182">                    visited[x][y] = true;</span>
+<span class="fc" id="L183">                    queue.add(cells[x][y].getPosition());</span>
+                }
+            }
+<span class="fc" id="L186">        }</span>
+
+<span class="fc" id="L188">        return visited;</span>
+    }
+
+    private boolean[][] findEnemyReachable(Position start) {
+<span class="fc" id="L192">        boolean[][] visited = new boolean[width][height];</span>
+<span class="fc" id="L193">        Queue&lt;Position&gt; queue = new ArrayDeque&lt;&gt;();</span>
+
+<span class="fc" id="L195">        visited[start.getX()][start.getY()] = true;</span>
+<span class="fc" id="L196">        queue.add(start);</span>
+
+<span class="fc bfc" id="L198" title="All 2 branches covered.">        while (!queue.isEmpty()) {</span>
+<span class="fc" id="L199">            Position current = queue.poll();</span>
+
+<span class="fc bfc" id="L201" title="All 2 branches covered.">            for (Direction d : Direction.values()) {</span>
+<span class="fc" id="L202">                int x = current.getX() + d.dx();</span>
+<span class="fc" id="L203">                int y = current.getY() + d.dy();</span>
+
+<span class="fc bfc" id="L205" title="All 6 branches covered.">                if (isInside(x, y) &amp;&amp; !visited[x][y] &amp;&amp; cells[x][y].allowsEnemy()) {</span>
+<span class="fc" id="L206">                    visited[x][y] = true;</span>
+<span class="fc" id="L207">                    queue.add(cells[x][y].getPosition());</span>
+                }
+            }
+<span class="fc" id="L210">        }</span>
+
+<span class="fc" id="L212">        return visited;</span>
+    }
+
+
+    private boolean allEnemyCellsReached(boolean[][] reachable) {
+<span class="fc bfc" id="L217" title="All 2 branches covered.">        for (int x = 0; x &lt; width; x++) {</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">            for (int y = 0; y &lt; height; y++) {</span>
+<span class="fc bfc" id="L219" title="All 4 branches covered.">                if (cells[x][y].allowsEnemy() &amp;&amp; !reachable[x][y]) {</span>
+<span class="fc" id="L220">                    return false;</span>
+                }
+            }
+        }
+
+<span class="fc" id="L225">        return true;</span>
+    }
+
+
+    private List&lt;Position&gt; findWallsinPath(Position entrance, boolean[][] reachable) {
+
+<span class="fc" id="L231">        boolean[][] visited = new boolean[width][height];</span>
+<span class="fc" id="L232">        Position[][] previous = new Position[width][height];    // array to reconstruct the path</span>
+<span class="fc" id="L233">        Queue&lt;Position&gt; queue = new ArrayDeque&lt;&gt;();</span>
+
+<span class="fc" id="L235">        visited[entrance.getX()][entrance.getY()] = true;</span>
+<span class="fc" id="L236">        queue.add(entrance);</span>
+
+<span class="fc" id="L238">        Position target = null;</span>
+
+<span class="pc bpc" id="L240" title="1 of 4 branches missed.">        while (!queue.isEmpty() &amp;&amp; target == null) {</span>
+<span class="fc" id="L241">            Position current = queue.poll();</span>
+
+<span class="fc bfc" id="L243" title="All 2 branches covered.">            for (Direction d : Direction.values()) {</span>
+<span class="fc" id="L244">                int x = current.getX() + d.dx();</span>
+<span class="fc" id="L245">                int y = current.getY() + d.dy();</span>
+
+<span class="fc bfc" id="L247" title="All 4 branches covered.">                if (!isInside(x, y) || visited[x][y]) {</span>
+<span class="fc" id="L248">                    continue;</span>
+                }
+
+<span class="fc bfc" id="L251" title="All 2 branches covered.">                if (cells[x][y] instanceof Wall) {</span>
+<span class="pc bpc" id="L252" title="1 of 8 branches missed.">                    if (x == 0 || x == width - 1 || y == 0 || y == height - 1) {    //boarder so skip</span>
+<span class="nc" id="L253">                        continue;</span>
+                    }
+
+<span class="fc" id="L256">                    visited[x][y] = true;</span>
+<span class="fc" id="L257">                    previous[x][y] = current;</span>
+<span class="fc" id="L258">                    queue.add(new Position(x, y));</span>
+                }
+<span class="fc bfc" id="L260" title="All 2 branches covered.">                else if (cells[x][y].allowsEnemy()) {</span>
+<span class="fc" id="L261">                    visited[x][y] = true;</span>
+<span class="fc" id="L262">                    previous[x][y] = current;</span>
+
+<span class="fc bfc" id="L264" title="All 2 branches covered.">                    if (!reachable[x][y]) {</span>
+<span class="fc" id="L265">                        target = new Position(x, y);    // a cell that allowsEnemy but isn't reachable so we save it and break</span>
+<span class="fc" id="L266">                        break;</span>
+                    }
+
+<span class="fc" id="L269">                    queue.add(new Position(x, y));      // reachable cell visit it and continue</span>
+                }
+            }
+<span class="fc" id="L272">        }</span>
+
+<span class="fc" id="L274">        List&lt;Position&gt; walls = new ArrayList&lt;&gt;();</span>
+
+<span class="pc bpc" id="L276" title="1 of 4 branches missed.">        while (target != null &amp;&amp; previous[target.getX()][target.getY()] != null) {</span>
+<span class="fc bfc" id="L277" title="All 2 branches covered.">            if (cells[target.getX()][target.getY()] instanceof Wall) {</span>
+<span class="fc" id="L278">                walls.add(target);              // use previous to reconstruct the path (starting from target) and add all walls in this path</span>
+            }
+
+<span class="fc" id="L281">            target = previous[target.getX()][target.getY()];</span>
+        }
+
+<span class="fc" id="L284">        return walls;</span>
+    }
+
+    private boolean isInside(int x, int y) {
+<span class="fc bfc" id="L288" title="All 8 branches covered.">        return ((x &gt;= 0) &amp;&amp; (x &lt; width)) &amp;&amp; ((y &gt;= 0) &amp;&amp; (y &lt; height));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

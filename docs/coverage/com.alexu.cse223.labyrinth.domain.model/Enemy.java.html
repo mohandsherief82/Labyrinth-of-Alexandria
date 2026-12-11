@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Enemy.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.model</a> &gt; <span class="el_source">Enemy.java</span></div><h1>Enemy.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.model;
+
+import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementStrategy;
+import lombok.Getter;
+
+/**
+ * Represents an enemy in the labyrinth that determines and applies its next
+ * {@link Position} using an assigned {@link EnemyMovementStrategy}.
+ */
+public class Enemy {
+<span class="fc" id="L11">    @Getter</span>
+    private Position position;
+    private final EnemyMovementStrategy strategy;
+
+<span class="fc" id="L15">    public Enemy(Position pos, EnemyMovementStrategy strat) {</span>
+<span class="fc" id="L16">        this.position = pos;</span>
+<span class="fc" id="L17">        this.strategy = strat;</span>
+<span class="fc" id="L18">    }</span>
+
+    /**
+     * Updates this enemy's {@link Position} by delegating move selection to its
+     * current {@link EnemyMovementStrategy}.
+     *
+     * @param maze         the game {@link MazeReader} in which the enemy moves
+     * @param heroPosition the hero's current {@link Position}, or {@code null} if unavailable
+     */
+    public void move(MazeReader maze, Position heroPosition) {
+<span class="fc" id="L28">        this.position = this.strategy.nextMove(this.position, maze, heroPosition);</span>
+<span class="fc" id="L29">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

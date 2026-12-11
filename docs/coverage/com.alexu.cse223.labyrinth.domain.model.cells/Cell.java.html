@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Cell.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.model.cells</a> &gt; <span class="el_source">Cell.java</span></div><h1>Cell.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.model.cells;
+
+import com.alexu.cse223.labyrinth.domain.model.CellType;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.Hero;
+
+/**
+ * One square of the labyrinth grid. A cell knows where it is, who may enter it
+ * and what happens to the hero who arrives on it.
+ *
+ * &lt;p&gt;The cell types are wall, floor, entrance, exit, well and loophole.
+ * Code outside this package works with them only through this interface.&lt;/p&gt;
+ */
+public interface Cell {
+
+    /**
+     * Tells whether the hero may move onto this cell. A walkable cell is not
+     * necessarily safe: a well is walkable but costs a life.
+     *
+     * @return {@code true} if the hero may enter, {@code false} if a move here
+     *         must be rejected
+     */
+<span class="fc" id="L23">    default boolean isWalkable() { return true; }</span>
+
+    /**
+     * Tells whether an enemy may move onto this cell.
+     *
+     * @return {@code true} if enemies may enter; {@code false} for walls, wells
+     *         and loopholes
+     */
+<span class="fc" id="L31">    default boolean allowsEnemy() { return true; }</span>
+
+    /**
+     * Gives the location of this cell in the maze.
+     *
+     * @return the position of this cell
+     */
+    Position getPosition();
+
+    /**
+     * Gives the type of this cell, for describing the maze to clients.
+     *
+     * @return one of {@link CellType#WALL}, {@link CellType#FLOOR},
+     *         {@link CellType#ENTRANCE}, {@link CellType#EXIT},
+     *         {@link CellType#WELL} or {@link CellType#LOOPHOLE}
+     */
+    CellType getType();
+
+    /**
+     * Applies this cell's effect to a hero who has just moved onto it. The
+     * caller must first check {@link #isWalkable()} and move the hero here.
+     * Many cells have no effect.
+     *
+     * @param player the hero who arrived; must not be {@code null}
+     */
+<span class="fc" id="L56">    default void playerEffect(Hero player) {}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <mxfile host="app.diagrams.net" agent="uml-gen" pages="8">
   <diagram id="n464" name="UC-1">
     <mxGraphModel dx="1643" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
@@ -107,6 +106,9 @@
             <mxPoint x="920" y="720" as="targetPoint" />
           </mxGeometry>
         </mxCell>
+        <mxCell id="nUC-DESC" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffe0;strokeColor=#000000;" value="&lt;b&gt;Play One Turn — Main Scenario&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;Player chooses a direction. Hero moves one cell. Effects of the new cell are applied (WELL: lose life → entrance; LOOPHOLE: teleport to pair; GEM: gain life, cap 5; FLOOR: no effect). Every enemy moves per its strategy. Collisions are re-checked (enemy on hero cell → lose life → entrance). A gem may spawn (probability p, max G on board). Turn events are published; HUD observers are notified. If lives reach 0 or hero stands on EXIT, the game ends (LOST or WON). No further moves are accepted after the game ends.&lt;br/&gt;&lt;hr size=&quot;1&quot;/&gt;&lt;b&gt;Alternative Flows&lt;/b&gt;&lt;br/&gt;• Illegal move (WALL or off-grid): rejected, turn not consumed.&lt;br/&gt;• Hero arrives through a LOOPHOLE: does not re-trigger the partner.&lt;br/&gt;• Lives reach 0: game ends in LOST.&lt;br/&gt;• Hero steps on EXIT: game ends in WON." vertex="1">
+          <mxGeometry height="260" width="340" x="1000" y="40" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -115,46 +117,70 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="n28" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Position&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-x: int&lt;br/&gt;-y: int&lt;hr size=&quot;1&quot;/&gt;+getX(): int&lt;br/&gt;+getY(): int&lt;br/&gt;+equals(o: Object): boolean" vertex="1">
-          <mxGeometry height="130" width="200" x="45" y="40" as="geometry" />
+        <mxCell id="n28" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Position&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-x: int&lt;br&gt;-y: int&lt;hr size=&quot;1&quot;&gt;+getX(): int&lt;br&gt;+getY(): int&lt;br&gt;+equals(o: Object): boolean&lt;div&gt;+ getSquareDistance(p: Position): int&lt;/div&gt;&lt;div&gt;+ getManhattanDistance(p: Position): int&lt;/div&gt;" vertex="1">
+          <mxGeometry height="170" width="205" x="-540" y="-500" as="geometry" />
         </mxCell>
-        <mxCell id="n29" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;CellType&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;WALL&lt;br/&gt;FLOOR&lt;br/&gt;ENTRANCE&lt;br/&gt;EXIT&lt;br/&gt;WELL&lt;br/&gt;LOOPHOLE" vertex="1">
-          <mxGeometry height="150" width="100" x="320" y="-160" as="geometry" />
+        <mxCell id="n502" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;BaseCell&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-position: Position&lt;hr size=&quot;1&quot;/&gt;+getPosition(): Position&lt;br/&gt;+isWalkable(): boolean&lt;br/&gt;+allowsEnemy(): boolean&lt;br/&gt;+playerEffect(Hero): void" vertex="1">
+          <mxGeometry height="130" width="220" x="330" y="-510" as="geometry" />
         </mxCell>
-        <mxCell id="n30" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Cell&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-type: CellType&lt;br/&gt;-position: Position&lt;hr size=&quot;1&quot;/&gt;+getType(): CellType&lt;br/&gt;+getPosition(): Position&lt;br/&gt;+isWalkable(): boolean" vertex="1">
-          <mxGeometry height="130" width="220" x="540" y="40" as="geometry" />
+        <mxCell id="n503" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Wall&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+isWalkable(): boolean&lt;br/&gt;+allowsEnemy(): boolean" vertex="1">
+          <mxGeometry height="100" width="150" x="170" y="-310" as="geometry" />
+        </mxCell>
+        <mxCell id="n504" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Floor&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+isWalkable(): boolean&lt;br/&gt;+allowsEnemy(): boolean" vertex="1">
+          <mxGeometry height="100" width="150" x="450" y="-260" as="geometry" />
+        </mxCell>
+        <mxCell id="n505" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Entrance&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+isWalkable(): boolean&lt;br/&gt;+allowsEnemy(): boolean" vertex="1">
+          <mxGeometry height="100" width="150" x="690" y="-275" as="geometry" />
+        </mxCell>
+        <mxCell id="n506" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Exit&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+isWalkable(): boolean&lt;br/&gt;+allowsEnemy(): boolean&lt;br/&gt;+playerEffect(Hero): void" vertex="1">
+          <mxGeometry height="110" width="150" x="650" y="-520" as="geometry" />
+        </mxCell>
+        <mxCell id="n507" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Well&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+isWalkable(): boolean&lt;br/&gt;+allowsEnemy(): boolean&lt;br/&gt;+playerEffect(Hero): void" vertex="1">
+          <mxGeometry height="110" width="150" x="630" y="-670" as="geometry" />
+        </mxCell>
+        <mxCell id="n508" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Loophole&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+isWalkable(): boolean&lt;br/&gt;+allowsEnemy(): boolean&lt;br/&gt;+playerEffect(Hero): void" vertex="1">
+          <mxGeometry height="110" width="150" x="390" y="-710" as="geometry" />
+        </mxCell>
+        <mxCell id="n30" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;Cell&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+isWalkable(): boolean&lt;br/&gt;+allowsEnemy(): boolean&lt;br/&gt;+getPosition(): Position&lt;br/&gt;+getType(): CellType&lt;br/&gt;+playerEffect(Hero): void" vertex="1">
+          <mxGeometry height="130" width="240" x="-50" y="-530" as="geometry" />
         </mxCell>
         <mxCell id="n31" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;Level&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;EASY&lt;br/&gt;MEDIUM&lt;br/&gt;HARD" vertex="1">
-          <mxGeometry height="100" width="110" x="-80" y="610" as="geometry" />
+          <mxGeometry height="100" width="110" x="-810" y="70" as="geometry" />
         </mxCell>
-        <mxCell id="n32" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Maze&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-width: int&lt;br/&gt;-height: int&lt;br/&gt;-cells: Cell[][]&lt;br/&gt;-entrance: Position&lt;br/&gt;-loopholePairs: Map&lt;Position,Position&gt;&lt;hr size=&quot;1&quot;/&gt;+getCell(pos: Position): Cell&lt;br/&gt;+isWalkable(pos: Position): boolean&lt;br/&gt;+getLoopholePartner(pos: Position): Position&lt;br/&gt;+getEntrance(): Position&lt;br/&gt;+getWidth(): int&lt;br/&gt;+getHeight(): int" vertex="1">
-          <mxGeometry height="220" width="260" x="230" y="220" as="geometry" />
+        <mxCell id="n519" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;CellType&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;WALL&lt;br/&gt;FLOOR&lt;br/&gt;ENTRANCE&lt;br/&gt;EXIT&lt;br/&gt;WELL&lt;br/&gt;LOOPHOLE" vertex="1">
+          <mxGeometry height="140" width="110" x="-115" y="-295" as="geometry" />
+        </mxCell>
+        <mxCell id="n32" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Maze&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-width: int&lt;br&gt;-height: int&lt;br&gt;-cells: Cell[][]&lt;br&gt;-entrance: Position&lt;br&gt;-loopholePairs: Map&lt;div&gt;-exits: List&lt;br&gt;&lt;hr size=&quot;1&quot;&gt;+getCell(pos: Position): Cell&lt;br&gt;+isWalkable(pos: Position): boolean&lt;br&gt;+getLoopholePartner(pos: Position): Position&lt;br&gt;+getEntrance(): Position&lt;br&gt;+getWidth(): int&lt;br&gt;+getHeight(): int&lt;/div&gt;&lt;div&gt;+ isInside(pos: Position): boolean&lt;/div&gt;" vertex="1">
+          <mxGeometry height="240" width="260" x="-530" y="-1050" as="geometry" />
         </mxCell>
         <mxCell id="n33" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Hero&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-position: Position&lt;br/&gt;-lives: int&lt;br/&gt;-gemsCollected: int&lt;br/&gt;-turnCount: int&lt;hr size=&quot;1&quot;/&gt;+moveTo(pos: Position): void&lt;br/&gt;+loseLife(): void&lt;br/&gt;+gainLife(): void&lt;br/&gt;+isAlive(): boolean" vertex="1">
-          <mxGeometry height="170" width="165" x="-530" y="60" as="geometry" />
+          <mxGeometry height="170" width="165" x="-1120" y="-510" as="geometry" />
         </mxCell>
-        <mxCell id="n34" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Enemy&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-position: Position&lt;br/&gt;-strategy: EnemyMovementStrategy&lt;hr size=&quot;1&quot;/&gt;+move(maze: Maze, hero: Hero): void&lt;br/&gt;+getPosition(): Position" vertex="1">
-          <mxGeometry height="110" width="220" x="-310" y="-170" as="geometry" />
+        <mxCell id="n34" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Enemy&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-position: Position&lt;br&gt;-strategy: EnemyMovementStrategy&lt;hr size=&quot;1&quot;&gt;+move(maze: MazeReader, heroPosition: Position): void&lt;br&gt;+getPosition(): Position" vertex="1">
+          <mxGeometry height="120" width="320" x="-1060" y="-755" as="geometry" />
         </mxCell>
         <mxCell id="n35" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Gem&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-position: Position&lt;hr size=&quot;1&quot;/&gt;+getPosition(): Position" vertex="1">
-          <mxGeometry height="100" width="130" x="80" y="540" as="geometry" />
+          <mxGeometry height="100" width="130" x="-680" y="-50" as="geometry" />
         </mxCell>
         <mxCell id="n36" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;RandomSource&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+nextInt(bound: int): int" vertex="1">
-          <mxGeometry height="90" width="130" x="-430" y="370" as="geometry" />
+          <mxGeometry height="90" width="130" x="-1110" y="-280" as="geometry" />
         </mxCell>
         <mxCell id="n37" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;SeededRandomSource&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-delegate: java.util.Random&lt;hr size=&quot;1&quot;/&gt;+nextInt(bound: int): int" vertex="1">
-          <mxGeometry height="100" width="150" x="-490" y="520" as="geometry" />
+          <mxGeometry height="100" width="150" x="-1240" y="-85" as="geometry" />
         </mxCell>
-        <mxCell id="n38" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;GameState&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;IN_PROGRESS&lt;br/&gt;WON&lt;br/&gt;LOST" vertex="1">
-          <mxGeometry height="100" width="110" x="-240" y="570" as="geometry" />
+        <mxCell id="n500" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;MazeReader&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+isWalkable(pos: Position): boolean" vertex="1">
+          <mxGeometry height="90" width="150" x="-475" y="-725" as="geometry" />
         </mxCell>
-        <mxCell id="n39" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;GameSession&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-id: String&lt;br/&gt;-hero: Hero&lt;br/&gt;-maze: Maze&lt;br/&gt;-enemies: List&lt;Enemy&gt;&lt;br/&gt;-gems: List&lt;Gem&gt;&lt;br/&gt;-state: GameState&lt;br/&gt;-level: Level&lt;br/&gt;-randomSource: RandomSource&lt;br/&gt;-turnNumber: int&lt;hr size=&quot;1&quot;/&gt;+getState(): GameState&lt;br/&gt;+getTurnNumber(): int&lt;br/&gt;+getLevel(): Level" vertex="1">
-          <mxGeometry height="250" width="180" x="-140" y="250" as="geometry" />
-        </mxCell>
-        <mxCell id="n40" edge="1" parent="1" source="n30" style="startArrow=diamondThin;startFill=1;endArrow=none;html=1;rounded=0;fontSize=11;" target="n28" value="1&lt;br/&gt;1">
+        <mxCell id="n501" edge="1" parent="1" source="n32" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n500" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="n41" edge="1" parent="1" source="n30" style="endArrow=none;html=1;rounded=0;fontSize=11;" target="n29" value="1&lt;br/&gt;1">
+        <mxCell id="n38" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;GameState&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;IN_PROGRESS&lt;br/&gt;WON&lt;br/&gt;LOST" vertex="1">
+          <mxGeometry height="100" width="110" x="-1040" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="n39" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;GameSession&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-id: String&lt;br/&gt;-hero: Hero&lt;br/&gt;-maze: Maze&lt;br/&gt;-enemies: List&lt;Enemy&gt;&lt;br/&gt;-gems: List&lt;Gem&gt;&lt;br/&gt;-state: GameState&lt;br/&gt;-level: Level&lt;br/&gt;-randomSource: RandomSource&lt;br/&gt;-turnNumber: int&lt;br/&gt;-factory: LevelContentFactory&lt;hr size=&quot;1&quot;/&gt;+getState(): GameState&lt;br/&gt;+getTurnNumber(): int&lt;br/&gt;+getLevel(): Level" vertex="1">
+          <mxGeometry height="250" width="180" x="-890" y="-330" as="geometry" />
+        </mxCell>
+        <mxCell id="n40" edge="1" parent="1" source="n30" style="startArrow=diamondThin;startFill=1;endArrow=none;html=1;rounded=0;fontSize=11;" target="n28" value="1&lt;br/&gt;1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="n42" edge="1" parent="1" source="n32" style="startArrow=diamondThin;startFill=1;endArrow=none;html=1;rounded=0;fontSize=11;" target="n30" value="1&lt;br/&gt;W*H">
@@ -194,30 +220,62 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="n54" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;dashed=1;" value="Note: Enemy&#39;s association to EnemyMovementStrategy (the Strategy pattern) is shown on CD-2 together with the creational patterns, to keep this page focused on the static domain shape." vertex="1">
-          <mxGeometry height="90" width="260" x="240" y="480" as="geometry" />
+          <mxGeometry height="90" width="260" x="130" y="-60" as="geometry" />
+        </mxCell>
+        <mxCell id="n511" edge="1" parent="1" source="n30" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n502" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n512" edge="1" parent="1" source="n502" style="endArrow=block;endFill=0;endSize=16;html=1;rounded=0;" target="n503" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n513" edge="1" parent="1" source="n502" style="endArrow=block;endFill=0;endSize=16;html=1;rounded=0;" target="n504" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n514" edge="1" parent="1" source="n502" style="endArrow=block;endFill=0;endSize=16;html=1;rounded=0;" target="n505" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n515" edge="1" parent="1" source="n502" style="endArrow=block;endFill=0;endSize=16;html=1;rounded=0;" target="n506" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n516" edge="1" parent="1" source="n502" style="endArrow=block;endFill=0;endSize=16;html=1;rounded=0;" target="n507" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n517" edge="1" parent="1" source="n502" style="endArrow=block;endFill=0;endSize=16;html=1;rounded=0;" target="n508" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n509" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Compass&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+bearingDegrees(Position, Position): double&lt;br/&gt;+nearestExit(Position, List&lt;Position&gt;): Position" vertex="1">
+          <mxGeometry height="110" width="220" x="-510" y="-220" as="geometry" />
+        </mxCell>
+        <mxCell id="2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;Direction&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;UP&lt;br/&gt;DOWN&lt;br/&gt;LEFT&lt;br/&gt;RIGHT" vertex="1">
+          <mxGeometry height="120" width="120" x="-455" y="-50" as="geometry" />
+        </mxCell>
+        <mxCell id="n518" edge="1" parent="1" source="n509" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n28" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n519b" edge="1" parent="1" source="n30" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n519" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="n466" name="CD-2">
-    <mxGraphModel dx="3243" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+    <mxGraphModel dx="2390" dy="1581" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="n55" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;EnemyMovementStrategy&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+nextMove(e: Enemy, maze: Maze, hero: Hero): Position" vertex="1">
-          <mxGeometry height="90" width="260" x="40" y="40" as="geometry" />
+        <mxCell id="n55" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;EnemyMovementStrategy&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;+nextMove(currEnemyPosition: Position, maze: MazeReader, heroPosition: Position): Position" vertex="1">
+          <mxGeometry height="90" width="260" x="20" y="-30" as="geometry" />
         </mxCell>
-        <mxCell id="n56" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;RandomWalkStrategy&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+nextMove(e: Enemy, maze: Maze, hero: Hero): Position" vertex="1">
-          <mxGeometry height="70" width="220" x="-330" y="80" as="geometry" />
+        <mxCell id="n57" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;GreedyChaseStrategy&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-senseRadius: int&lt;div&gt;-randomWalk: RandomWalkStrategy&lt;br&gt;&lt;hr size=&quot;1&quot;&gt;+nextMove(currEnemyPosition: Position,&amp;nbsp;maze: MazeReader, heroPosition: Position): Position&lt;/div&gt;" vertex="1">
+          <mxGeometry height="125" width="240" x="110" y="140" as="geometry" />
         </mxCell>
-        <mxCell id="n57" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;GreedyChaseStrategy&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-senseRadius: int&lt;hr size=&quot;1&quot;/&gt;+nextMove(e: Enemy, maze: Maze, hero: Hero): Position" vertex="1">
-          <mxGeometry height="90" width="240" x="140" y="200" as="geometry" />
+        <mxCell id="n58" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;ShortestPathChaseStrategy&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;+nextMove(currEnemyPosition: Position,&amp;nbsp;maze: MazeReader, heroPosition: Position): Position" vertex="1">
+          <mxGeometry height="90" width="260" x="430" y="140" as="geometry" />
         </mxCell>
-        <mxCell id="n58" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;ShortestPathChaseStrategy&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+nextMove(e: Enemy, maze: Maze, hero: Hero): Position" vertex="1">
-          <mxGeometry height="70" width="260" x="430" y="140" as="geometry" />
-        </mxCell>
-        <mxCell id="n59" edge="1" parent="1" source="n56" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n55" value="">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="n59" edge="1" parent="1" source="unQo8PNjCx_zy8xTA_5E-6" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="n55" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-110" y="92.29729729729729" as="sourcePoint" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="n60" edge="1" parent="1" source="n57" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n55" value="">
           <mxGeometry relative="1" as="geometry" />
@@ -226,55 +284,114 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="n62" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Enemy&lt;/b&gt;" vertex="1">
-          <mxGeometry height="70" width="200" x="650" y="40" as="geometry" />
+          <mxGeometry height="45" width="60" x="650" y="40" as="geometry" />
         </mxCell>
         <mxCell id="n63" edge="1" parent="1" source="n62" style="startArrow=diamondThin;startFill=0;endArrow=none;html=1;rounded=0;fontSize=11;" target="n55" value="1&lt;br/&gt;1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="n64" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;LevelContentFactory&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+createEnemy(pos: Position): Enemy&lt;br/&gt;+createGem(pos: Position): Gem&lt;br/&gt;+createStrategy(): EnemyMovementStrategy&lt;br/&gt;+static forLevel(level: Level): LevelContentFactory" vertex="1">
-          <mxGeometry height="110" width="300" x="-260" y="310" as="geometry" />
+        <mxCell id="n64" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;LevelContentFactory&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;+createEnemy(): Enemy&lt;br&gt;+createGem(): Gem&lt;br&gt;+setMaze(maze: Maze): void&lt;br&gt;&lt;div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="210" x="-260" y="310" as="geometry" />
         </mxCell>
-        <mxCell id="n65" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;EasyLevelFactory&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+createEnemy(pos): Enemy&lt;br/&gt;..." vertex="1">
-          <mxGeometry height="60" width="200" x="-450" y="510" as="geometry" />
+        <mxCell id="n65" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;EasyLevelFactory&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;+createEnemy(): Enemy&lt;br&gt;+createGem(): Gem&lt;br&gt;" vertex="1">
+          <mxGeometry height="80" width="200" x="-640" y="550" as="geometry" />
         </mxCell>
-        <mxCell id="n66" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;MediumLevelFactory&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+createEnemy(pos): Enemy&lt;br/&gt;..." vertex="1">
-          <mxGeometry height="60" width="220" x="-270" y="610" as="geometry" />
+        <mxCell id="n66" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;MediumLevelFactory&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;+createEnemy(): Enemy&lt;br&gt;+createGem(): Gem&lt;br&gt;" vertex="1">
+          <mxGeometry height="80" width="220" x="-330" y="620" as="geometry" />
         </mxCell>
-        <mxCell id="n67" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;HardLevelFactory&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+createEnemy(pos): Enemy&lt;br/&gt;..." vertex="1">
-          <mxGeometry height="60" width="200" x="-50" y="530" as="geometry" />
+        <mxCell id="n67" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;HardLevelFactory&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;+createEnemy(): Enemy&lt;br&gt;+createGem(): Gem&lt;br&gt;" vertex="1">
+          <mxGeometry height="80" width="200" x="-50" y="530" as="geometry" />
         </mxCell>
-        <mxCell id="n68" edge="1" parent="1" source="n65" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n64" value="">
+        <mxCell id="n80" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;&amp;lt;abstract&amp;gt;&lt;/b&gt;&lt;br&gt;&lt;b&gt;BaseLevelContentFactory&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-randomizer: RandomSource&lt;br&gt;-maze: Maze&lt;br&gt;-taken: Set&lt;Position&gt;&lt;hr size=&quot;1&quot;/&gt;+BaseLevelContentFactory(seed: long)&lt;br&gt;+setMaze(maze: Maze): void&lt;br&gt;+createEnemy(): Enemy&lt;br&gt;+createGem(): Gem&lt;br&gt;&lt;div&gt;#selectSpawn(): Position&lt;/div&gt;&lt;div&gt;+getMinSpawnDistance(): int&lt;br&gt;+getMaxSpawnDistance(): int&lt;/div&gt;" vertex="1">
+          <mxGeometry height="150" width="240" x="-450" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="n68" edge="1" parent="1" source="n65" style="endArrow=block;endFill=0;endSize=16;html=1;rounded=0;" target="n80" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="n69" edge="1" parent="1" source="n66" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n64" value="">
+        <mxCell id="n69" edge="1" parent="1" source="n66" style="endArrow=block;endFill=0;endSize=16;html=1;rounded=0;" target="n80" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="n70" edge="1" parent="1" source="n67" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n64" value="">
+        <mxCell id="n70" edge="1" parent="1" source="n67" style="endArrow=block;endFill=0;endSize=16;html=1;rounded=0;" target="n80" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="n71" edge="1" parent="1" source="n64" style="endArrow=open;endFill=0;dashed=1;html=1;rounded=0;fontSize=11;" target="n55" value="creates">
+        <mxCell id="n81" edge="1" parent="1" source="n80" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n64" value="">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n71" edge="1" parent="1" source="n64" style="endArrow=open;endFill=0;dashed=1;html=1;rounded=0;fontSize=11;entryX=0.442;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="51NyWOeWSrzU-J_O_kuE-1" value="creates">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-120" y="240" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n82" edge="1" parent="1" source="n64" style="endArrow=open;endFill=0;dashed=1;html=1;rounded=0;fontSize=11;entryX=0.558;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="n35" value="creates">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-60" y="240" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="n72" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;MazeBuilder&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-width: int&lt;br/&gt;-height: int&lt;br/&gt;-cells: Cell[][]&lt;br/&gt;-loopholePairs: Map&lt;hr size=&quot;1&quot;/&gt;+setDimensions(w,h): MazeBuilder&lt;br/&gt;+setCell(pos, type): MazeBuilder&lt;br/&gt;+addLoopholePair(a,b): MazeBuilder&lt;br/&gt;+build(): Maze" vertex="1">
-          <mxGeometry height="170" width="280" x="610" y="390" as="geometry" />
+          <mxGeometry height="170" width="210" x="760" y="390" as="geometry" />
         </mxCell>
-        <mxCell id="n73" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;GameSessionBuilder&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-maze: Maze&lt;br/&gt;-level: Level&lt;br/&gt;-seed: Long&lt;br/&gt;-gemSpawnRate: double&lt;br/&gt;-maxGems: int&lt;br/&gt;-enemyCount: int&lt;hr size=&quot;1&quot;/&gt;+withMaze(m): GameSessionBuilder&lt;br/&gt;+withLevel(l): GameSessionBuilder&lt;br/&gt;+withSeed(s): GameSessionBuilder&lt;br/&gt;+withGemRate(r): GameSessionBuilder&lt;br/&gt;+withMaxGems(n): GameSessionBuilder&lt;br/&gt;+withEnemyCount(n): GameSessionBuilder&lt;br/&gt;+build(): GameSession" vertex="1">
-          <mxGeometry height="250" width="280" x="270" y="320" as="geometry" />
-        </mxCell>
-        <mxCell id="n74" edge="1" parent="1" source="n72" style="endArrow=open;endFill=0;dashed=1;html=1;rounded=0;fontSize=11;" target="n73" value="used by">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="n73" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;GameSessionBuilder&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-maze: Maze&lt;br&gt;-level: Level&lt;br&gt;-random: RandomSource&lt;div&gt;-hero: Hero&lt;br&gt;-enemies: Enemy[]&lt;br&gt;-gemRate: double&lt;br&gt;-maxGems: int&lt;br&gt;-enemyCount: int&lt;/div&gt;&lt;div&gt;-factory: LevelContentFactory&lt;br&gt;&lt;hr size=&quot;1&quot;&gt;+setMaze(m): GameSessionBuilder&lt;br&gt;+factory(f): GameSessionBuilder&lt;br&gt;+setEnemyCount(n): GameSessionBuilder&lt;br&gt;+setMaxGems(n): GameSessionBuilder&lt;br&gt;+setGemRate(r): GameSessionBuilder&lt;br&gt;+addEnemies(): GameSessionBuilder&lt;br&gt;+build(): GameSession&lt;/div&gt;" vertex="1">
+          <mxGeometry height="270" width="280" x="270" y="350" as="geometry" />
         </mxCell>
         <mxCell id="n75" edge="1" parent="1" source="n73" style="endArrow=open;endFill=0;dashed=1;html=1;rounded=0;fontSize=11;" target="n64" value="uses">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="n76" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;dashed=1;" value="Pattern summary on this page:&lt;br/&gt;Strategy - EnemyMovementStrategy and its three implementations let a new difficulty be added as one new class, with no change to Enemy or the engine.&lt;br/&gt;Abstract Factory - LevelContentFactory produces a matched family (enemy + strategy + spawn policy) per difficulty level.&lt;br/&gt;Builder - MazeBuilder assembles a Maze cell-by-cell (walls, floor, entrance, exit, wells, loophole pairs); GameSessionBuilder assembles a full GameSession from optional parts (maze, level, seed, gem rate, enemy count)." vertex="1">
-          <mxGeometry height="120" width="640" x="220" y="600" as="geometry" />
+        <mxCell id="n76" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;dashed=1;" value="Pattern summary on this page:&lt;br/&gt;Strategy - EnemyMovementStrategy and its three implementations let a new difficulty be added as one new class, with no change to Enemy or the engine.&lt;br/&gt;Abstract Factory - LevelContentFactory produces a matched family (enemy + strategy + spawn policy) per difficulty level; BaseLevelContentFactory holds shared spawn-selection logic.&lt;br/&gt;Singleton - ConcreteLevelRegistry is the single level-content creator; factories register once and are looked up by level.&lt;br/&gt;Builder - MazeBuilder assembles a Maze cell-by-cell (walls, floor, entrance, exit, wells, loophole pairs); GameSessionBuilder assembles a full GameSession from optional parts (maze, level, seed, gem rate, enemy count)." vertex="1">
+          <mxGeometry height="140" width="640" x="20" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="unQo8PNjCx_zy8xTA_5E-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;RandomWalkStrategy&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-randomizer: RandomSeedSource&lt;br&gt;&lt;hr size=&quot;1&quot;&gt;+nextMove(currEnemyPosition: Position,&amp;nbsp;maze: Maze, heroPosition: Position): Position" vertex="1">
+          <mxGeometry height="120" width="240" x="-340" y="-20" as="geometry" />
+        </mxCell>
+        <mxCell id="Uz0rLKXlMAgkTBMwyGHE-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;RandomSource&lt;/b&gt;" vertex="1">
+          <mxGeometry height="45" width="100" x="-580" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="MKNsc8qpiDPgiQ6n8_6d-1" edge="1" parent="1" source="Uz0rLKXlMAgkTBMwyGHE-1" style="endArrow=diamondThin;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;endFill=0;" target="unQo8PNjCx_zy8xTA_5E-6" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="-540" y="200" as="sourcePoint" />
+            <mxPoint x="-15" y="130" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="yFBl8th6_pi2s5oi-Dco-2" connectable="0" parent="MKNsc8qpiDPgiQ6n8_6d-1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="1&amp;nbsp;&lt;div&gt;1&lt;/div&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.2003" y="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n502" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;LevelRegistry&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;+register(level: Level, factory: LevelContentFactory): void&lt;br&gt;+getFactory(level: Level): LevelContentFactory" vertex="1">
+          <mxGeometry height="100" width="260" x="-840" y="670" as="geometry" />
+        </mxCell>
+        <mxCell id="n503" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;ConcreteLevelRegistry&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-factories: Map&lt;Level, LevelContentFactory&gt;&lt;hr size=&quot;1&quot;/&gt;+getInstance(): ConcreteLevelRegistry&lt;br&gt;+register(level: Level, factory: LevelContentFactory): void&lt;br&gt;+getFactory(level: Level): LevelContentFactory" vertex="1">
+          <mxGeometry height="130" width="260" x="-750" y="860" as="geometry" />
+        </mxCell>
+        <mxCell id="n504" edge="1" parent="1" source="n503" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n502" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n505" edge="1" parent="1" source="n503" style="startArrow=diamondThin;startFill=0;endArrow=none;html=1;rounded=0;fontSize=11;" target="n64" value="1&lt;br/&gt;*">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="1zXhX4T4oZJbrYu-vyos-1" edge="1" parent="1" source="unQo8PNjCx_zy8xTA_5E-6" style="endArrow=none;dashed=1;html=1;dashPattern=1 3;strokeWidth=2;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=1;exitDx=0;exitDy=0;startArrow=block;startFill=0;" target="n57" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="-70" y="340" as="sourcePoint" />
+            <mxPoint x="-20" y="290" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="1zXhX4T4oZJbrYu-vyos-2" connectable="0" parent="1zXhX4T4oZJbrYu-vyos-1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="uses" vertex="1">
+          <mxGeometry relative="1" x="-0.0162" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="51NyWOeWSrzU-J_O_kuE-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Enemy&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;" vertex="1">
+          <mxGeometry height="45" width="60" x="-220" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="51NyWOeWSrzU-J_O_kuE-2" edge="1" parent="1" source="n73" style="endArrow=open;endFill=0;dashed=1;html=1;rounded=0;fontSize=11;entryX=-0.009;entryY=0.538;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="n72" value="uses">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="960" y="407" as="sourcePoint" />
+            <mxPoint x="640" y="330" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="n467" name="CD-3">
-    <mxGraphModel dx="3311" dy="1992" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -341,23 +458,44 @@
         <mxCell id="n97" edge="1" parent="1" source="n95" style="endArrow=open;endFill=0;dashed=1;html=1;rounded=0;fontSize=11;" target="n77" value="publishes">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="n98" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;Singleton&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;GameRegistry&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-instance: GameRegistry {static}&lt;br/&gt;-sessions: Map&lt;String,GameSession&gt;&lt;br/&gt;-mazeCatalogue: Map&lt;String,Maze&gt;&lt;hr size=&quot;1&quot;/&gt;+static getInstance(): GameRegistry&lt;br/&gt;+register(s: GameSession): void&lt;br/&gt;+findSession(id: String): GameSession" vertex="1">
-          <mxGeometry height="170" width="220" x="-360" y="560" as="geometry" />
+        <mxCell id="n98" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;Singleton&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;GameRegistry&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-&lt;u&gt;instance&lt;/u&gt;: GameRegistry&lt;br&gt;-sessions: Map&lt;String, GameSession&gt;&lt;br&gt;-mazeTemplates: Map&lt;String, MazeTemplate&gt;&lt;hr size=&quot;1&quot;/&gt;+getInstance(): GameRegistry&lt;br&gt;+registerSession(s: GameSession): void&lt;br&gt;+getSession(id: String): GameSession&lt;br&gt;+removeSession(id: String): boolean&lt;br&gt;+registerMazeTemplate(id: String, seed: long, width: int, height: int): void&lt;br&gt;+getMazeTemplate(id: String): MazeTemplate&lt;br&gt;+deleteMazeTemplate(id: String): boolean&lt;br&gt;+getMazeIds(): Set&lt;String&gt;&lt;br&gt;+sessionCount(): int&lt;br&gt;+clear(): void" vertex="1">
+          <mxGeometry height="200" width="230" x="-340" y="560" as="geometry" />
         </mxCell>
-        <mxCell id="n99" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;GameRepository&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+save(s: GameSession): void&lt;br/&gt;+findById(id: String): GameSession" vertex="1">
-          <mxGeometry height="90" width="200" x="70" y="550" as="geometry" />
+        <mxCell id="n99" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;GameRepository&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;+save(s: GameSession): void&lt;br&gt;+getById(id: String): GameSession&lt;div&gt;+size(): int&lt;/div&gt;&lt;div&gt;+clear(): void&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="200" x="70" y="555" as="geometry" />
         </mxCell>
-        <mxCell id="n100" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;InMemoryGameRepository&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+save(s)&lt;br/&gt;+findById(id)" vertex="1">
-          <mxGeometry height="80" width="160" x="60" y="740" as="geometry" />
-        </mxCell>
-        <mxCell id="n101" edge="1" parent="1" source="n100" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n99" value="">
+        <mxCell id="n101" edge="1" parent="1" source="I8IFSd9Ir3y_mYwGDWbP-2" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n99" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="n102" edge="1" parent="1" source="n98" style="startArrow=diamondThin;startFill=0;endArrow=none;html=1;rounded=0;fontSize=11;" target="n99" value="1&lt;br/&gt;1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="n103" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;GameFacade&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-registry: GameRegistry&lt;br/&gt;-engine: GameEngine&lt;hr size=&quot;1&quot;/&gt;+startGame(req: StartGameRequestDto): GameStateDto&lt;br/&gt;+move(id: String, dir: Direction): GameStateDto&lt;br/&gt;+getHud(id: String): HudDto&lt;br/&gt;+restart(id: String): GameStateDto&lt;br/&gt;+delete(id: String): void" vertex="1">
-          <mxGeometry height="170" width="300" x="-710" y="325" as="geometry" />
+        <mxCell id="n103" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;GameFacade&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-registry: GameRegistry&lt;br/&gt;-levelRegistry: LevelRegistry&lt;br/&gt;-eventPublisher: EventPublisher&lt;br/&gt;-engine: GameEngine&lt;br/&gt;-mazeGenerator: MazeGenerator&lt;hr size=&quot;1&quot;/&gt;+GameFacade(registry, levelRegistry, eventPublisher, engine, mazeGenerator, seed)&lt;br/&gt;+startGame(req: StartGameRequestDto): GameStateDto&lt;br/&gt;+move(id: String, dir: Direction): GameStateDto&lt;br/&gt;+getHud(id: String): HudDto&lt;br/&gt;+restart(id: String): GameStateDto&lt;br/&gt;+delete(id: String): void&lt;br/&gt;+saveSession(id: String): boolean&lt;br/&gt;+saveMazeTemplate(id: String, seed: long, width: int, height: int): void&lt;br/&gt;+deleteMazeTemplate(id: String): boolean&lt;br/&gt;+getSavedSessions(): Map&lt;String, Instant&gt;&lt;br/&gt;+generateMaze(id: String): Maze" vertex="1">
+          <mxGeometry height="270" width="300" x="-710" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="n114" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;AppConfig&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;&lt;&lt;configuration&gt;&gt;&lt;br/&gt;+gameFacade(seed: long): GameFacade&lt;br/&gt;+gameRegistry(): GameRegistry&lt;br/&gt;+levelRegistry(): LevelRegistry&lt;br/&gt;+eventPublisher(): EventPublisher&lt;br/&gt;+gameEngine(publisher): GameEngine&lt;br/&gt;+mazeGenerator(seed: long): MazeGenerator" vertex="1">
+          <mxGeometry height="170" width="260" x="-450" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="n115" edge="1" parent="1" source="n114" style="endArrow=open;endFill=0;dashed=1;html=1;rounded=0;fontSize=11;" target="n103" value="creates">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n117" edge="1" parent="1" source="n114" style="endArrow=open;endFill=0;dashed=1;html=1;rounded=0;fontSize=11;" target="n98" value="creates">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n118" edge="1" parent="1" source="n114" style="endArrow=open;endFill=0;dashed=1;html=1;rounded=0;fontSize=11;" target="n502" value="creates">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n119" edge="1" parent="1" source="n114" style="endArrow=open;endFill=0;dashed=1;html=1;rounded=0;fontSize=11;" target="n89" value="creates">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n120" edge="1" parent="1" source="n114" style="endArrow=open;endFill=0;dashed=1;html=1;rounded=0;fontSize=11;" target="n95" value="creates">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n121" edge="1" parent="1" source="n103" style="startArrow=diamondThin;startFill=0;endArrow=none;html=1;rounded=0;fontSize=11;" target="n116" value="uses">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n116" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;MazeTemplate&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-seed: long&lt;br/&gt;-width: int&lt;br/&gt;-height: int&lt;hr size=&quot;1&quot;/&gt;+MazeTemplate(seed, width, height)" vertex="1">
+          <mxGeometry height="100" width="200" x="-450" y="550" as="geometry" />
         </mxCell>
         <mxCell id="n104" edge="1" parent="1" source="n103" style="startArrow=diamondThin;startFill=0;endArrow=none;html=1;rounded=0;fontSize=11;" target="n98" value="1&lt;br/&gt;1">
           <mxGeometry relative="1" as="geometry" />
@@ -386,14 +524,17 @@
         <mxCell id="n112" edge="1" parent="1" source="n110" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n108" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="n113" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;dashed=1;" value="Pattern summary on this page:&lt;br/&gt;Observer - GameEngine (subject) publishes DomainEvent objects through EventPublisher; HudProjector and GameLogListener are observers; a new observer needs no change to the engine.&lt;br/&gt;Facade - GameFacade is the single entry point the REST layer talks to; it hides the engine, the registry, the repository and the factories.&lt;br/&gt;Singleton - GameRegistry holds the live sessions and the maze catalogue behind a private constructor and getInstance().&lt;br/&gt;Adapter - LegacyTextMazeAdapter and JsonMazeAdapter both expose MazeFormatAdapter.load(...) so the rest of the system is indifferent to the source file format; both build the result through MazeBuilder (see CD-2)." vertex="1">
+        <mxCell id="n113" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;dashed=1;" value="Pattern summary on this page:&lt;br/&gt;Strategy - EnemyMovementStrategy and its three implementations let a new difficulty be added as one new class, with no change to Enemy or the engine.&lt;br/&gt;Abstract Factory - LevelContentFactory produces a matched family (enemy + strategy + spawn policy) per difficulty level; BaseLevelContentFactory holds shared spawn-selection logic.&lt;br/&gt;Dependency Injection - AppConfig wires GameFacade with GameEngine, EventPublisher, MazeGenerator, GameRegistry, LevelRegistry as Spring beans; GameFacade receives all dependencies via constructor.&lt;br/&gt;Singleton - GameRegistry holds live sessions and maze template catalogue behind private constructor and getInstance(); ConcreteLevelRegistry is the single level-content creator.&lt;br/&gt;Builder - MazeBuilder assembles a Maze cell-by-cell; GameSessionBuilder assembles a full GameSession.&lt;br/&gt;Maze Templates - stored as MazeTemplate (seed, width, height) instead of full grids; regenerated deterministically on demand." vertex="1">
           <mxGeometry height="150" width="480" x="460" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="I8IFSd9Ir3y_mYwGDWbP-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;InMemoryGameRepository&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-sessions: Map&lt;br&gt;-mazeCatalogue: Map&lt;hr size=&quot;1&quot;&gt;+save(s)&lt;br&gt;+getById(id)&lt;div&gt;+size(): int&lt;/div&gt;&lt;div&gt;+clear(): void&lt;/div&gt;" vertex="1">
+          <mxGeometry height="160" width="160" x="-30" y="740" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="n469" name="SD-1">
-    <mxGraphModel dx="1643" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+    <mxGraphModel dx="1643" dy="792" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />

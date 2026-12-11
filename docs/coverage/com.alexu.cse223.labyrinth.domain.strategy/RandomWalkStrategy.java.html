@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RandomWalkStrategy.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.strategy</a> &gt; <span class="el_source">RandomWalkStrategy.java</span></div><h1>RandomWalkStrategy.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.strategy;
+
+import com.alexu.cse223.labyrinth.domain.model.MazeReader;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * {@link EnemyMovementStrategy} implementation that selects a move uniformly
+ * at random among legal neighboring positions in the {@link MazeReader}.
+ *
+ * &lt;p&gt;Used for {@code Level#EASY}. The strategy is backed by a seeded
+ * {@link RandomSource} so that enemy movement is deterministic and
+ * unit-testable.&lt;/p&gt;
+ */
+public class RandomWalkStrategy implements EnemyMovementStrategy {
+    private final RandomSource randomizer;
+
+    /**
+     * Constructs a random walk strategy using the given seed.
+     *
+     * @param seed the seed used to initialize the underlying random source;
+     *             the same seed always produces the same sequence of moves
+     */
+<span class="fc" id="L28">    public RandomWalkStrategy(long seed) {</span>
+<span class="fc" id="L29">        this.randomizer = new SeededRandomSource(seed);</span>
+<span class="fc" id="L30">    }</span>
+
+    /**
+     * Constructs a random walk strategy using the given random source.
+     *
+     * @param randomSource the random source injected to build the object
+     */
+<span class="fc" id="L37">    public RandomWalkStrategy(RandomSource randomSource) {</span>
+<span class="fc" id="L38">        this.randomizer = randomSource;</span>
+<span class="fc" id="L39">    }</span>
+
+    /**
+     * Computes the next {@link Position} for the given {@link com.alexu.cse223.labyrinth.domain.model.Enemy} by choosing
+     * uniformly at random among legal neighboring positions in the {@link MazeReader}.
+     *
+     * @param currEnemyPosition current {@link Position} of the chasing enemy
+     * @param maze         the maze reader used to check legal neighboring positions
+     * @param heroPosition the hero's current {@link Position}, or {@code null} if unused/unavailable
+     * @return a randomly selected legal neighboring {@link Position}, or the enemy's
+     *         current position if no legal move exists
+     */
+    @Override
+    public Position nextMove(Position currEnemyPosition, MazeReader maze, Position heroPosition) {
+<span class="fc" id="L53">        List&lt;Position&gt; candidates = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        for (int[] direction : CARDINAL_DIRECTIONS) {</span>
+<span class="fc" id="L56">            Position candidate = new Position(</span>
+<span class="fc" id="L57">                    currEnemyPosition.getX() + direction[0],</span>
+<span class="fc" id="L58">                    currEnemyPosition.getY() + direction[1]</span>
+            );
+
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            if (maze.isWalkable(candidate)) {</span>
+<span class="fc" id="L62">                candidates.add(candidate);</span>
+            }
+        }
+
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (candidates.isEmpty()) {</span>
+<span class="fc" id="L67">            return currEnemyPosition;</span>
+        }
+
+<span class="fc" id="L70">        return candidates.get(randomizer.nextInt(candidates.size()));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

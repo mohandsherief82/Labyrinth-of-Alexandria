@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameStateDto.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.api.dto</a> &gt; <span class="el_source">GameStateDto.java</span></div><h1>GameStateDto.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.api.dto;
+
+import com.alexu.cse223.labyrinth.domain.model.Level;
+
+import java.util.List;
+
+/**
+ * Complete game state returned by start, get, move, and restart endpoints.
+ * Carries only plain presentation data so the Angular client remains free of domain rules.
+ *
+ * @param gameId         unique identifier of the active or finished game session
+ * @param state          lifecycle state ({@code IN_PROGRESS}, {@code WON}, or {@code LOST})
+ * @param level          active difficulty level ({@code EASY}, {@code MEDIUM}, or {@code HARD})
+ * @param width          number of columns in {@code grid}
+ * @param height         number of rows in {@code grid}
+ * @param grid           2D array {@code [row][col]} of cell types ({@code WALL}, {@code FLOOR}, {@code ENTRANCE}, {@code EXIT}, {@code WELL}, {@code LOOPHOLE})
+ * @param heroPosition   hero's current {@link PositionDto}
+ * @param enemyPositions current {@link PositionDto} list for all enemies
+ * @param gemPositions   current {@link PositionDto} list for uncollected gems on the board
+ * @param hud            latest {@link HudDto} data for the HUD component
+ * @param events         names/descriptions of domain events emitted during the last turn (empty on initial start)
+ */
+<span class="fc" id="L23">public record GameStateDto(</span>
+        String gameId,
+        String state,
+        Level level,
+        int width,
+        int height,
+        String[][] cells,
+        PositionDto heroPosition,
+        List&lt;PositionDto&gt; enemyPositions,
+        List&lt;PositionDto&gt; gemPositions,
+        HudDto hud,
+        List&lt;String&gt; events
+) {
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ShortestPathChaseStrategy.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.strategy</a> &gt; <span class="el_source">ShortestPathChaseStrategy.java</span></div><h1>ShortestPathChaseStrategy.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.strategy;
+
+import com.alexu.cse223.labyrinth.domain.model.MazeReader;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.PriorityQueue;
+import java.util.Set;
+
+/**
+ * {@link EnemyMovementStrategy} implementation for high-difficulty enemies that
+ * tracks and chases {@code heroPosition} across the {@link MazeReader} using A*
+ * search to find the shortest walkable route toward the hero.
+ */
+<span class="fc" id="L18">public class ShortestPathChaseStrategy implements EnemyMovementStrategy {</span>
+
+    /**
+     * Represents a candidate {@link Position} in the A* priority queue ordered
+     * by estimated total cost {@code fScore = gScore + hScore}.
+     *
+     * @param position candidate grid cell along the chase path
+     * @param fScore   estimated total movement cost from the enemy's position
+     *                 through {@code position} to {@code heroPosition}
+     */
+<span class="fc" id="L28">    private record Node(Position position, int fScore) {}</span>
+
+    /**
+     * Computes the immediate next {@link Position} for an enemy starting at
+     * {@code currEnemyPosition} to move closer to {@code heroPosition} on the
+     * given {@link MazeReader} using A* path expansion.
+     *
+     * @param currEnemyPosition current {@link Position} of the chasing enemy
+     * @param maze              the maze reader used to verify walkable cells
+     * @param heroPosition      the target {@link Position} of the hero to pursue
+     * @return the immediate next walkable {@link Position} toward {@code heroPosition},
+     *         or {@code currEnemyPosition} if already at the hero or no path exists
+     */
+    @Override
+    public Position nextMove(Position currEnemyPosition, MazeReader maze, Position heroPosition) {
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (heroPosition == null) {</span>
+<span class="fc" id="L44">            return currEnemyPosition;</span>
+        }
+
+<span class="fc" id="L47">        Map&lt;Position, Position&gt; cameFrom = astar(currEnemyPosition, maze, heroPosition);</span>
+
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (!cameFrom.containsKey(heroPosition)) {</span>
+<span class="fc" id="L50">            return currEnemyPosition;</span>
+        }
+
+<span class="fc" id="L53">        Position step = heroPosition;</span>
+<span class="fc" id="L54">        Position parent = cameFrom.get(step);</span>
+
+<span class="pc bpc" id="L56" title="1 of 4 branches missed.">        while (parent != null &amp;&amp; !parent.equals(currEnemyPosition)) {</span>
+<span class="fc" id="L57">            step = parent;</span>
+<span class="fc" id="L58">            parent = cameFrom.get(step);</span>
+        }
+
+<span class="fc" id="L61">        return step;</span>
+    }
+
+    /**
+     * Runs A* search from {@code startPosition} toward {@code heroPosition} across
+     * walkable cells of {@code maze}, recording predecessor links for each expanded
+     * or discovered cell.
+     *
+     * @param startPosition starting {@link Position} of the chasing enemy
+     * @param maze          the maze reader used to verify walkable cells
+     * @param heroPosition  the target {@link Position} of the hero to pursue
+     * @return a map linking each reached {@link Position} to its predecessor
+     *         {@link Position} along the best discovered path
+     */
+    private Map&lt;Position, Position&gt; astar(Position startPosition, MazeReader maze, Position heroPosition) {
+<span class="fc" id="L76">        PriorityQueue&lt;Node&gt; queue = new PriorityQueue&lt;&gt;(</span>
+<span class="fc" id="L77">                Comparator.comparingInt(Node::fScore)</span>
+        );
+
+<span class="fc" id="L80">        Map&lt;Position, Integer&gt; gScores = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L81">        Map&lt;Position, Position&gt; cameFrom = new HashMap&lt;&gt;();</span>
+
+<span class="fc" id="L83">        Set&lt;Position&gt; visited = new HashSet&lt;&gt;();</span>
+
+<span class="fc" id="L85">        gScores.put(startPosition, 0);</span>
+<span class="fc" id="L86">        queue.add(new Node(startPosition, heuristic(startPosition, heroPosition)));</span>
+
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        while (!queue.isEmpty()) {</span>
+<span class="fc" id="L89">            Node currentNode = queue.poll();</span>
+<span class="fc" id="L90">            Position currentPos = currentNode.position();</span>
+
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (currentPos.equals(heroPosition)) {</span>
+<span class="fc" id="L93">                break;</span>
+            }
+
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">            if (!visited.add(currentPos)) {</span>
+<span class="nc" id="L97">                continue;</span>
+            }
+
+<span class="fc" id="L100">            int currentG = gScores.get(currentPos);</span>
+
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            for (int[] direction : CARDINAL_DIRECTIONS) {</span>
+<span class="fc" id="L103">                int nextX = currentPos.getX() + direction[0];</span>
+<span class="fc" id="L104">                int nextY = currentPos.getY() + direction[1];</span>
+<span class="fc" id="L105">                Position candidate = new Position(nextX, nextY);</span>
+
+<span class="fc bfc" id="L107" title="All 4 branches covered.">                if (!maze.isWalkable(candidate) || visited.contains(candidate)) {</span>
+<span class="fc" id="L108">                    continue;</span>
+                }
+
+<span class="fc" id="L111">                int newG = currentG + 1;</span>
+<span class="fc" id="L112">                int knownG = gScores.getOrDefault(candidate, Integer.MAX_VALUE);</span>
+
+<span class="fc bfc" id="L114" title="All 2 branches covered.">                if (newG &lt; knownG) {</span>
+<span class="fc" id="L115">                    cameFrom.put(candidate, currentPos);</span>
+<span class="fc" id="L116">                    gScores.put(candidate, newG);</span>
+
+<span class="fc" id="L118">                    int fScore = newG + heuristic(candidate, heroPosition);</span>
+
+<span class="fc" id="L120">                    queue.add(new Node(candidate, fScore));</span>
+                }
+            }
+<span class="fc" id="L123">        }</span>
+
+<span class="fc" id="L125">        return cameFrom;</span>
+    }
+
+    /**
+     * Computes the Manhattan distance heuristic from {@code from} toward {@code to}.
+     *
+     * @param from current or candidate {@link Position}
+     * @param to   target {@link Position}
+     * @return Manhattan distance between {@code from} and {@code to}
+     */
+    private int heuristic(Position from, Position to) {
+<span class="fc" id="L136">        return from.getManhattanDistance(to);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
