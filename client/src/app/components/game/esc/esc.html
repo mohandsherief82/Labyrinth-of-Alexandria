@@ -1,0 +1,26 @@
+
+<div class="esc">
+    <span class="title"> Game Menu </span>
+
+        <div class="set">
+            <span>{{fog()}}</span>
+            <app-slider [max]="20" [min]="1" [(value)]="fog" [step]="1" />
+            <span>Fog</span>
+        </div>
+
+
+    <div class="buttons">
+        <app-button-primary label="Back to Game" size="lg" (click)="esc.set(0)" />
+        <app-button-primary label="Restart Game" size="lg"/>
+        <app-button-primary label="Save Session" size="lg"/>
+        <app-button-primary label="Exit to Main Menu" routerLink="/"  size="lg"/>
+    </div>
+
+
+        <div class="set">
+            <span>{{1.25*zoom()}}%</span>
+            <app-slider [max]="160" [min]="40" [(value)]="zoom" [step]="8" />
+            <span>Zoom</span>
+        </div>
+
+</div>

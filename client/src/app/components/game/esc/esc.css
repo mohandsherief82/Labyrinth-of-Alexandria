@@ -1,0 +1,58 @@
+:host {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+
+}
+
+.esc {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    gap: 50px;
+}
+
+.buttons {
+    display: flex;
+    /* position: absolute; */
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    gap: 0.5rem;
+}
+
+.title {
+    display: block;
+    position: absolute;
+    text-align: center;
+    font-size: 1.75rem;
+    font-weight: bold;
+
+    color: var(--color-gold);
+    text-shadow: 1px 1px 0 var(--color-text-shadow-dark);
+    letter-spacing: 2px;
+    width: 100%;
+    top: 140px;
+}
+
+.settings {
+    display: flex;
+    gap: 2.5rem;
+
+}
+
+.set {
+    display: flex;
+    flex-direction: column;
+    color: white;
+}
+
+.set > span {
+    text-align: center;
+    color: var(--color-text-light);
+    text-shadow: 1px 1px 0 var(--color-text-shadow-dark);
+    font-size: 1.1rem;
+}
