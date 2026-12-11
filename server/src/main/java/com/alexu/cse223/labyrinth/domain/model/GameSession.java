@@ -132,7 +132,7 @@ public class GameSession {
             this.enemies.add(Objects.requireNonNull(e));
         }
 
-        this.start=Instant.now();
+        this.start = Instant.now();
 
         this.maxGems = maxGems;
         this.gemRate = gemRate;
