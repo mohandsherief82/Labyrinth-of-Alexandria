@@ -1,0 +1,21 @@
+div {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+
+    z-index: 1;
+    gap: 0.5rem;
+}
+
+
+.title {
+    position: relative;
+    z-index: 1;
+    transform: translateY(-30px);
+    width: 600px;
+    image-rendering: pixelated;
+}

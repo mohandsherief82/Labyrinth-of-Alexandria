@@ -1,0 +1,43 @@
+<div class="hud">
+    <div class="card left">
+        <div class="hearts">
+            @for (item of [].constructor(hud()?.lives ?? 0); track $index) {
+                <img src="/game/hud/icons/heart_full.png" />
+            }
+        </div>
+
+        <div class="row">
+            <div class="gem">
+                <img src="/game/hud/icons/gem.png">
+                <span> x {{hud()?.gemsCollected ?? 0}}</span>
+            </div>
+            <div class="turns">
+                <img src="/game/hud/icons/hourglass.png">
+                <span> {{hud()?.turnNumber ?? 0}}</span>
+            </div>
+        </div>
+        
+        <div class="diff">
+            <img src="/game/hud/icons/skull.png">
+            <span> {{toSentenceCase(hud()?.level ?? "EASY")}}</span>
+        </div>
+    </div>
+    
+    <div class="card right">
+        <div class="left-column">            
+            <div class="gem">
+                <img src="/game/hud/icons/position.png">
+                <span> x: {{hud()?.position.x ?? 0}}, y: {{hud()?.position.y ?? 0}}</span>
+            </div>
+            <div class="turns">
+                <img src="/game/hud/icons/exit.png">
+                <span> {{dir()}}</span>
+            </div>
+        </div>
+        <div class="compass">
+            <img class="base" src="/game/hud/compass/compass_base.png">
+            <img class="needle" [style.transform] = "`rotateZ(${hud()?.compassBearing}deg)`" src="/game/hud/compass/compass_needle.png">
+            <img class="center" src="/game/hud/compass/compass_center.png">
+        </div>
+    </div>
+</div>

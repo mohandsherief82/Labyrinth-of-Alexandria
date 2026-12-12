@@ -1,0 +1,45 @@
+
+<div class="title" 
+    [style.background-image] = " `url('/game/hud/cards/${(state()?.state == 'WON')? 'won' : 'lost'}.png')` "
+    [style.color] = "(state()?.state == 'WON')? 'rgb(255, 236, 160)' : 'rgb(230, 96, 92)'"
+    >
+
+    <span>
+        {{(state()?.state == 'WON')? 'You Escaped!' : 'You Died!'}}
+    </span>
+</div>
+
+<div class="end">
+    <div class="score_field"> 
+        <div class="type"> 
+            <img src="/game/hud/icons/gem.png" />
+            <span> Gems </span>
+        </div>
+        <div class="value"> {{state()?.hud.gemsCollected}} </div>
+    </div>
+
+    <div class="score_field"> 
+        <div class="type"> 
+            <img src="/game/hud/icons/hourglass.png" />
+            <span> Turns </span>
+        </div>
+        <div class="value"> {{state()?.hud.turnNumber}} </div>
+    </div>
+
+    <div class="score_field"> 
+        <div class="type"> 
+            <img src="/game/hud/icons/heart_full.png" />
+            <span> Lives </span>
+        </div>
+        <div class="value"> {{state()?.hud.lives}} </div>
+    </div>
+    
+    <div class="score_field"> 
+        <div class="type"> 
+            <img src="/game/hud/icons/clock.png " />
+            <span> Time </span>
+        </div>
+        <div class="value"> 2:22</div>
+    </div>
+
+</div>

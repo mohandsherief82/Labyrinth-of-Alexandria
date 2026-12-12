@@ -1,0 +1,19 @@
+<div class="viewport" [style.--cols]="fogRadius()*2+1" [style.--render-cols]="fogRadius()*2+3" [style.--zoom]="zoomLevel()+'px'">
+
+    <app-maze class="grid" [fogRadius]="fogRadius()" [zoomLevel]="zoomLevel()" [state]="gameState()" />
+    
+    <img class="fog" src="game/fog.png" alt="" />
+    
+    <app-hud class="hud" [hud]="gameState()?.hud" [style.opacity]="+((1-esc()) && (gameState()?.state == 'IN_PROGRESS'))" />
+
+    <app-esc 
+        [style.display]="(esc() && (gameState()?.state == 'IN_PROGRESS'))? 'block': 'none'"
+        [(zoom)]="zoomLevel" [(fog)]="fogRadius" [(esc)]="esc" 
+    />
+
+    <app-end-game
+        [style.display]="(gameState()?.state == 'WON' || gameState()?.state == 'LOST')? 'flex': 'none'"
+        [state]="gameState()";
+    />
+
+</div>

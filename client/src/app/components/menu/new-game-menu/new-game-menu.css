@@ -1,0 +1,177 @@
+.label {
+    color: var(--color-text-label);
+    text-shadow: 1px 1px 2px var(--color-text-shadow-dark);
+    padding-block: 4px;
+    user-select: none;
+}
+
+.hint {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    vertical-align: top;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+input[type="text"] {
+    background: rgba(20, 12, 6, 0.5);
+    padding: 1.5rem;
+    height: 4.5rem;
+
+    color: var(--color-text-light);
+    font-size: 1.25rem;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.5);
+    outline: none;
+    
+    
+}
+
+input[type="text"]:focus {
+    border-color: var(--color-gold);
+}
+
+.left {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    flex: 1;
+}
+
+/* Top main row  */
+
+.field-row {
+    display: flex;
+    gap: 2rem;
+}
+
+/* Difficulity */
+
+.right {
+    width: 550px;
+    max-width: 60%;
+}
+
+.difficulty-select {
+    display: flex;
+    flex: 1;
+    gap: 1rem;
+        user-select: none;
+
+}
+
+.diff-btn {
+    background: rgba(20, 12, 6, 0.5);
+
+    text-align: center;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+
+    gap: 0.5rem;
+
+    padding-inline: 1rem;
+    padding-bottom: 1rem;
+    
+    /* border for the hover and selected to not change the overall height */
+    border: 2px solid transparent;
+    border-radius: 10px;
+
+    box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+}
+
+.diff-btn:hover {
+    border-color: var(--color-gold-dim);
+}
+
+.diff-btn:has(input:checked) {
+    border-color: var(--color-gold);
+}
+
+.diff-btn > img {
+    flex: 1;
+
+    margin-inline: auto;
+    max-width: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+}
+
+.diff-btn > .type  {
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+.diff-btn > input {
+    appearance: none;
+}
+
+/* Dimension Styles */
+
+.dimensions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.dimensions > span {
+    color: var(--color-gold);
+    font-size: 2rem;
+    user-select: none;
+}
+
+/* Override width on the global style on text inputs */
+.dimensions > input {
+    width: 4.5rem;
+    aspect-ratio: 1/1;
+    text-align: center;
+}
+
+/* Disabled look for inputs when given a template, not including the template field */
+
+.field:not(:has(.template)) input[disabled] {
+    position: relative;
+    background-color: rgba(0, 0, 0, 0.6);
+    color: #908575;
+}
+
+/* make the placeholder color consistent when disabled, specifically used for the seed field since it changes placeholder instead of value */
+.field:not(:has(.template)) input[disabled]::placeholder {
+    color: #908575;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.template > button {
+    width: 4.5rem;
+    aspect-ratio: 1/1;
+    margin-left: 1rem;
+    border-radius: 10px;
+    font-size: 1.8rem;
+    vertical-align: middle;
+
+    background-image: url("/menus/buttons/button_square_normal.png");
+    background-color: transparent;
+    border: none;
+
+    color: var(--color-text-label);
+    text-shadow: 1px 1px 0px var(--color-text-shadow-dark);
+    cursor: pointer;
+    
+    background-size: contain;
+    user-select: none
+    ;
+}
+
+.template > button:hover {
+    background-image: url("/menus/buttons/button_square_hover.png");
+}

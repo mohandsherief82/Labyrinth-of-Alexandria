@@ -1,0 +1,70 @@
+button {
+    background: transparent center / contain no-repeat;  
+    border: none;
+    cursor: pointer;
+    image-rendering: pixelated;
+
+    height: 72px;
+    
+
+    font-size: 1.35rem;
+    color: var(--color-text-dark);
+    text-shadow: 0 1px 0 var(--color-text-shadow-light);
+
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.75));
+    transition: transform 0.06s ease, filter 0.08s ease;
+    
+}
+
+button:disabled {
+    cursor: not-allowed;
+    transition: none;
+    color: black;
+}
+
+
+.lg {
+    background-image: url("/menus/buttons/button_normal_lg.png ");
+    aspect-ratio: 186/50;
+    
+}
+
+.lg:hover {
+    background-image: url("/menus/buttons/button_hover_lg.png ");
+}
+
+.lg:disabled {
+    background-image: url("/menus/buttons/button_disabled_lg.png ");
+}
+
+
+
+
+.md {
+    background-image: url("/menus/buttons/button_normal_md.png");
+    aspect-ratio: 136/50;
+}
+
+.md:hover {
+    background-image: url("/menus/buttons/button_hover_md.png");
+}
+
+.md:disabled {
+    background-image: url("/menus/buttons/button_disabled_md.png");
+}
+
+
+
+
+.sm {
+    background-image: url("/menus/buttons/button_normal_sm.png");
+    aspect-ratio: 106/50;
+}
+
+.sm:hover {
+    background-image: url("/menus/buttons/button_hover_sm.png");
+}
+
+.sm:disabled {
+    background-image: url("/menus/buttons/button_disabled_sm.png");
+}

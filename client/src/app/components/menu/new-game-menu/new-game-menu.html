@@ -1,0 +1,70 @@
+<app-menu-panel menuTitle="New Game">
+
+    <div class="field-row">
+        <div class="left">
+            <div class="field">
+                <span class="label">Maze Name</span>
+                <input type="text" [(ngModel)]="mazeId" name="playerName" [disabled] = "template() != undefined"/>
+            </div>
+
+            <div class="field">
+                <span class="label">Seed <span class="hint">(Leave empty for random)</span></span>
+                <input type="text" [(ngModel)]="seed" name="seed"
+                    [disabled] = "template() != undefined";
+                    [placeholder]="template()? `Using ${template()?.id}'s seed` : 'Random seed..'"; 
+                />
+            </div>
+        </div>
+        
+        <div class="right field">
+            <span class="label">Difficulty</span>
+            <div class="difficulty-select">
+                @for (lvl of levels; track lvl) {
+                    <label class="diff-btn">
+                        <input type="radio" name="level" [value]="lvl" [(ngModel)]="level" />
+                        <span class="type" [style.color]="levelsHints[$index].titleColor">{{ lvl }}</span>
+                        <img [src]="'/game/enemy/' + lvl.toLowerCase() + '.png'">
+                        <span class="hint">{{ levelsHints[$index].description }}</span>
+                    </label>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="field-row">
+        <div class="field">
+            <span class="label">Dimensions</span>
+            <div class="dimensions">
+                <input type="text" [(ngModel)]="width" [disabled] = "template()!=undefined"/>
+                <span> X </span>
+                <input type="text" [(ngModel)]="height" 
+                    [disabled] = "template()!=undefined"
+                />
+            </div>
+        </div>
+
+        <div class="field">
+            <span class="label">Template</span>
+            <div class="template">
+                <input type="text" disabled 
+                    placeholder="Load a template instead"
+                    [value]="template()? `Template Loaded: ${template()?.id}` : ''"
+                />
+                <button (click)="templateBtn()" >
+                    {{template()? '-': '+'}}
+                </button>
+            </div>
+        </div>        
+    </div>
+
+    <ng-container panel-footer>
+        <app-button-primary label="Back" appBack="/" size="sm"/>
+        <div class="action-buttons">
+            <app-button-primary label="Save Template" (click)="saveTemplate()" size="md" [disable] = "template() != undefined" />
+            
+            <app-button-primary label="Start New Game" (click)="startGame()" size="lg"/>
+        </div>
+    </ng-container>
+
+</app-menu-panel>
+    

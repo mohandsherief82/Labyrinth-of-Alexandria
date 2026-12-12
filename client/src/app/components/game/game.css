@@ -1,0 +1,38 @@
+.viewport {
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: url("/game/background.png");
+
+    /* hud sizes */
+    --size: 1.8;
+}
+
+.hud {
+    position: absolute;
+    inset: 0;
+}
+
+.fog {
+    position: absolute;
+
+    height: calc(var(--zoom) * var(--cols));
+    width: calc(var(--zoom) * var(--cols));
+
+    /* buffer for anything leaking outside the fog (or when the fog size decreases in the animation) */
+    outline: calc(var(--zoom)*0.3) solid #100c08;
+
+    background: radial-gradient(circle, transparent 30%, #100c08 70%),
+                radial-gradient(circle, rgba(255, 175, 75, 0.08) 0%, transparent 32%, #100c08 100%);
+    animation: fog 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes fog {
+    0%   {transform: scale(0.99); }
+    50%  {transform: scale(1.015); }
+    100% {transform: scale(1); }
+}
