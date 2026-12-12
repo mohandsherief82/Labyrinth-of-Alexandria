@@ -10,11 +10,11 @@ package com.alexu.cse223.labyrinth.domain.model;
 public interface MazeReader {
 
     /**
-     * Returns whether the given {@link Position} is inside the grid and not a
-     * wall.
+     * Returns whether the given {@link Position} is inside the grid
+     * and allows enemy.
      *
      * @param pos the {@link Position} to check
-     * @return {@code true} if the cell is walkable, {@code false} otherwise
+     * @return {@code true} if the cell is walkable by enemy, {@code false} otherwise
      */
-    boolean isWalkable(Position pos);
+    boolean allowsEnemy(Position pos);
 }

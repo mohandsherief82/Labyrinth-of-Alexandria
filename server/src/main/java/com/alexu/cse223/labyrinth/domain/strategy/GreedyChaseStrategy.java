@@ -60,7 +60,7 @@ public class GreedyChaseStrategy implements EnemyMovementStrategy {
             int nextY = currEnemyPosition.getY() + direction[1];
             Position candidate = new Position(nextX, nextY);
 
-            if (!maze.isWalkable(candidate)) {
+            if (!maze.allowsEnemy(candidate)) {
                 continue;
             }
 

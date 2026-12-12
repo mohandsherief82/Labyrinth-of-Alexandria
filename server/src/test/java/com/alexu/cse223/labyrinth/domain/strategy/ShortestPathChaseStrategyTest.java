@@ -55,7 +55,7 @@ class ShortestPathChaseStrategyTest {
         Position start = new Position(0, 0);
         Position hero = new Position(2, 2);
 
-        when(mazeReader.isWalkable(any(Position.class))).thenReturn(false);
+        when(mazeReader.allowsEnemy(any(Position.class))).thenReturn(false);
 
         Position next = strategy.nextMove(start, mazeReader, hero);
 
@@ -69,13 +69,13 @@ class ShortestPathChaseStrategyTest {
         Position hero = new Position(2, 0);
         Position blockedEast = new Position(1, 0);
 
-        when(mazeReader.isWalkable(any(Position.class))).thenReturn(true);
-        when(mazeReader.isWalkable(blockedEast)).thenReturn(false);
+        when(mazeReader.allowsEnemy(any(Position.class))).thenReturn(true);
+        when(mazeReader.allowsEnemy(blockedEast)).thenReturn(false);
 
         Position next = strategy.nextMove(start, mazeReader, hero);
 
         // Both north and south are valid first steps along equal-length the shortest paths
         assertTrue(next.equals(new Position(0, 1)) || next.equals(new Position(0, -1)));
-        verify(mazeReader, atLeastOnce()).isWalkable(blockedEast);
+        verify(mazeReader, atLeastOnce()).allowsEnemy(blockedEast);
     }
 }

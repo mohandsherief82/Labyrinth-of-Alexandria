@@ -104,7 +104,7 @@ public class ShortestPathChaseStrategy implements EnemyMovementStrategy {
                 int nextY = currentPos.getY() + direction[1];
                 Position candidate = new Position(nextX, nextY);
 
-                if (!maze.isWalkable(candidate) || visited.contains(candidate)) {
+                if (!maze.allowsEnemy(candidate) || visited.contains(candidate)) {
                     continue;
                 }
 

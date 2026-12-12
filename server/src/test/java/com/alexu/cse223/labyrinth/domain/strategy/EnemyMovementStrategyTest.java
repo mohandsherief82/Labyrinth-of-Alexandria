@@ -61,7 +61,7 @@ class EnemyMovementStrategyTest {
     void allStrategies_returnCurrentPositionWhenCompletelyBlocked(EnemyMovementStrategy strategy) {
         Position start = new Position(2, 2);
         Position hero = new Position(4, 4);
-        when(mazeReader.isWalkable(any(Position.class))).thenReturn(false);
+        when(mazeReader.allowsEnemy(any(Position.class))).thenReturn(false);
 
         Position next = strategy.nextMove(start, mazeReader, hero);
 
@@ -76,8 +76,8 @@ class EnemyMovementStrategyTest {
         Position hero = new Position(4, 2);
         Position onlyWalkable = new Position(3, 2); // east neighbor: (2 + 1, 2 + 0)
 
-        when(mazeReader.isWalkable(onlyWalkable)).thenReturn(true);
-        when(mazeReader.isWalkable(hero)).thenReturn(true);
+        when(mazeReader.allowsEnemy(onlyWalkable)).thenReturn(true);
+        when(mazeReader.allowsEnemy(hero)).thenReturn(true);
 
         Position next = strategy.nextMove(start, mazeReader, hero);
 

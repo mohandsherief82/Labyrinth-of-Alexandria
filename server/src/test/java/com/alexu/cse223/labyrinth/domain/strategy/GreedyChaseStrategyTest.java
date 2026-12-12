@@ -38,8 +38,8 @@ class GreedyChaseStrategyTest {
         Position hero = new Position(4, 0);
         Position eastNeighbor = new Position(1, 0);
 
-        when(mazeReader.isWalkable(any(Position.class))).thenReturn(false);
-        when(mazeReader.isWalkable(eastNeighbor)).thenReturn(true);
+        when(mazeReader.allowsEnemy(any(Position.class))).thenReturn(false);
+        when(mazeReader.allowsEnemy(eastNeighbor)).thenReturn(true);
 
         GreedyChaseStrategy firstRun = new GreedyChaseStrategy(2, 99L);
         GreedyChaseStrategy secondRun = new GreedyChaseStrategy(2, 99L);
@@ -57,9 +57,9 @@ class GreedyChaseStrategyTest {
         Position closerEast = new Position(2, 1);
         Position closerSouth = new Position(1, 0);
 
-        when(mazeReader.isWalkable(any(Position.class))).thenReturn(false);
-        when(mazeReader.isWalkable(closerEast)).thenReturn(true);
-        when(mazeReader.isWalkable(closerSouth)).thenReturn(true);
+        when(mazeReader.allowsEnemy(any(Position.class))).thenReturn(false);
+        when(mazeReader.allowsEnemy(closerEast)).thenReturn(true);
+        when(mazeReader.allowsEnemy(closerSouth)).thenReturn(true);
 
         GreedyChaseStrategy strategy = new GreedyChaseStrategy(5, 42L);
         Position next = strategy.nextMove(start, mazeReader, hero);
@@ -76,9 +76,9 @@ class GreedyChaseStrategyTest {
         Position closerEast = new Position(2, 1);
         Position closerNorth = new Position(1, 2);
 
-        when(mazeReader.isWalkable(any(Position.class))).thenReturn(false);
-        when(mazeReader.isWalkable(closerEast)).thenReturn(true);
-        when(mazeReader.isWalkable(closerNorth)).thenReturn(true);
+        when(mazeReader.allowsEnemy(any(Position.class))).thenReturn(false);
+        when(mazeReader.allowsEnemy(closerEast)).thenReturn(true);
+        when(mazeReader.allowsEnemy(closerNorth)).thenReturn(true);
 
         GreedyChaseStrategy strategy = new GreedyChaseStrategy(5, 42L);
         Position next = strategy.nextMove(start, mazeReader, hero);
@@ -94,7 +94,7 @@ class GreedyChaseStrategyTest {
         Position start = new Position(2, 2);
         Position hero = new Position(3, 2);
 
-        when(mazeReader.isWalkable(any(Position.class))).thenReturn(false);
+        when(mazeReader.allowsEnemy(any(Position.class))).thenReturn(false);
 
         GreedyChaseStrategy strategy = new GreedyChaseStrategy(4, 42L);
         Position next = strategy.nextMove(start, mazeReader, hero);

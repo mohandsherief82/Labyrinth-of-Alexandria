@@ -1,7 +1,11 @@
 package com.alexu.cse223.labyrinth.domain.engine;
 
-import com.alexu.cse223.labyrinth.domain.events.Event;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
 import com.alexu.cse223.labyrinth.domain.events.EnemyHit;
+import com.alexu.cse223.labyrinth.domain.events.Event;
 import com.alexu.cse223.labyrinth.domain.events.EventPublisher;
 import com.alexu.cse223.labyrinth.domain.events.GemCollected;
 import com.alexu.cse223.labyrinth.domain.events.GemSpawned;
@@ -21,10 +25,6 @@ import com.alexu.cse223.labyrinth.domain.model.Hero;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.cells.Cell;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
  
 /**
  * Plays turns. The engine holds no game state of its own: everything lives in the
@@ -204,11 +204,28 @@ public class GameEngine {
         Maze maze = session.getMaze();
         Position heroAt = session.getHero().getPosition();
 
-        for (Enemy e : session.getEnemies()) {
-            e.move(maze, heroAt);
- 
+        for (Enemy enemy : session.getEnemies()) {
+            Position next = enemy.nextMove(maze, heroAt);
+
+            if (next == null || !maze.allowsEnemy(next)) {
+                continue;
+            }
+
+            boolean occupied = false;
+
+            for (Enemy other : session.getEnemies()) {
+                if (other != enemy && other.getPosition().equals(next)) {
+                    occupied = true;
+                    break;
+                }
+            }
+
+            if (!occupied) {
+                enemy.move(next);
+            }
         }
     }
+
  
     /**
      * With probability {@code gemRate}, and while fewer than {@code maxGems} lie on the
