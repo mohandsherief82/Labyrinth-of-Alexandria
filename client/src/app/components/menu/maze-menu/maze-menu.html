@@ -1,4 +1,4 @@
-<app-menu-panel menuTitle="All Mazes" (click)="selectedMaze.set(null)">
+<app-menu-panel menuTitle="All Templates" (click)="selectedMaze.set(null)">
 
     @for (item of mazes(); track item.id) {
         <app-maze-card 
@@ -8,7 +8,7 @@
         />
     } @empty {
         <div class="empty-state">
-            <span>No Mazes Found</span>
+            <span>No Maze Templates Found</span>
         </div>
     }
 

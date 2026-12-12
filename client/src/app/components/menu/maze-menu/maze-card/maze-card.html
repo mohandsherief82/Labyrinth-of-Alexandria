@@ -1,6 +1,18 @@
 <div class="card-cap cap-left"></div>
 <div class="card-content">
-    <span>{{ maze().id }}</span>
-    <span>{{ maze().width}}x{{maze().height }}</span>
+    <div class="left">
+        <span class="id">{{ maze().id }}</span>
+        <span>{{ maze().width}}x{{maze().height }}</span>
+    </div>
+    <div class="right">
+        <div>
+            <img src="/game/hud/icons/exit.png">
+            <span> Exits: {{ maze().numExits }}</span>
+        </div>
+        <div>
+            <img src="/game/hud/icons/loophole.png">
+            <span> Loopholes: {{ maze().numLoopHolePairs }}</span>
+        </div>
+    </div>
 </div>
 <div class="card-cap cap-right"></div>
