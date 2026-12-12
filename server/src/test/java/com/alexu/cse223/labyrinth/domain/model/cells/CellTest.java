@@ -45,14 +45,14 @@ class CellTest {
     }
 
     @Test
-    @DisplayName("exit wins the game")
+    @DisplayName("exit is identified as an exit cell")
     void testExit() {
         Hero hero = new Hero(new Position(0, 0));
         Cell exit = new Exit(new Position(1, 0));
 
         hero.move(exit);
 
-        assertTrue(hero.getWin());
+        assertEquals(new Position(1, 0), hero.getPosition());
         assertEquals(CellType.EXIT, exit.getType());
     }
 

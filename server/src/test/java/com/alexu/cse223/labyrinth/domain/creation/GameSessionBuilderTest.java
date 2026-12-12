@@ -5,7 +5,6 @@ import com.alexu.cse223.labyrinth.domain.model.GameSession;
 import com.alexu.cse223.labyrinth.domain.model.Hero;
 import com.alexu.cse223.labyrinth.domain.model.Level;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
-import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
 
 import com.alexu.cse223.labyrinth.domain.creation.factories.LevelContentFactory;
@@ -16,7 +15,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -117,10 +115,6 @@ class GameSessionBuilderTest {
     void testBuildsSession() {
         GameSessionBuilder builder = newBuilder();
 
-        when(maze.getWidth()).thenReturn(5);
-        when(maze.getHeight()).thenReturn(5);
-        when(maze.getCell(any(Position.class))).thenAnswer(call ->
-                new com.alexu.cse223.labyrinth.domain.model.cells.Floor(call.getArgument(0)));
         when(factory.createEnemy()).thenReturn(enemy);
 
         GameSession session = builder
@@ -149,10 +143,6 @@ class GameSessionBuilderTest {
     void testAddEnemiesCallsFactoryPerEnemy() {
         GameSessionBuilder builder = newBuilder();
 
-        when(maze.getWidth()).thenReturn(5);
-        when(maze.getHeight()).thenReturn(5);
-        when(maze.getCell(any(Position.class))).thenAnswer(call ->
-                new com.alexu.cse223.labyrinth.domain.model.cells.Floor(call.getArgument(0)));
         when(factory.createEnemy()).thenReturn(enemy);
 
         builder.setMaze(maze);

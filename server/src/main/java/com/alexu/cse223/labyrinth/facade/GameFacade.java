@@ -10,28 +10,29 @@ import com.alexu.cse223.labyrinth.api.dto.StartGameRequestDto;
 import com.alexu.cse223.labyrinth.domain.creation.GameSessionBuilder;
 import com.alexu.cse223.labyrinth.domain.creation.LevelRegistry;
 import com.alexu.cse223.labyrinth.domain.creation.MazeGenerator;
-import com.alexu.cse223.labyrinth.domain.creation.factories.EasyLevelFactory;
-import com.alexu.cse223.labyrinth.domain.creation.factories.HardLevelFactory;
 import com.alexu.cse223.labyrinth.domain.creation.factories.LevelContentFactory;
-import com.alexu.cse223.labyrinth.domain.creation.factories.MediumLevelFactory;
 import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
-import com.alexu.cse223.labyrinth.domain.events.Event;
+import com.alexu.cse223.labyrinth.domain.events.DomainEvent;
 import com.alexu.cse223.labyrinth.domain.events.EventPublisher;
 import com.alexu.cse223.labyrinth.domain.events.Lost;
 import com.alexu.cse223.labyrinth.domain.events.Won;
+import com.alexu.cse223.labyrinth.domain.events.listener.HudProjector;
 import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.Direction;
 import com.alexu.cse223.labyrinth.domain.model.Enemy;
 import com.alexu.cse223.labyrinth.domain.model.GameSession;
 import com.alexu.cse223.labyrinth.domain.model.Hero;
-import com.alexu.cse223.labyrinth.domain.model.Level;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.MazeTemplate;
 import com.alexu.cse223.labyrinth.domain.model.Position;
-import com.alexu.cse223.labyrinth.domain.model.RandomSource;
 import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
-import com.alexu.cse223.labyrinth.repository.GameRegistry;
+import com.alexu.cse223.labyrinth.repository.GameRepository;
+import com.alexu.cse223.labyrinth.domain.model.Compass;
+import com.alexu.cse223.labyrinth.adapter.MazeFileGenerator;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +46,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * projection so controllers never interact directly with the engine, maze, or event bus.
  *
  * <p>The facade receives all its dependencies ({@link GameEngine}, {@link EventPublisher},
- * {@link MazeGenerator}, {@link LevelRegistry}, {@link GameRegistry}) through constructor
+ * {@link MazeGenerator}, {@link LevelRegistry}, {@link GameRepository}) through constructor
  * injection, keeping the REST layer thin and the domain free of Spring imports.</p>
  *
  * <p>Mazes are stored as lightweight {@link MazeTemplate} records (seed, width, height) rather
@@ -54,14 +55,21 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class GameFacade {
 
-    private final GameRegistry registry;
+    private final GameRepository registry;
     private final LevelRegistry levelRegistry;
     private final EventPublisher eventPublisher;
     private final GameEngine engine;
     private final MazeGenerator mazeGenerator;
+    private final SeededRandomSource seededRandomSource;
+    private final Path mazeDirectory;
 
     private final Map<String, HudProjector> hudProjectors = new ConcurrentHashMap<>();
-    private final Map<String, Instant> savedSessions = new ConcurrentHashMap<>();
+    private final Map<String, SavedSessionInfo> savedSessions = new ConcurrentHashMap<>();
+
+    /**
+     * Saved session information: the session ID and when it was saved.
+     */
+    public record SavedSessionInfo(String sessionId, Instant savedAt) {}
 
     /**
      * Constructs the facade with all required dependencies injected.
@@ -71,27 +79,35 @@ public class GameFacade {
      * @param eventPublisher the domain event publisher for observer notification
      * @param engine        the game turn engine
      * @param mazeGenerator the procedural maze generator
-     * @param seed          the RNG seed used to initialise the random sources for all
-     *                      level content factories; the same seed always produces the
-     *                      same factory behaviour
+     * @param seed          the RNG seed used to initialise the facade's internal
+     *                      random source. This seed is used to generate random
+     *                      seeds for new games when the client does not supply one.
      * @throws NullPointerException if any dependency is {@code null}
      */
-    public GameFacade(GameRegistry registry,
+    public GameFacade(GameRepository registry,
                       LevelRegistry levelRegistry,
                       EventPublisher eventPublisher,
                       GameEngine engine,
                       MazeGenerator mazeGenerator,
                       long seed) {
+        this(registry, levelRegistry, eventPublisher, engine, mazeGenerator,
+                seed, MazeFileGenerator.getMazeDirectory());
+    }
+
+    public GameFacade(GameRepository registry,
+                      LevelRegistry levelRegistry,
+                      EventPublisher eventPublisher,
+                      GameEngine engine,
+                      MazeGenerator mazeGenerator,
+                      long seed,
+                      Path mazeDirectory) {
         this.registry = Objects.requireNonNull(registry, "registry must not be null");
         this.levelRegistry = Objects.requireNonNull(levelRegistry, "levelRegistry must not be null");
         this.eventPublisher = Objects.requireNonNull(eventPublisher, "eventPublisher must not be null");
         this.engine = Objects.requireNonNull(engine, "engine must not be null");
         this.mazeGenerator = Objects.requireNonNull(mazeGenerator, "mazeGenerator must not be null");
-
-        RandomSource randomizer = new SeededRandomSource(seed);
-        this.levelRegistry.register(Level.EASY, new EasyLevelFactory(randomizer.nextLong()));
-        this.levelRegistry.register(Level.MEDIUM, new MediumLevelFactory(randomizer.nextLong()));
-        this.levelRegistry.register(Level.HARD, new HardLevelFactory(randomizer.nextLong()));
+        this.mazeDirectory = Objects.requireNonNull(mazeDirectory, "mazeDirectory must not be null");
+        this.seededRandomSource = new SeededRandomSource(seed);
     }
 
     /**
@@ -105,12 +121,21 @@ public class GameFacade {
         List<MazeSummaryDto> summaries = new ArrayList<>();
 
         for (String id : registry.getMazeIds()) {
-            MazeTemplate template = registry.getMazeTemplate(id);
-            if (template == null) {
-                continue;
-            }
+            Maze maze = registry.getLoadedMaze(id);
 
-            Maze maze = mazeGenerator.generate(template.seed(), template.width(), template.height());
+            if (maze == null) {
+                MazeTemplate template = registry.getMazeTemplate(id);
+
+                if (template == null) {
+                    continue;
+                }
+
+                maze = mazeGenerator.generate(
+                        template.seed(),
+                        template.width(),
+                        template.height()
+                );
+            }
 
             summaries.add(
                     new MazeSummaryDto(
@@ -118,7 +143,7 @@ public class GameFacade {
                             maze.getWidth(),
                             maze.getHeight(),
                             maze.getExits().size(),
-                            maze.getLoopholePairs().size()
+                            maze.getLoopholePairs().size() / 2
                     )
             );
         }
@@ -189,11 +214,24 @@ public class GameFacade {
      */
     public Maze generateMaze(String id) {
         Objects.requireNonNull(id, "id must not be null");
+
+        Maze loadedMaze = registry.getLoadedMaze(id);
+
+        if (loadedMaze != null) {
+            return loadedMaze;
+        }
+
         MazeTemplate template = registry.getMazeTemplate(id);
+
         if (template == null) {
             return null;
         }
-        return mazeGenerator.generate(template.seed(), template.width(), template.height());
+
+        return mazeGenerator.generate(
+                template.seed(),
+                template.width(),
+                template.height()
+        );
     }
 
     /**
@@ -210,15 +248,26 @@ public class GameFacade {
         Objects.requireNonNull(req, "request must not be null");
         Objects.requireNonNull(req.level(), "level must not be null");
 
-        long seed = req.seed() != null ? req.seed() : 42L;
+        long seed = req.seed() != null ? req.seed() : seededRandomSource.nextLong();
 
-        // Obtain or generate the maze
-        Maze maze;
-        MazeTemplate template = registry.getMazeTemplate(req.mazeId());
-        if (template != null) {
-            maze = mazeGenerator.generate(template.seed(), template.width(), template.height());
-        } else {
-            maze = mazeGenerator.generate(seed, 12, 12);
+        // Obtain the selected maze
+        Maze maze = registry.getLoadedMaze(req.mazeId());
+        boolean generatedMaze = false;
+
+        if (maze == null) {
+            MazeTemplate template = registry.getMazeTemplate(req.mazeId());
+
+            if (template == null) {
+                throw new IllegalArgumentException("Unknown maze id: " + req.mazeId());
+            }
+
+            maze = mazeGenerator.generate(
+                    template.seed(),
+                    template.width(),
+                    template.height()
+            );
+
+            generatedMaze = true;
         }
 
         // Create hero at the maze entrance
@@ -229,6 +278,7 @@ public class GameFacade {
         if (factory == null) {
             throw new IllegalArgumentException("No factory registered for level: " + req.level());
         }
+        factory = factory.createNew(seed);
 
         // Build the session via the builder
         GameSession session = new GameSessionBuilder(
@@ -243,14 +293,27 @@ public class GameFacade {
                 .addEnemies()
                 .build();
 
-        // Register the session under its own id (from GameSession) and create its HUD projector
         String sessionId = session.getId();
+        if (generatedMaze) {
+            try {
+                int number = 1;
+                while (Files.exists(mazeDirectory.resolve("maze" + number + ".json"))) {
+                    number++;
+                }
+                MazeFileGenerator.saveJsonMaze(maze, mazeDirectory.resolve("maze" + number + ".json"));
+
+            } catch (IOException e) {
+                throw new IllegalStateException("Could not save generated maze", e);
+            }
+        }
+        
+        // Register the session under its own id (from GameSession) and create its HUD projector
         registry.registerSession(session);
-        HudProjector projector = new HudProjector();
+        HudProjector projector = new HudProjector(session.getId(), session.getLevel());
 
         projector.setLives(hero.getLives());
         projector.setPosition(hero.getPosition().getX(), hero.getPosition().getY());
-        projector.setCompassBearing(bearingToNearestExit(maze, hero.getPosition()));
+        projector.setCompassBearing(Compass.bearingDegrees(hero.getPosition(), Compass.nearestExit(hero.getPosition(), maze.getExits())));
 
         hudProjectors.put(sessionId, projector);
 
@@ -291,37 +354,35 @@ public class GameFacade {
         Objects.requireNonNull(id, "id must not be null");
         Objects.requireNonNull(req, "request must not be null");
 
+        // TODO: Needs fixing.
+
         GameSession session = registry.getSession(id);
         if (session == null) {
             return null;
         }
 
         Direction dir = parseDirection(req.direction());
-        List<Event> events = engine.playTurn(session, dir);
+        List<DomainEvent> domainEvents = engine.playTurn(session, dir);
 
-        // Notify the HUD projector of all events from this turn
+        // Update the HUD after the turn
         HudProjector projector = hudProjectors.get(id);
         if (projector != null) {
-            for (Event event : events) {
-                projector.onEvent(event);
-            }
-
-            // Update position from the session after the turn
             Position heroPos = session.getHeroPos();
             projector.setPosition(heroPos.getX(), heroPos.getY());
+            projector.setCompassBearing(Compass.bearingDegrees(heroPos, Compass.nearestExit(heroPos, session.getMaze().getExits())));
         }
 
         List<GameEventDto> eventDtos = new ArrayList<>();
         Long elapsedTime = null;
-        for (Event event : events) {
-            if (event instanceof Won won) {
+        for (DomainEvent domainEvent : domainEvents) {
+            if (domainEvent instanceof Won won) {
                 elapsedTime = won.getElapsedTime();
                 eventDtos.add(new GameEventDto("Won", elapsedTime));
-            } else if (event instanceof Lost lost) {
+            } else if (domainEvent instanceof Lost lost) {
                 elapsedTime = lost.getElapsedTime();
                 eventDtos.add(new GameEventDto("Lost", elapsedTime));
             } else {
-                eventDtos.add(new GameEventDto(event.getClass().getSimpleName()));
+                eventDtos.add(new GameEventDto(domainEvent.getClass().getSimpleName()));
             }
         }
 
@@ -363,13 +424,12 @@ public class GameFacade {
         }
 
         Position entrance = session.getMaze().getEntrance();
-        session.getHero().teleport(entrance);
+        session.reset();
 
         HudProjector projector = hudProjectors.get(id);
         if (projector != null) {
-            projector.setLives(3);
-            projector.setPosition(entrance.getX(), entrance.getY());
-            projector.setCompassBearing(bearingToNearestExit(session.getMaze(), entrance));
+            projector.reset(entrance);
+            projector.setCompassBearing(Compass.bearingDegrees(entrance, Compass.nearestExit(entrance, session.getMaze().getExits())));
         }
 
         return toGameStateDto(session, id, List.of(new GameEventDto("GameRestarted")), null);
@@ -381,28 +441,46 @@ public class GameFacade {
      * registry; this method records the save timestamp so the session can be identified
      * as saved and resumed later.
      *
-     * @param id unique id of the game session to save
+     * @param id         unique id of the game session to save; must not be {@code null}
+     * @param saveName   user-specified name for this saved session; must not be {@code null},
+     *                   must be between 5 and 30 characters, and contain only letters,
+     *                   digits, and spaces
      * @return {@code true} if the session was saved, {@code false} if no session exists
-     * @throws NullPointerException if {@code id} is {@code null}
+     * @throws NullPointerException     if {@code id} or {@code saveName} is {@code null}
+     * @throws IllegalArgumentException if {@code saveName} is shorter than 5 or longer
+     *                                  than 30 characters, or contains characters other
+     *                                  than letters, digits, and spaces
      */
-    public boolean saveSession(String id) {
+    public boolean saveSession(String id, String saveName) {
         Objects.requireNonNull(id, "id must not be null");
+        Objects.requireNonNull(saveName, "saveName must not be null");
+
+        if (saveName.length() < 5 || saveName.length() > 30) {
+            throw new IllegalArgumentException(
+                "Save name must be between 5 and 30 characters long, got: " + saveName.length());
+        }
+
+        if (!saveName.matches("^[a-zA-Z0-9 ]+$")) {
+            throw new IllegalArgumentException(
+                "Save name must contain only letters, digits, and spaces: " + saveName);
+        }
 
         GameSession session = registry.getSession(id);
         if (session == null) {
             return false;
         }
 
-        savedSessions.put(id, Instant.now());
+        savedSessions.put(saveName, new SavedSessionInfo(id, Instant.now()));
         return true;
     }
 
     /**
-     * Returns the ids of all saved game sessions, along with their last saved time.
+     * Returns all saved game sessions along with their last saved time.
      *
-     * @return an unmodifiable map of session id to last saved timestamp
+     * @return an unmodifiable map of save name to saved session info, containing
+     *         the session id and save timestamp
      */
-    public Map<String, Instant> getSavedSessions() {
+    public Map<String, SavedSessionInfo> getSavedSessions() {
         return Map.copyOf(savedSessions);
     }
 
@@ -416,8 +494,13 @@ public class GameFacade {
         Objects.requireNonNull(id, "id must not be null");
 
         registry.removeSession(id);
-        hudProjectors.remove(id);
-        savedSessions.remove(id);
+
+        HudProjector projector = hudProjectors.remove(id);
+        if (projector != null) {
+            eventPublisher.unsubscribe(projector);
+        }
+
+        savedSessions.entrySet().removeIf(entry -> entry.getValue().sessionId().equals(id));
     }
 
     // ==================== Private Helpers ====================
@@ -432,30 +515,6 @@ public class GameFacade {
             case "RIGHT" -> Direction.RIGHT;
             default -> throw new IllegalArgumentException("Invalid direction: " + direction);
         };
-    }
-
-    private double bearingToNearestExit(Maze maze, Position from) {
-        List<Position> exits = maze.getExits();
-        if (exits.isEmpty()) {
-            return 0.0;
-        }
-
-        Position nearest = exits.getFirst();
-        int minDist = from.getManhattanDistance(nearest);
-
-        for (int i = 1; i < exits.size(); i++) {
-            int dist = from.getManhattanDistance(exits.get(i));
-
-            if (dist < minDist) {
-                minDist = dist;
-                nearest = exits.get(i);
-            }
-        }
-
-        int dx = nearest.getX() - from.getX();
-        int dy = nearest.getY() - from.getY();
-
-        return Math.toDegrees(Math.atan2(dy, dx));
     }
 
     private GameStateDto toGameStateDto(GameSession session,
@@ -514,5 +573,9 @@ public class GameFacade {
                 events,
                 elapsedTime
         );
+    }
+
+    protected GameSession getGameSession(String id) {
+        return this.registry.getSession(id);
     }
 }

@@ -58,7 +58,7 @@ public class RandomWalkStrategy implements EnemyMovementStrategy {
                     currEnemyPosition.getY() + direction[1]
             );
 
-            if (maze.isWalkable(candidate)) {
+            if (maze.allowsEnemy(candidate)) {
                 candidates.add(candidate);
             }
         }

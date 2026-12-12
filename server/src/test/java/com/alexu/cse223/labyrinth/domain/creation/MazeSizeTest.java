@@ -16,18 +16,15 @@ class MazeSizeTest {
     }
 
     @Test
-    @DisplayName("each size returns its own well, loophole pair and exit counts")
+    @DisplayName("each size returns its own well, loophole pairs")
     void testSpecialCellsCounts() {
-        assertEquals(1, MazeSize.SMALL.getWellCount());     //small: 1 well, 1 loophole, 1 exit
+        assertEquals(1, MazeSize.SMALL.getWellCount());     //small: 1 well, 1 loophole
         assertEquals(1, MazeSize.SMALL.getLoopholePairs());
-        assertEquals(1, MazeSize.SMALL.getExitCount());
 
-        assertEquals(2, MazeSize.MEDIUM.getWellCount());    //medium: 2 well, 2 loophole, 1 exit
+        assertEquals(2, MazeSize.MEDIUM.getWellCount());    //medium: 2 well, 2 loophole
         assertEquals(2, MazeSize.MEDIUM.getLoopholePairs());
-        assertEquals(1, MazeSize.MEDIUM.getExitCount());
 
-        assertEquals(3, MazeSize.LARGE.getWellCount());    //large: 3 well, 3 loophole, 2 exit
+        assertEquals(3, MazeSize.LARGE.getWellCount());    //large: 3 well, 3 loophole
         assertEquals(3, MazeSize.LARGE.getLoopholePairs());
-        assertEquals(2, MazeSize.LARGE.getExitCount());
     }
 }

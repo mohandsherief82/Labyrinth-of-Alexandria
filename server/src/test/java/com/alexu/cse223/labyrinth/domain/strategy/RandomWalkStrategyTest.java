@@ -32,7 +32,7 @@ class RandomWalkStrategyTest {
         Position next = strategy.nextMove(start, mazeReader, null);
 
         assertEquals(start, next);
-        verify(mazeReader, times(4)).isWalkable(any(Position.class));
+        verify(mazeReader, times(4)).allowsEnemy(any(Position.class));
         verifyNoInteractions(randomSource);
     }
 
@@ -40,13 +40,13 @@ class RandomWalkStrategyTest {
     @DisplayName("nextMove() returns current position when no neighboring cell is walkable")
     void nextMove_returnsCurrentPositionWhenTrapped() {
         Position start = new Position(2, 2);
-        when(mazeReader.isWalkable(any(Position.class))).thenReturn(false);
+        when(mazeReader.allowsEnemy(any(Position.class))).thenReturn(false);
 
         RandomWalkStrategy strategy = new RandomWalkStrategy(randomSource);
         Position next = strategy.nextMove(start, mazeReader, null);
 
         assertEquals(start, next);
-        verify(mazeReader, times(4)).isWalkable(any(Position.class));
+        verify(mazeReader, times(4)).allowsEnemy(any(Position.class));
         verifyNoInteractions(randomSource);
     }
 
@@ -57,9 +57,9 @@ class RandomWalkStrategyTest {
         Position firstWalkable = new Position(2, 1);
         Position secondWalkable = new Position(0, 1);
 
-        when(mazeReader.isWalkable(any(Position.class))).thenReturn(false);
-        when(mazeReader.isWalkable(firstWalkable)).thenReturn(true);
-        when(mazeReader.isWalkable(secondWalkable)).thenReturn(true);
+        when(mazeReader.allowsEnemy(any(Position.class))).thenReturn(false);
+        when(mazeReader.allowsEnemy(firstWalkable)).thenReturn(true);
+        when(mazeReader.allowsEnemy(secondWalkable)).thenReturn(true);
         when(randomSource.nextInt(2)).thenReturn(0);
 
         RandomWalkStrategy strategy = new RandomWalkStrategy(randomSource);

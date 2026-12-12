@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Hero.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.model</a> &gt; <span class="el_source">Hero.java</span></div><h1>Hero.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.model;
 
 import com.alexu.cse223.labyrinth.domain.model.cells.Cell;
-import com.alexu.cse223.labyrinth.domain.model.cells.Exit;
 import lombok.Getter;
 
 import java.util.Objects;
@@ -26,7 +25,7 @@ public class Hero {
      *
      * @return the lives, from 0 to {@link #MAX_LIVES}
      */
-<span class="fc" id="L29">    @Getter</span>
+<span class="fc" id="L28">    @Getter</span>
     private int lives;
     /**
      * -- GETTER --
@@ -34,10 +33,9 @@ public class Hero {
      *
      * @return the gem count, for the score and HUD
      */
-<span class="fc" id="L37">    @Getter</span>
+<span class="fc" id="L36">    @Getter</span>
     private int gems;
     private Position pos;
-    private boolean win;
 
     /**
      * Creates a hero with a chosen number of starting lives.
@@ -47,17 +45,16 @@ public class Hero {
      * @throws IllegalArgumentException if the lives are outside that range
      * @throws NullPointerException     if the position is null
      */
-<span class="fc" id="L50">    public Hero(int lives, Position pos) {</span>
-<span class="pc bpc" id="L51" title="2 of 4 branches missed.">        if (lives &lt; 1 || lives &gt; MAX_LIVES) {</span>
-<span class="nc" id="L52">            throw new IllegalArgumentException(&quot;Lives must be between 1 and &quot; + MAX_LIVES);</span>
+<span class="fc" id="L48">    public Hero(int lives, Position pos) {</span>
+<span class="pc bpc" id="L49" title="2 of 4 branches missed.">        if (lives &lt; 1 || lives &gt; MAX_LIVES) {</span>
+<span class="nc" id="L50">            throw new IllegalArgumentException(&quot;Lives must be between 1 and &quot; + MAX_LIVES);</span>
         }
 
-<span class="fc" id="L55">        this.pos = Objects.requireNonNull(pos);</span>
-<span class="fc" id="L56">        this.initialPosition = pos;</span>
-<span class="fc" id="L57">        this.lives = lives;</span>
+<span class="fc" id="L53">        this.pos = Objects.requireNonNull(pos);</span>
+<span class="fc" id="L54">        this.initialPosition = pos;</span>
+<span class="fc" id="L55">        this.lives = lives;</span>
 
-<span class="fc" id="L59">        win = false;</span>
-<span class="fc" id="L60">    }</span>
+<span class="fc" id="L57">    }</span>
 
     /**
      * Creates a hero with the default 3 lives.
@@ -66,18 +63,18 @@ public class Hero {
      * @throws NullPointerException if the position is null
      */
     public Hero(Position pos) {
-<span class="fc" id="L69">        this(DEFAULT_LIVES, pos);</span>
-<span class="fc" id="L70">    }</span>
+<span class="fc" id="L66">        this(DEFAULT_LIVES, pos);</span>
+<span class="fc" id="L67">    }</span>
 
     /**
      * Counts one collected gem and adds a life, never going above {@link #MAX_LIVES}.
      * The gem still counts for the score when the hero is already at the cap.
      */
     public void gainLife() {
-<span class="fc" id="L77">        gems++;</span>
+<span class="fc" id="L74">        gems++;</span>
 
-<span class="fc" id="L79">        lives = Math.min(MAX_LIVES, lives + 1);</span>
-<span class="fc" id="L80">    }</span>
+<span class="fc" id="L76">        lives = Math.min(MAX_LIVES, lives + 1);</span>
+<span class="fc" id="L77">    }</span>
 
     /**
      * Tells whether the hero can keep playing.
@@ -85,17 +82,17 @@ public class Hero {
      * @return {@code true} if at least one life remains
      */
     public boolean isAlive() {
-<span class="fc bfc" id="L88" title="All 2 branches covered.">        return lives &gt; 0;</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        return lives &gt; 0;</span>
     }
 
     /**
      * Removes one life, never going below zero, and returns the hero to the entrance.
      */
     public void loseLife() {
-<span class="fc" id="L95">        lives = Math.max(lives - 1, 0);</span>
+<span class="fc" id="L92">        lives = Math.max(lives - 1, 0);</span>
 
-<span class="fc" id="L97">        pos = initialPosition;</span>
-<span class="fc" id="L98">    }</span>
+<span class="fc" id="L94">        pos = initialPosition;</span>
+<span class="fc" id="L95">    }</span>
 
     /**
      * Places the hero at a position without applying that cell's effect, so arriving
@@ -105,8 +102,8 @@ public class Hero {
      * @throws NullPointerException if the destination is null
      */
     public void teleport(Position newpos) {
-<span class="fc" id="L108">        this.pos = Objects.requireNonNull(newpos);</span>
-<span class="fc" id="L109">    }</span>
+<span class="fc" id="L105">        this.pos = Objects.requireNonNull(newpos);</span>
+<span class="fc" id="L106">    }</span>
 
     /**
      * Moves the hero onto a cell and applies that cell's effect. The caller must
@@ -117,12 +114,12 @@ public class Hero {
      * @throws NullPointerException if the cell is null
      */
     public void move(Cell cell) {
-<span class="fc" id="L120">        Objects.requireNonNull(cell);</span>
+<span class="fc" id="L117">        Objects.requireNonNull(cell);</span>
 
-<span class="fc" id="L122">        pos = cell.getPosition();</span>
+<span class="fc" id="L119">        pos = cell.getPosition();</span>
 
-<span class="fc" id="L124">        cell.playerEffect(this);</span>
-<span class="fc" id="L125">    }</span>
+<span class="fc" id="L121">        cell.playerEffect(this);</span>
+<span class="fc" id="L122">    }</span>
 
     /**
      * Gives the hero's current position.
@@ -130,24 +127,16 @@ public class Hero {
      * @return the position, which is the entrance after a life is lost
      */
     public Position getPosition() {
-<span class="fc" id="L133">        return pos;</span>
+<span class="fc" id="L130">        return pos;</span>
     }
 
     /**
-     * set winning to true called by exit cells{@link Exit}
+     * Restores the hero to the initial state.
      */
-    public void setWin() {
-        // TODO: the hero returning to the winning position shouldn't be here.
-<span class="fc" id="L141">        win = true;</span>
-<span class="fc" id="L142">    }</span>
-
-    /**
-     * checks wining
-     *
-     * @return winning state
-     */
-    public boolean getWin(){
-<span class="fc" id="L150">        return win;</span>
-    }
+    public void reset() {
+<span class="fc" id="L137">        pos = initialPosition;</span>
+<span class="fc" id="L138">        lives = 3;</span>
+<span class="fc" id="L139">        gems = 0;</span>
+<span class="fc" id="L140">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

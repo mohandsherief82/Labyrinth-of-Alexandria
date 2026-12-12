@@ -5,18 +5,30 @@ import com.alexu.cse223.labyrinth.domain.creation.ConcreteLevelRegistry;
 import com.alexu.cse223.labyrinth.domain.creation.MazeGenerator;
 import com.alexu.cse223.labyrinth.domain.creation.factories.EasyLevelFactory;
 import com.alexu.cse223.labyrinth.domain.creation.factories.HardLevelFactory;
-import com.alexu.cse223.labyrinth.domain.creation.factories.LevelContentFactory;
 import com.alexu.cse223.labyrinth.domain.creation.factories.MediumLevelFactory;
 import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
 import com.alexu.cse223.labyrinth.domain.events.EventPublisher;
+import com.alexu.cse223.labyrinth.domain.events.listener.GameLogListener;
+import com.alexu.cse223.labyrinth.domain.events.listener.HudProjector;
 import com.alexu.cse223.labyrinth.domain.model.Level;
+import com.alexu.cse223.labyrinth.adapter.JsonMazeAdapter;
+import com.alexu.cse223.labyrinth.adapter.MazeFileGenerator;
+import com.alexu.cse223.labyrinth.adapter.TextMazeAdapter;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
 import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
-import com.alexu.cse223.labyrinth.repository.GameRegistry;
+import com.alexu.cse223.labyrinth.repository.GameRepository;
+import com.alexu.cse223.labyrinth.repository.InMemoryGameRepository;
 import com.alexu.cse223.labyrinth.facade.GameFacade;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Spring configuration bean definitions for the Labyrinth of Alexandria game.
@@ -31,13 +43,49 @@ import org.springframework.context.annotation.Configuration;
 public class AppConfig {
 
     /**
-     * Creates the shared {@link GameRegistry} singleton bean.
+     * Creates the shared {@link GameRepository} singleton bean.
      *
-     * @return the singleton {@link GameRegistry} instance
+     * @return the singleton {@link GameRepository} instance
      */
     @Bean
-    public GameRegistry gameRegistry() {
-        return GameRegistry.getInstance();
+    public GameRepository gameRegistry() {
+        GameRepository registry = InMemoryGameRepository.getInstance();
+
+        TextMazeAdapter textAdapter = new TextMazeAdapter();
+        JsonMazeAdapter jsonAdapter = new JsonMazeAdapter();
+
+        Path directory = MazeFileGenerator.getMazeDirectory();
+
+        try {
+            Files.createDirectories(directory);
+
+            try (Stream<Path> files = Files.list(directory)) {
+                for (Path file : files.filter(Files::isRegularFile).sorted().toList()) {
+                    String fileName = file.getFileName().toString();
+                    String id = fileName.substring(0, fileName.lastIndexOf('.'));
+
+                    Maze maze;
+
+                    if (fileName.endsWith(".txt")) {
+                        maze = textAdapter.load(file);
+                    } else if (fileName.endsWith(".json")) {
+                        maze = jsonAdapter.load(file);
+                    } else {
+                        continue;
+                    }
+
+                    registry.registerLoadedMaze(id, maze);
+                }
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not load maze files", e);
+        }
+
+        if (registry.getMazeIds().isEmpty()) {
+            throw new IllegalStateException("No maze files found in the mazes folder");
+        }
+
+        return registry;
     }
 
     /**
@@ -59,14 +107,17 @@ public class AppConfig {
 
     /**
      * Creates the shared {@link EventPublisher} bean used by the engine to
-     * publish domain events. Observers such as {@link com.alexu.cse223.labyrinth.facade.HudProjector}
+     * publish domain events. Observers such as {@link HudProjector}
      * register with this publisher to receive turn events.
      *
      * @return a new {@link EventPublisher} instance
      */
     @Bean
     public EventPublisher eventPublisher() {
-        return new EventPublisher();
+        EventPublisher publisher = new EventPublisher();
+        publisher.subscribe(new GameLogListener());
+
+        return publisher;
     }
 
     /**
@@ -111,7 +162,7 @@ public class AppConfig {
      * @throws NullPointerException if any dependency is {@code null}
      */
     @Bean
-    public GameFacade gameFacade(GameRegistry registry,
+    public GameFacade gameFacade(GameRepository registry,
                                  LevelRegistry levelRegistry,
                                  EventPublisher eventPublisher,
                                  GameEngine engine,

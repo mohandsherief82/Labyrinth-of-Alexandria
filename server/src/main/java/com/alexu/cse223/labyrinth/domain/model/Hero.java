@@ -1,7 +1,6 @@
 package com.alexu.cse223.labyrinth.domain.model;
 
 import com.alexu.cse223.labyrinth.domain.model.cells.Cell;
-import com.alexu.cse223.labyrinth.domain.model.cells.Exit;
 import lombok.Getter;
 
 import java.util.Objects;
@@ -37,7 +36,6 @@ public class Hero {
     @Getter
     private int gems;
     private Position pos;
-    private boolean win;
 
     /**
      * Creates a hero with a chosen number of starting lives.
@@ -56,7 +54,6 @@ public class Hero {
         this.initialPosition = pos;
         this.lives = lives;
 
-        win = false;
     }
 
     /**
@@ -134,19 +131,11 @@ public class Hero {
     }
 
     /**
-     * set winning to true called by exit cells{@link Exit}
+     * Restores the hero to the initial state.
      */
-    public void setWin() {
-        // TODO: the hero returning to the winning position shouldn't be here.
-        win = true;
-    }
-
-    /**
-     * checks wining
-     *
-     * @return winning state
-     */
-    public boolean getWin(){
-        return win;
+    public void reset() {
+        pos = initialPosition;
+        lives = 3;
+        gems = 0;
     }
 }

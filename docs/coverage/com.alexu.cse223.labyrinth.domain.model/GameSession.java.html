@@ -83,18 +83,16 @@ public class GameSession {
     final double gemRate;
 
 <span class="fc" id="L85">    final List&lt;Enemy&gt; enemies = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L86">    final List&lt;Gem&gt; gems = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L86">    final List&lt;Position&gt; initialEnemyPositions = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L87">    final List&lt;Gem&gt; gems = new ArrayList&lt;&gt;();</span>
 
     final LevelContentFactory factory;
-
-    // Used to indicate possible positions where a gem can get spawned.
-<span class="fc" id="L91">    final List&lt;Position&gt; candidates = new ArrayList&lt;&gt;();</span>
     
+<span class="fc" id="L91">    @Getter</span>
+    Instant start;
 <span class="fc" id="L93">    @Getter</span>
-    final Instant start;
-<span class="fc" id="L95">    @Getter</span>
     GameState state = GameState.IN_PROGRESS;
-<span class="fc" id="L97">    @Getter</span>
+<span class="fc" id="L95">    @Getter</span>
     int turn = 0;
     /**
      * -- GETTER --
@@ -102,7 +100,7 @@ public class GameSession {
      *
      * @return the end time, or {@code null} while the game is still in progress
      */
-<span class="fc" id="L105">    @Getter</span>
+<span class="fc" id="L103">    @Getter</span>
     Instant endTime;
 
     /**
@@ -118,38 +116,29 @@ public class GameSession {
      * @param gemRate    the probability of a gem spawning each turn, from 0 to 1
      * @throws NullPointerException if any object argument, or any enemy, is null
      */
-<span class="fc" id="L121">    public GameSession(Maze maze, Level level, RandomSource random, Hero hero, int maxGems, double gemRate, Enemy[] enemies, int enemycount, LevelContentFactory factory) {</span>
-<span class="fc" id="L122">        this.maze = Objects.requireNonNull(maze);</span>
-<span class="fc" id="L123">        this.level = Objects.requireNonNull(level);</span>
+<span class="fc" id="L119">    public GameSession(Maze maze, Level level, RandomSource random, Hero hero, int maxGems, double gemRate, Enemy[] enemies, int enemycount, LevelContentFactory factory) {</span>
+<span class="fc" id="L120">        this.maze = Objects.requireNonNull(maze);</span>
+<span class="fc" id="L121">        this.level = Objects.requireNonNull(level);</span>
 
-<span class="fc" id="L125">        this.random = Objects.requireNonNull(random);</span>
+<span class="fc" id="L123">        this.random = Objects.requireNonNull(random);</span>
 
-<span class="fc" id="L127">        this.hero = Objects.requireNonNull(hero);</span>
+<span class="fc" id="L125">        this.hero = Objects.requireNonNull(hero);</span>
 
-<span class="fc" id="L129">        Objects.requireNonNull(enemies);</span>
+<span class="fc" id="L127">        Objects.requireNonNull(enemies);</span>
 
-<span class="fc bfc" id="L131" title="All 2 branches covered.">        for (Enemy e : enemies) {</span>
-<span class="fc" id="L132">            this.enemies.add(Objects.requireNonNull(e));</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        for (Enemy e : enemies) {</span>
+<span class="fc" id="L130">            this.enemies.add(Objects.requireNonNull(e));</span>
+<span class="fc" id="L131">            initialEnemyPositions.add(e.getPosition());</span>
         }
 
-<span class="fc" id="L135">        this.start = Instant.now();</span>
+<span class="fc" id="L134">        this.start = Instant.now();</span>
 
-<span class="fc" id="L137">        this.maxGems = maxGems;</span>
-<span class="fc" id="L138">        this.gemRate = gemRate;</span>
+<span class="fc" id="L136">        this.maxGems = maxGems;</span>
+<span class="fc" id="L137">        this.gemRate = gemRate;</span>
 
-<span class="fc" id="L140">        this.enemyCount=enemycount;</span>
-<span class="fc" id="L141">        this.factory=factory;</span>
-
-<span class="fc bfc" id="L143" title="All 2 branches covered.">        for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
-<span class="fc bfc" id="L144" title="All 2 branches covered.">            for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
-<span class="fc" id="L145">                Position pos = new Position(x, y);</span>
-
-<span class="fc bfc" id="L147" title="All 2 branches covered.">                if (Objects.equals(maze.getCell(pos).getType(), CellType.FLOOR)){</span>
-<span class="fc" id="L148">                    candidates.add(pos);</span>
-                }
-            }
-        }
-<span class="fc" id="L152">    }</span>
+<span class="fc" id="L139">        this.enemyCount=enemycount;</span>
+<span class="fc" id="L140">        this.factory=factory;</span>
+<span class="fc" id="L141">    }</span>
 
     /**
      * Gives the time played. It grows while the game is in progress and stops
@@ -159,7 +148,7 @@ public class GameSession {
      *         game is still in progress
      */
     public Duration getElapsed() {
-<span class="fc bfc" id="L162" title="All 2 branches covered.">        return Duration.between(start, endTime != null ? endTime : Instant.now());</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        return Duration.between(start, endTime != null ? endTime : Instant.now());</span>
     }
 
     /**
@@ -167,21 +156,21 @@ public class GameSession {
      *
      * @return a snapshot copy; changing it does not change the session
      */
-<span class="fc" id="L170">    public List&lt;Enemy&gt; getEnemies() { return List.copyOf(enemies); }</span>
+<span class="fc" id="L159">    public List&lt;Enemy&gt; getEnemies() { return List.copyOf(enemies); }</span>
 
     /**
      * Gives the gems currently lying on the board.
      *
      * @return a snapshot copy; changing it does not change the session
      */
-<span class="fc" id="L177">    public List&lt;Gem&gt; getGems() { return List.copyOf(gems); }</span>
+<span class="fc" id="L166">    public List&lt;Gem&gt; getGems() { return List.copyOf(gems); }</span>
     
   /**
      * Gives the factory the engine uses to create gems.
      *
      * @return the level's content factory, never {@code null}
      */
-<span class="fc" id="L184">    public LevelContentFactory getLevelFactory() { return factory; }</span>
+<span class="fc" id="L173">    public LevelContentFactory getLevelFactory() { return factory; }</span>
  
     /**
      * Puts a gem on the board.
@@ -189,8 +178,8 @@ public class GameSession {
      * @param gem the gem, lying on a free floor cell
      */
     public void addGem(Gem gem) {
-<span class="fc" id="L192">        gems.add(gem);</span>
-<span class="fc" id="L193">     }</span>
+<span class="fc" id="L181">        gems.add(gem);</span>
+<span class="fc" id="L182">     }</span>
 
     /**
      * Removes a gem after the hero collects it.
@@ -198,17 +187,17 @@ public class GameSession {
      * @param gem the gem to remove
      */
     public void removeGem(Gem gem) {
-<span class="fc" id="L201">        gems.remove(gem);</span>
-<span class="fc" id="L202">    }</span>
+<span class="fc" id="L190">        gems.remove(gem);</span>
+<span class="fc" id="L191">    }</span>
 
     /**
      * Counts one more completed turn. Call it only for moves that were accepted,
      * since a rejected move does not consume a turn.
      */
-<span class="fc" id="L208">    public void advanceTurn() { turn++; }</span>
+<span class="fc" id="L197">    public void advanceTurn() { turn++; }</span>
     
     public Position getHeroPos(){
-<span class="fc" id="L211">        return hero.getPosition();</span>
+<span class="fc" id="L200">        return hero.getPosition();</span>
     }
 
      /**
@@ -219,14 +208,31 @@ public class GameSession {
      * @throws IllegalStateException    if the game has already ended
      */
     public void end(GameState result) {
-<span class="pc bpc" id="L222" title="1 of 2 branches missed.">        if (result == GameState.IN_PROGRESS) {</span>
-<span class="nc" id="L223">            throw new IllegalArgumentException(&quot;A finished game must be WON or LOST&quot;);</span>
+<span class="pc bpc" id="L211" title="1 of 2 branches missed.">        if (result == GameState.IN_PROGRESS) {</span>
+<span class="nc" id="L212">            throw new IllegalArgumentException(&quot;A finished game must be WON or LOST&quot;);</span>
         }
-<span class="pc bpc" id="L225" title="1 of 2 branches missed.">        if (state != GameState.IN_PROGRESS) {</span>
-<span class="nc" id="L226">            throw new IllegalStateException(&quot;The game has already ended&quot;);</span>
+<span class="pc bpc" id="L214" title="1 of 2 branches missed.">        if (state != GameState.IN_PROGRESS) {</span>
+<span class="nc" id="L215">            throw new IllegalStateException(&quot;The game has already ended&quot;);</span>
         }
-<span class="fc" id="L228">        state = result;</span>
-<span class="fc" id="L229">        endTime = Instant.now();</span>
-<span class="fc" id="L230">    }</span>
+<span class="fc" id="L217">        state = result;</span>
+<span class="fc" id="L218">        endTime = Instant.now();</span>
+<span class="fc" id="L219">    }</span>
+
+    /**
+     * Restores the session to its initial state.
+     */
+    public void reset() {
+<span class="fc" id="L225">        hero.reset();</span>
+
+<span class="fc bfc" id="L227" title="All 2 branches covered.">        for (int i = 0; i &lt; enemies.size(); i++) {</span>
+<span class="fc" id="L228">            enemies.get(i).move(initialEnemyPositions.get(i));</span>
+        }
+
+<span class="fc" id="L231">        gems.clear();</span>
+<span class="fc" id="L232">        turn = 0;</span>
+<span class="fc" id="L233">        state = GameState.IN_PROGRESS;</span>
+<span class="fc" id="L234">        endTime = null;</span>
+<span class="fc" id="L235">        start = Instant.now();</span>
+<span class="fc" id="L236">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

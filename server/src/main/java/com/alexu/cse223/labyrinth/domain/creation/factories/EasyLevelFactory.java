@@ -1,7 +1,6 @@
 package com.alexu.cse223.labyrinth.domain.creation.factories;
 
 import com.alexu.cse223.labyrinth.domain.model.Enemy;
-import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
 import com.alexu.cse223.labyrinth.domain.strategy.RandomWalkStrategy;
@@ -48,5 +47,10 @@ public class EasyLevelFactory extends BaseLevelContentFactory {
     @Override
     protected int getMaxSpawnDistance() {
         return 6;
+    }
+
+    @Override
+    public LevelContentFactory createNew(long seed) {
+        return new EasyLevelFactory(seed);
     }
 }

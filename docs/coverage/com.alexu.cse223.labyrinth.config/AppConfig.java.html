@@ -5,18 +5,26 @@ import com.alexu.cse223.labyrinth.domain.creation.ConcreteLevelRegistry;
 import com.alexu.cse223.labyrinth.domain.creation.MazeGenerator;
 import com.alexu.cse223.labyrinth.domain.creation.factories.EasyLevelFactory;
 import com.alexu.cse223.labyrinth.domain.creation.factories.HardLevelFactory;
-import com.alexu.cse223.labyrinth.domain.creation.factories.LevelContentFactory;
 import com.alexu.cse223.labyrinth.domain.creation.factories.MediumLevelFactory;
 import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
 import com.alexu.cse223.labyrinth.domain.events.EventPublisher;
 import com.alexu.cse223.labyrinth.domain.model.Level;
+import com.alexu.cse223.labyrinth.adapter.JsonMazeAdapter;
+import com.alexu.cse223.labyrinth.adapter.MazeFileGenerator;
+import com.alexu.cse223.labyrinth.adapter.TextMazeAdapter;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
 import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
-import com.alexu.cse223.labyrinth.repository.GameRegistry;
+import com.alexu.cse223.labyrinth.repository.GameRepository;
+import com.alexu.cse223.labyrinth.repository.InMemoryGameRepository;
 import com.alexu.cse223.labyrinth.facade.GameFacade;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.stream.Stream;
 
 /**
  * Spring configuration bean definitions for the Labyrinth of Alexandria game.
@@ -28,16 +36,52 @@ import org.springframework.context.annotation.Configuration;
  * instances.&lt;/p&gt;
  */
 @Configuration
-<span class="nc" id="L31">public class AppConfig {</span>
+<span class="nc" id="L39">public class AppConfig {</span>
 
     /**
-     * Creates the shared {@link GameRegistry} singleton bean.
+     * Creates the shared {@link GameRepository} singleton bean.
      *
-     * @return the singleton {@link GameRegistry} instance
+     * @return the singleton {@link GameRepository} instance
      */
     @Bean
-    public GameRegistry gameRegistry() {
-<span class="nc" id="L40">        return GameRegistry.getInstance();</span>
+    public GameRepository gameRegistry() {
+<span class="nc" id="L48">        GameRepository registry = InMemoryGameRepository.getInstance();</span>
+
+<span class="nc" id="L50">        TextMazeAdapter textAdapter = new TextMazeAdapter();</span>
+<span class="nc" id="L51">        JsonMazeAdapter jsonAdapter = new JsonMazeAdapter();</span>
+
+<span class="nc" id="L53">        Path directory = MazeFileGenerator.getMazeDirectory();</span>
+
+        try {
+<span class="nc" id="L56">            Files.createDirectories(directory);</span>
+
+<span class="nc" id="L58">            try (Stream&lt;Path&gt; files = Files.list(directory)) {</span>
+<span class="nc bnc" id="L59" title="All 2 branches missed.">                for (Path file : files.filter(Files::isRegularFile).sorted().toList()) {</span>
+<span class="nc" id="L60">                    String fileName = file.getFileName().toString();</span>
+<span class="nc" id="L61">                    String id = fileName.substring(0, fileName.lastIndexOf('.'));</span>
+
+                    Maze maze;
+
+<span class="nc bnc" id="L65" title="All 2 branches missed.">                    if (fileName.endsWith(&quot;.txt&quot;)) {</span>
+<span class="nc" id="L66">                        maze = textAdapter.load(file);</span>
+<span class="nc bnc" id="L67" title="All 2 branches missed.">                    } else if (fileName.endsWith(&quot;.json&quot;)) {</span>
+<span class="nc" id="L68">                        maze = jsonAdapter.load(file);</span>
+                    } else {
+                        continue;
+                    }
+
+<span class="nc" id="L73">                    registry.registerLoadedMaze(id, maze);</span>
+<span class="nc" id="L74">                }</span>
+            }
+<span class="nc" id="L76">        } catch (IOException e) {</span>
+<span class="nc" id="L77">            throw new IllegalStateException(&quot;Could not load maze files&quot;, e);</span>
+<span class="nc" id="L78">        }</span>
+
+<span class="nc bnc" id="L80" title="All 2 branches missed.">        if (registry.getMazeIds().isEmpty()) {</span>
+<span class="nc" id="L81">            throw new IllegalStateException(&quot;No maze files found in the mazes folder&quot;);</span>
+        }
+
+<span class="nc" id="L84">        return registry;</span>
     }
 
     /**
@@ -49,12 +93,12 @@ import org.springframework.context.annotation.Configuration;
      */
     @Bean
     public LevelRegistry levelRegistry() {
-<span class="nc" id="L52">        LevelRegistry registry = ConcreteLevelRegistry.getInstance();</span>
-<span class="nc" id="L53">        RandomSource randomizer = new SeededRandomSource(42L);</span>
-<span class="nc" id="L54">        registry.register(Level.EASY, new EasyLevelFactory(randomizer.nextLong()));</span>
-<span class="nc" id="L55">        registry.register(Level.MEDIUM, new MediumLevelFactory(randomizer.nextLong()));</span>
-<span class="nc" id="L56">        registry.register(Level.HARD, new HardLevelFactory(randomizer.nextLong()));</span>
-<span class="nc" id="L57">        return registry;</span>
+<span class="nc" id="L96">        LevelRegistry registry = ConcreteLevelRegistry.getInstance();</span>
+<span class="nc" id="L97">        RandomSource randomizer = new SeededRandomSource(42L);</span>
+<span class="nc" id="L98">        registry.register(Level.EASY, new EasyLevelFactory(randomizer.nextLong()));</span>
+<span class="nc" id="L99">        registry.register(Level.MEDIUM, new MediumLevelFactory(randomizer.nextLong()));</span>
+<span class="nc" id="L100">        registry.register(Level.HARD, new HardLevelFactory(randomizer.nextLong()));</span>
+<span class="nc" id="L101">        return registry;</span>
     }
 
     /**
@@ -66,7 +110,7 @@ import org.springframework.context.annotation.Configuration;
      */
     @Bean
     public EventPublisher eventPublisher() {
-<span class="nc" id="L69">        return new EventPublisher();</span>
+<span class="nc" id="L113">        return new EventPublisher();</span>
     }
 
     /**
@@ -78,7 +122,7 @@ import org.springframework.context.annotation.Configuration;
      */
     @Bean
     public GameEngine gameEngine(EventPublisher publisher) {
-<span class="nc" id="L81">        return new GameEngine(publisher);</span>
+<span class="nc" id="L125">        return new GameEngine(publisher);</span>
     }
 
     /**
@@ -92,7 +136,7 @@ import org.springframework.context.annotation.Configuration;
      */
     @Bean
     public MazeGenerator mazeGenerator(@Value(&quot;${labyrinth.seed:42}&quot;) long seed) {
-<span class="nc" id="L95">        return new MazeGenerator(new SeededRandomSource(seed));</span>
+<span class="nc" id="L139">        return new MazeGenerator(new SeededRandomSource(seed));</span>
     }
 
     /**
@@ -111,13 +155,13 @@ import org.springframework.context.annotation.Configuration;
      * @throws NullPointerException if any dependency is {@code null}
      */
     @Bean
-    public GameFacade gameFacade(GameRegistry registry,
+    public GameFacade gameFacade(GameRepository registry,
                                  LevelRegistry levelRegistry,
                                  EventPublisher eventPublisher,
                                  GameEngine engine,
                                  MazeGenerator mazeGenerator,
                                  @Value(&quot;${labyrinth.seed:42}&quot;) long seed) {
-<span class="nc" id="L120">        return new GameFacade(registry, levelRegistry, eventPublisher, engine, mazeGenerator, seed);</span>
+<span class="nc" id="L164">        return new GameFacade(registry, levelRegistry, eventPublisher, engine, mazeGenerator, seed);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -5,22 +5,20 @@
  */
 <span class="fc" id="L6">public enum MazeSize{</span>
 
-<span class="fc" id="L8">    SMALL(1, 1, 1),         // 8x8 - 13x13</span>
-<span class="fc" id="L9">    MEDIUM(2, 2, 1),        // 14x14 - 27x27</span>
-<span class="fc" id="L10">    LARGE(3, 3, 2);         // 28x28 - 40x40</span>
+<span class="fc" id="L8">    SMALL(1, 1),         // 8x8 - 13x13</span>
+<span class="fc" id="L9">    MEDIUM(2, 2),        // 14x14 - 27x27</span>
+<span class="fc" id="L10">    LARGE(3, 3);         // 28x28 - 40x40</span>
 
     private static final int SMALL_MAX_AREA = 13 * 13;
     private static final int MEDIUM_MAX_AREA = 27 * 27;
 
     private final int wellCount;
     private final int loopholePairs;
-    private final int exitCount;
 
-<span class="fc" id="L19">    MazeSize(int wellCount, int loopholePairs, int exitCount){</span>
-<span class="fc" id="L20">        this.wellCount = wellCount;</span>
-<span class="fc" id="L21">        this.loopholePairs = loopholePairs;</span>
-<span class="fc" id="L22">        this.exitCount = exitCount;</span>
-<span class="fc" id="L23">    }</span>
+<span class="fc" id="L18">    MazeSize(int wellCount, int loopholePairs){</span>
+<span class="fc" id="L19">        this.wellCount = wellCount;</span>
+<span class="fc" id="L20">        this.loopholePairs = loopholePairs;</span>
+<span class="fc" id="L21">    }</span>
 
     /**
      * Returns how many wells a maze of this size gets.
@@ -28,7 +26,7 @@
      * @return the number of wells to place
      */
     public int getWellCount(){
-<span class="fc" id="L31">        return wellCount;</span>
+<span class="fc" id="L29">        return wellCount;</span>
     }
 
     /**
@@ -37,16 +35,7 @@
      * @return the number of loophole pairs to place each pair uses two cells
      */
     public int getLoopholePairs(){
-<span class="fc" id="L40">        return loopholePairs;</span>
-    }
-
-    /**
-     * Returns how many exits a maze of this size gets.
-     *
-     * @return the number of exits to place
-     */
-    public int getExitCount(){
-<span class="fc" id="L49">        return exitCount;</span>
+<span class="fc" id="L38">        return loopholePairs;</span>
     }
 
     /**
@@ -57,15 +46,15 @@
      * @return small up to 13x13 in area, medium up to 27x27, large above that
      */
     public static MazeSize fromDimensions(int width, int height){
-<span class="fc" id="L60">        int area = width * height;</span>
+<span class="fc" id="L49">        int area = width * height;</span>
 
-<span class="fc bfc" id="L62" title="All 2 branches covered.">        if (area &lt;= SMALL_MAX_AREA) {</span>
-<span class="fc" id="L63">            return SMALL;</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (area &lt;= SMALL_MAX_AREA) {</span>
+<span class="fc" id="L52">            return SMALL;</span>
         }
-<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (area &lt;= MEDIUM_MAX_AREA) {</span>
-<span class="fc" id="L66">            return MEDIUM;</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (area &lt;= MEDIUM_MAX_AREA) {</span>
+<span class="fc" id="L55">            return MEDIUM;</span>
         }
-<span class="fc" id="L68">        return LARGE;</span>
+<span class="fc" id="L57">        return LARGE;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

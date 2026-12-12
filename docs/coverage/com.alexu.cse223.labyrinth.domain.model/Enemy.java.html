@@ -4,10 +4,10 @@ import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementStrategy;
 import lombok.Getter;
 
 /**
- * Represents an enemy in the labyrinth that determines and applies its next
- * {@link Position} using an assigned {@link EnemyMovementStrategy}.
+ * Represents an enemy that uses a strategy to choose its next position.
  */
 public class Enemy {
+
 <span class="fc" id="L11">    @Getter</span>
     private Position position;
     private final EnemyMovementStrategy strategy;
@@ -18,14 +18,27 @@ public class Enemy {
 <span class="fc" id="L18">    }</span>
 
     /**
-     * Updates this enemy's {@link Position} by delegating move selection to its
-     * current {@link EnemyMovementStrategy}.
-     *
-     * @param maze         the game {@link MazeReader} in which the enemy moves
-     * @param heroPosition the hero's current {@link Position}, or {@code null} if unavailable
+     * Asks the strategy to choose the next position.
+     * Does not move the enemy.
      */
-    public void move(MazeReader maze, Position heroPosition) {
-<span class="fc" id="L28">        this.position = this.strategy.nextMove(this.position, maze, heroPosition);</span>
-<span class="fc" id="L29">    }</span>
+    public Position nextMove(MazeReader maze, Position heroPosition) {
+<span class="fc" id="L25">        return strategy.nextMove(position, maze, heroPosition);</span>
+    }
+
+    /**
+     * Applies a move approved by the game engine.
+     */
+    public void move(Position nextPosition) {
+<span class="fc" id="L32">        this.position = nextPosition;</span>
+<span class="fc" id="L33">    }</span>
+
+    /**
+     * Restores the enemy to its original position.
+     *
+     * @param position the original position
+     */
+    public void reset(Position position) {
+<span class="nc" id="L41">        this.position = position;</span>
+<span class="nc" id="L42">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
