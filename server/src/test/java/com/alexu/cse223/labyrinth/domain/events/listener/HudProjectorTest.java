@@ -1,4 +1,4 @@
-package com.alexu.cse223.labyrinth.facade;
+package com.alexu.cse223.labyrinth.domain.events.listener;
 
 import com.alexu.cse223.labyrinth.api.dto.HudDto;
 import com.alexu.cse223.labyrinth.api.dto.PositionDto;
@@ -54,7 +54,7 @@ class HudProjectorTest {
     @DisplayName("WellEvent decrements lives")
     void testWellEventDecrementsLives() {
         HudProjector projector = new HudProjector("game-1", Level.EASY);
-        projector.onEvent(new WellEvent("game-1"));
+        projector.onEvent(new WellDomainEvent("game-1"));
 
         assertEquals(2, projector.toDto().lives());
     }
@@ -149,7 +149,7 @@ class HudProjectorTest {
         HudProjector projector = new HudProjector("game-1", Level.EASY);
 
         projector.onEvent(new Moved("game-2", new Position(4, 4)));
-        projector.onEvent(new WellEvent("game-2"));
+        projector.onEvent(new WellDomainEvent("game-2"));
         projector.onEvent(new GemCollected("game-2"));
 
         assertEquals(3, projector.toDto().lives());

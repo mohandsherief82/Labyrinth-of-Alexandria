@@ -5,11 +5,13 @@ import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.MazeTemplate;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The single place that holds all live game sessions and the catalogue of available
- * maze templates. There is exactly one instance, reached through {@link InMemoryGameRepository#getInstance()}.
+ * maze templates. There is exactly one instance, reached through {@link #getInstance()}.
  * All methods are safe to call from several request threads.
  *
  * <p>Mazes are stored as lightweight {@link MazeTemplate} records (seed, width, height)
@@ -18,6 +20,20 @@ import java.util.Set;
  * keeping memory usage low even with many templates.</p>
  */
 public interface GameRepository {
+
+    /**
+     * The singleton instance of the registry.
+     */
+    GameRepository INSTANCE = new InMemoryGameRepository();
+
+    /**
+     * Returns the singleton {@link GameRepository} instance.
+     *
+     * @return the single {@link GameRepository} instance
+     */
+    static GameRepository getInstance() {
+        return INSTANCE;
+    }
 
     /**
      * Stores a session so it can be found by its id. A session with the same id is
@@ -90,11 +106,6 @@ public interface GameRepository {
      * @return the number of live sessions
      */
     int sessionCount();
-
-    /**
-     * Removes all sessions and maze templates.
-     */
-    void clear();
 
     /**
      * Registers an already loaded maze in the catalogue.

@@ -8,7 +8,7 @@ import lombok.Getter;
  * Result event emitted when a game session ends (won or lost).
  * Contains the final game statistics including elapsed time.
  */
-public class Result extends Event {
+public class Result extends DomainEvent {
     
     @Getter 
     private int gems;
@@ -47,4 +47,10 @@ public class Result extends Event {
          return "result";
      }
 
+    @Override
+    public String summary() {
+        return String.format(
+                "Game[%s]: gems=%d, lives=%d, turns=%d, elapsed=%dms, endedAt=%s",
+                gameId, gems, lives, turns, elapsedTime, timestamp);
+    }
 }

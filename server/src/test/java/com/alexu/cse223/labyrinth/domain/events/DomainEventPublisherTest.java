@@ -1,6 +1,7 @@
 
 package com.alexu.cse223.labyrinth.domain.events;
 
+import com.alexu.cse223.labyrinth.domain.events.listener.GameEventListener;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -14,20 +15,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class EventPublisherTest {
+class DomainEventPublisherTest {
 
     @Test
     @DisplayName("sends every event to the listener")
     void testSendEveryEvent() {
         EventPublisher publisher = new EventPublisher();
-        List<Event> received = new ArrayList<>();
+        List<DomainEvent> received = new ArrayList<>();
 
         publisher.subscribe(event -> received.add(event));
 
-        List<Event> events = List.of(
+        List<DomainEvent> domainEvents = List.of(
                 new Moved("game", new Position(1, 1)),
-                new WellEvent("game"),
-                new LoopholeEvent("game"),
+                new WellDomainEvent("game"),
+                new TeleportedThroughLoophole("game"),
                 new EnemyHit("game"),
                 new GemCollected("game"),
                 new GemSpawned("game", new Position(2, 2)),
@@ -36,34 +37,34 @@ class EventPublisherTest {
                 new Result(2, 5, Instant.now(), 3, 1000L, "game")
         );
 
-        for (Event event : events) {
-            publisher.publish(event);
+        for (DomainEvent domainEvent : domainEvents) {
+            publisher.publish(domainEvent);
         }
 
-        assertEquals(events, received);
+        assertEquals(domainEvents, received);
     }
 
     @Test
     @DisplayName("sends events to every subscribed listener")
     void testSendsEventSubscribers() {
         EventPublisher publisher = new EventPublisher();
-        List<Event> first = new ArrayList<>();
-        List<Event> second = new ArrayList<>();
-        Event event = new Moved("game", new Position(1, 1));
+        List<DomainEvent> first = new ArrayList<>();
+        List<DomainEvent> second = new ArrayList<>();
+        DomainEvent domainEvent = new Moved("game", new Position(1, 1));
 
         publisher.subscribe(received -> first.add(received));
         publisher.subscribe(received -> second.add(received));
-        publisher.publish(event);
+        publisher.publish(domainEvent);
 
-        assertEquals(List.of(event), first);
-        assertEquals(List.of(event), second);
+        assertEquals(List.of(domainEvent), first);
+        assertEquals(List.of(domainEvent), second);
     }
 
     @Test
     @DisplayName("stops sending events after unsubscribing")
     void testUnsubscribe() {
         EventPublisher publisher = new EventPublisher();
-        List<Event> received = new ArrayList<>();
+        List<DomainEvent> received = new ArrayList<>();
         GameEventListener listener = event -> received.add(event);
 
         publisher.subscribe(listener);
@@ -79,13 +80,13 @@ class EventPublisherTest {
     @DisplayName("allows duplicate subscriptions")
     void testAllowsDuplicateSubscriptions() {
         EventPublisher publisher = new EventPublisher();
-        List<Event> received = new ArrayList<>();
+        List<DomainEvent> received = new ArrayList<>();
         GameEventListener listener = event -> received.add(event);
-        Event event = new Won("game", 1000L);
+        DomainEvent domainEvent = new Won("game", 1000L);
 
         publisher.subscribe(listener);
         publisher.subscribe(listener);
-        publisher.publish(event);
+        publisher.publish(domainEvent);
 
         assertEquals(2, received.size());
     }

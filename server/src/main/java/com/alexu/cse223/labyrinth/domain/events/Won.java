@@ -6,7 +6,7 @@ import lombok.Getter;
  * Domain event emitted when the hero wins by reaching an exit.
  * Carries the elapsed game duration in milliseconds.
  */
-public class Won extends Event {
+public class Won extends DomainEvent {
 
     /** Elapsed game time in milliseconds from session start to win. */
     @Getter 
@@ -28,4 +28,8 @@ public class Won extends Event {
         return "won";
     }
 
+    @Override
+    public String summary() {
+        return String.format("Game[%s] Ended, User wins. Elapsed time: %d", gameId, elapsedTime);
+    }
 }

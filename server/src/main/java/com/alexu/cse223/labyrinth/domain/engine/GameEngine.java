@@ -5,15 +5,15 @@ import java.util.List;
 import java.util.Objects;
 
 import com.alexu.cse223.labyrinth.domain.events.EnemyHit;
-import com.alexu.cse223.labyrinth.domain.events.Event;
+import com.alexu.cse223.labyrinth.domain.events.DomainEvent;
 import com.alexu.cse223.labyrinth.domain.events.EventPublisher;
 import com.alexu.cse223.labyrinth.domain.events.GemCollected;
 import com.alexu.cse223.labyrinth.domain.events.GemSpawned;
-import com.alexu.cse223.labyrinth.domain.events.LoopholeEvent;
+import com.alexu.cse223.labyrinth.domain.events.TeleportedThroughLoophole;
 import com.alexu.cse223.labyrinth.domain.events.Lost;
 import com.alexu.cse223.labyrinth.domain.events.Moved;
 import com.alexu.cse223.labyrinth.domain.events.Result;
-import com.alexu.cse223.labyrinth.domain.events.WellEvent;
+import com.alexu.cse223.labyrinth.domain.events.WellDomainEvent;
 import com.alexu.cse223.labyrinth.domain.events.Won;
 import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.Direction;
@@ -25,12 +25,12 @@ import com.alexu.cse223.labyrinth.domain.model.Hero;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.cells.Cell;
- 
+
 /**
  * Plays turns. The engine holds no game state of its own: everything lives in the
  * {@link GameSession} it is given, so one engine can serve every game. It enforces
  * the rules of section 2 of the handout and reports what happened as
- * {@link Event}s, which it also publishes to the listeners of its publisher.
+ * {@link DomainEvent}s, which it also publishes to the listeners of its publisher.
  *
  * <p>One turn is: the hero moves, the new cell's effect applies, every enemy moves,
  * collisions are re-checked and a gem may spawn. The game ends the moment the hero
@@ -38,18 +38,17 @@ import com.alexu.cse223.labyrinth.domain.model.cells.Cell;
  */
 public class GameEngine {
  
-    private final EventPublisher publisher;
+    private final List<EventPublisher> publishers;
  
     /**
      * Creates an engine that announces every event to the given publisher. The
      * publisher is shared by all games, so a listener that cares about one game must
      * compare each event's game id with its own game's id.
      *
-     * @param publisher where events are delivered; must not be {@code null}
      * @throws NullPointerException if the publisher is {@code null}
      */
-    public GameEngine(EventPublisher publisher) {
-        this.publisher = Objects.requireNonNull(publisher);
+    public GameEngine(List<EventPublisher> publishers) {
+        this.publishers = publishers;
     }
  
     /**
@@ -64,7 +63,7 @@ public class GameEngine {
      * @throws IllegalStateException    if the game has already ended
      * @throws IllegalArgumentException if the target cell is off the grid or not walkable
      */
-    public List<Event> playTurn(GameSession session, Direction dir) {
+    public List<DomainEvent> playTurn(GameSession session, Direction dir) {
         Objects.requireNonNull(session);
         Objects.requireNonNull(dir);
 
@@ -84,53 +83,53 @@ public class GameEngine {
             throw new IllegalArgumentException("Cannot move " + dir + " from " + from);
         }
 
-        List<Event> events = new ArrayList<>();
+        List<DomainEvent> domainEvents = new ArrayList<>();
         
         hero.move(cell);
 
         switch (cell.getType()) {
-            case WELL -> emit(events, new WellEvent(session.getId()));
-            case LOOPHOLE -> emit(events, new LoopholeEvent(session.getId()));
+            case WELL -> emit(domainEvents, new WellDomainEvent(session.getId()));
+            case LOOPHOLE -> emit(domainEvents, new TeleportedThroughLoophole(session.getId()));
             default -> {}
         }
 
-        emit(events, new Moved(session.getId(), hero.getPosition()));
-        Gem collected = collectGem(hero, session.getGems(), session.getId(), events);
+        emit(domainEvents, new Moved(session.getId(), hero.getPosition()));
+        Gem collected = collectGem(hero, session.getGems(), session.getId(), domainEvents);
         if (collected != null) {
             session.removeGem(collected);
         }
 
-        if (this.endIfOver(session, events, cell, target)) {
-            return events;
+        if (this.endIfOver(session, domainEvents, cell, target)) {
+            return domainEvents;
         }
  
         // The hero may have walked into an enemy
-        resolveContact(hero, session.getEnemies(), session.getId(), events);
-        if (endIfOver(session, events, null, null)) {
-            return events;
+        resolveContact(hero, session.getEnemies(), session.getId(), domainEvents);
+        if (endIfOver(session, domainEvents, null, null)) {
+            return domainEvents;
         }
  
         // Enemies move, then collisions are checked again
         moveEnemies(session);
-        resolveContact(hero, session.getEnemies(), session.getId(), events);
-        if (endIfOver(session, events, null, null)) {
-            return events;
+        resolveContact(hero, session.getEnemies(), session.getId(), domainEvents);
+        if (endIfOver(session, domainEvents, null, null)) {
+            return domainEvents;
         }
  
         // The world may spawn a gem
-        spawnGemIfDue(session, events);
+        spawnGemIfDue(session, domainEvents);
         session.advanceTurn();
 
-        return events;
+        return domainEvents;
     }
  
     /** Picks up every gem on the hero's cell. Returns the collected gem, or {@code null} if none. */
-    private Gem collectGem(Hero hero, List<Gem> gems, String id, List<Event> events) {
+    private Gem collectGem(Hero hero, List<Gem> gems, String id, List<DomainEvent> domainEvents) {
         for (Gem gem : gems) {
             if (gem.getLocation().equals(hero.getPosition())) {
                 hero.gainLife();
 
-                emit(events, new GemCollected(id));
+                emit(domainEvents, new GemCollected(id));
 
                 return gem;
             }
@@ -139,13 +138,13 @@ public class GameEngine {
     }
  
     /** Costs one life if any enemy shares the hero's cell, however many there are. */
-    private void resolveContact(Hero hero, List<Enemy> enemies, String id, List<Event> events) {
+    private void resolveContact(Hero hero, List<Enemy> enemies, String id, List<DomainEvent> domainEvents) {
         Position at = hero.getPosition();
 
         for (Enemy e : enemies) {
             if (e.getPosition().equals(at)) {
                 hero.loseLife();
-                emit(events,new EnemyHit(id));
+                emit(domainEvents,new EnemyHit(id));
                 
                 return;
             }
@@ -158,16 +157,16 @@ public class GameEngine {
      *
      * @return {@code true} if the game ended and the turn must stop here
      */
-    private boolean endIfOver(GameSession session, List<Event> events, Cell steppedOn, Position target) {
+    private boolean endIfOver(GameSession session, List<DomainEvent> domainEvents, Cell steppedOn, Position target) {
         Hero hero = session.getHero();
 
         if (!hero.isAlive()) {
-            finish(session, events, GameState.LOST);
+            finish(session, domainEvents, GameState.LOST);
             return true;
         }
         if (steppedOn != null && steppedOn.getType() == CellType.EXIT
                 && hero.getPosition().equals(target)) {
-            finish(session, events, GameState.WON);
+            finish(session, domainEvents, GameState.WON);
             return true;
         }
         return false;
@@ -179,20 +178,20 @@ public class GameEngine {
      * remaining and the time the game ended. Elapsed time is the session's start time
      * up to that end time.
      */
-    private void finish(GameSession session, List<Event> events, GameState result) {
+    private void finish(GameSession session, List<DomainEvent> domainEvents, GameState result) {
         session.advanceTurn();
         session.end(result);
 
-        Event event;
+        DomainEvent domainEvent;
 
-        if (result == GameState.WON)  event = new Won(session.getId(), session.getElapsed().toMillis());
-        else event = new Lost(session.getId(), session.getElapsed().toMillis());
+        if (result == GameState.WON)  domainEvent = new Won(session.getId(), session.getElapsed().toMillis());
+        else domainEvent = new Lost(session.getId(), session.getElapsed().toMillis());
 
-        emit(events, event);
+        emit(domainEvents, domainEvent);
  
         Hero hero = session.getHero();
 
-        emit(events, new Result(hero.getGems(), session.getTurn(),session.getEndTime(), hero.getLives(), session.getElapsed().toMillis(), session.getId()));
+        emit(domainEvents, new Result(hero.getGems(), session.getTurn(),session.getEndTime(), hero.getLives(), session.getElapsed().toMillis(), session.getId()));
     }
  
     /**
@@ -232,7 +231,7 @@ public class GameEngine {
      * board, puts a gem on a random free floor cell. The random source is always
      * consulted in the same order, so a seeded game replays identically.
      */
-    private void spawnGemIfDue(GameSession session, List<Event> events) {
+    private void spawnGemIfDue(GameSession session, List<DomainEvent> domainEvents) {
         if (session.getGems().size() >= session.getMaxGems()) {
             return;
         }
@@ -267,7 +266,7 @@ public class GameEngine {
 
         session.addGem(gem);
 
-        emit(events, new GemSpawned(session.getId(), gem.getLocation()));
+        emit(domainEvents, new GemSpawned(session.getId(), gem.getLocation()));
     }
  
     /** A cell is free when neither the hero, an enemy nor a gem is on it. */
@@ -296,9 +295,11 @@ public class GameEngine {
     }
  
     /** Records an event in the turn's list and delivers it to the listeners. */
-    private void emit(List<Event> events, Event event) {
-        events.add(event);
+    private void emit(List<DomainEvent> domainEvents, DomainEvent domainEvent) {
+        domainEvents.add(domainEvent);
 
-        publisher.publish(event);
+        for (EventPublisher publisher : this.publishers) {
+            publisher.publish(domainEvent);
+        }
     }
 }
