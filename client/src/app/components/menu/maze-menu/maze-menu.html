@@ -13,11 +13,18 @@
     }
 
     <ng-container panel-footer>
-        <app-button-primary label="Back" routerLink="/" size="sm"/>
+        <app-button-primary label="Back" appBack="/" size="sm"/>
         
         <div class="action-buttons">
             <app-button-primary (click)="$event.stopPropagation(); deleteMaze(selectedMaze())" [disable]="(selectedMaze() == null)" label="Delete" size="sm"/>
-            <app-button-primary (click)="$event.stopPropagation()" [disable]="(selectedMaze() == null)" label="Play Selected" size="lg"/>
+
+            <app-button-primary  label="Create from Template" size="lg"
+                (click)="$event.stopPropagation()" 
+                [disable]="(selectedMaze() == null)"
+                [routerLink]="['/new-game']"
+                [state]="{ template: selectedMaze() ?? undefined}"
+ 
+            />
         </div>
     </ng-container>
 </app-menu-panel>

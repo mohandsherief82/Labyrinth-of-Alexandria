@@ -1,5 +1,5 @@
 import { Component, input, signal } from "@angular/core";
-import { MazeSummaryDto } from "../../../../models/maze-summary";
+import { MazeSummaryDto } from "../../../../models/maze";
 
 @Component({
     imports: [],

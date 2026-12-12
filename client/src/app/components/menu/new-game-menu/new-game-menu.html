@@ -4,11 +4,15 @@
         <div class="left">
             <div class="field">
                 <span class="label">Maze Name</span>
-                <input type="text" [(ngModel)]="playerName" name="playerName" />
+                <input type="text" [(ngModel)]="mazeId" name="playerName" [disabled] = "template() != undefined"/>
             </div>
+
             <div class="field">
                 <span class="label">Seed <span class="hint">(Leave empty for random)</span></span>
-                <input type="text" [(ngModel)]="seed" name="seed" placeholder="Random seed..." />
+                <input type="text" [(ngModel)]="seed" name="seed"
+                    [disabled] = "template() != undefined";
+                    [placeholder]="template()? `Using ${template()?.id}'s seed` : 'Random seed..'"; 
+                />
             </div>
         </div>
         
@@ -27,19 +31,40 @@
         </div>
     </div>
 
-    <div class="field">
-        <span class="label">Dimensions</span>
-        <div class="dimensions">
-            <input type="text" [(ngModel)]="width" />
-            <span> X </span>
-            <input type="text" [(ngModel)]="height" />
+    <div class="field-row">
+        <div class="field">
+            <span class="label">Dimensions</span>
+            <div class="dimensions">
+                <input type="text" [(ngModel)]="width" [disabled] = "template()!=undefined"/>
+                <span> X </span>
+                <input type="text" [(ngModel)]="height" 
+                    [disabled] = "template()!=undefined"
+                />
+            </div>
         </div>
+
+        <div class="field">
+            <span class="label">Template</span>
+            <div class="template">
+                <input type="text" disabled 
+                    placeholder="Load a template instead"
+                    [value]="template()? `Template Loaded: ${template()?.id}` : ''"
+                />
+                <button (click)="templateBtn()" >
+                    {{template()? '-': '+'}}
+                </button>
+            </div>
+        </div>        
     </div>
 
-    
     <ng-container panel-footer>
-        <app-button-primary label="Back" routerLink="/" size="sm"/>
-        <app-button-primary label="Create New Game" (click)="createMaze()" size="lg"/>
+        <app-button-primary label="Back" appBack="/" size="sm"/>
+        <div class="action-buttons">
+            <app-button-primary label="Save Template" (click)="saveTemplate()" size="md" [disable] = "template() != undefined" />
+            
+            <app-button-primary label="Start New Game" (click)="startGame()" size="lg"/>
+        </div>
     </ng-container>
+
 </app-menu-panel>
     
