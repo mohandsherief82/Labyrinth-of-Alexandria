@@ -103,7 +103,7 @@ export class Game {
                 this.isSaved.set(true);
             },
             error: (err) => {
-                console.error("Couldn't Restart Game", err);
+                console.error("Couldn't Save Game", err);
                 this.buttonTextChange(this.saveGameText, "Couldn't Save Session!", 'Save Session')
             }
         });
