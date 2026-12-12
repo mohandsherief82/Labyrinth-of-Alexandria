@@ -1,0 +1,36 @@
+<app-menu-panel menuTitle="Load Game" (click)="selectedGame.set(null)">
+
+    @for (item of games(); track item.id) {
+        <app-menu-card
+            [class.selected]="selectedGame()?.id === item.id"
+            (click)="$event.stopPropagation(); selectedGame.set(item);"
+        > 
+            <div class="left">
+                <span class="top"> 
+                    {{ item.savedAt.toDateString() }} • {{ item.savedAt.toLocaleTimeString() }}
+                </span> 
+                <span> {{timeAgo(item.savedAt)}}</span>
+            </div>
+            <span [title]="item.id"> #{{ item.id.slice(1,6) }}</span>  
+
+        </app-menu-card>
+    } @empty {
+        <div class="empty-state">
+            <span>No Saved Sessions Found</span>
+        </div>
+    }
+
+    <ng-container panel-footer>
+        <app-button-primary label="Back" appBack="/" size="sm"/>
+        
+        <div class="action-buttons">
+            <app-button-primary (click)="$event.stopPropagation(); deleteGame(selectedGame())" [disable]="(selectedGame() == null)" label="Delete" size="sm"/>
+
+            <app-button-primary  label="Load selected Game" size="lg"
+                (click)="$event.stopPropagation()" 
+                [disable]="(selectedGame() == null)"
+                [routerLink]="selectedGame() == null ? null : ['/play', selectedGame()?.id]"
+           />
+        </div>
+    </ng-container>
+</app-menu-panel>

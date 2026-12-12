@@ -1,0 +1,105 @@
+.hud {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+
+
+    user-select: none;
+}
+
+.card {
+    color: white;
+    margin: 1rem;
+    font-size: calc(var(--size) * 0.75rem);
+    color: var(--color-text-light);
+    text-shadow: 1px 1px 0 var(--color-text-shadow-dark);
+}
+
+/* left card */
+
+.card.left {
+    background-image: url("/game/hud/cards/main.png");
+    aspect-ratio: 148/90;
+    height: calc(90px * var(--size));
+    background-size: cover;
+    position: relative;
+}
+
+.card.left > .hearts {
+    display: flex;
+    position: absolute;
+    top: calc(8px * var(--size));
+    left: calc(8px * var(--size));
+    gap: calc(3px * var(--size));
+}
+
+.card.left > .hearts > img {
+    width: calc(24px * var(--size));
+}
+
+.card.left > .row {
+    display: flex;
+    position: absolute;
+    top: calc(44px * var(--size));
+    left: calc(10px * var(--size));
+    gap: calc(34px * var(--size));;
+}
+
+.card.left > .diff {
+    position: absolute;
+    top: calc(65px * var(--size));
+    left: calc(10px * var(--size));
+}
+
+.card.left img, .card.left img {
+    width: calc(15px * var(--size));
+    vertical-align: middle;
+}
+
+
+/* right card */
+
+.card.right {
+    background-image: url("/game/hud/cards/compass.png ");
+    aspect-ratio: 154/69;
+    height: calc(69px * var(--size));
+    background-size: cover;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.card.right > .left-column {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: calc(10px * var(--size));
+    left: calc(10px * var(--size));
+    gap: calc(16px * var(--size));
+}
+
+
+.card.right > .left-column img {
+    width: calc(15px * var(--size));
+    vertical-align: middle;
+}
+
+.card.right > .compass {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+    right: calc(34px * var(--size));
+    top: calc(35px * var(--size));
+
+}
+
+.card.right > .compass > * {
+    position: absolute;
+}
+
+.compass > .needle, .compass > .base {
+    height: calc(50px * var(--size));
+}

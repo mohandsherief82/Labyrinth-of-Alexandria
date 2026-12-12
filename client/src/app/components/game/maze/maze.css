@@ -1,0 +1,165 @@
+:host, .maze {
+    position: relative;
+    overflow: hidden;
+    height: calc(var(--zoom) * var(--cols));
+    width: calc(var(--zoom) * var(--cols));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    outline: calc(var(--zoom) * 0.3) solid #100c08;
+}
+
+.maze-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--render-cols), var(--zoom));
+    filter: brightness(0.8) contrast(1.08);
+}
+
+.tile > img {
+    display: block;
+    width: var(--zoom);
+    height: var(--zoom);
+
+    /* stop tiny seams between tiles from leaking the background into */
+    transform: scale(1.01);
+}
+
+.tile {
+    position: relative;
+}
+
+.tile.wall_front, .tile.wall_top {
+    z-index: 1;
+}
+
+.entity {
+    position: absolute;
+    display: block;
+    z-index: 3;
+    bottom: calc(var(--zoom)*0.25);
+}
+
+.player {
+    display: block;
+    position: absolute;
+    width: var(--zoom);
+    height: var(--zoom);
+    margin-bottom: calc(var(--zoom)*0.5);
+}
+
+
+/* DECORATIONS */
+
+
+/* moving animation and teleport opacity */
+
+.moving {
+    transition: opacity 1300ms ease;
+}
+
+.moving > .maze-grid {
+    transition: transform 130ms ease;
+
+}
+
+.moving > .player, .hop {
+    animation: hop 130ms ease;
+}
+
+@keyframes hop {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-20%); }
+}
+
+/* shadows */
+
+.tile.wall_front, .tile.wall_top {
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.8);
+}
+
+.tile.wall_front {
+    z-index: 1;
+}
+
+.tile.wall_front::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    width: 100%;
+    height: calc(var(--zoom) * 0.3);
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2), transparent);
+    pointer-events: none;
+}
+
+/* Lighting */
+
+.tile.loophole::before,
+.tile[class*="exit_"]::before,
+.glow.gem, .glow.torch {
+    content: '';
+    position: absolute;
+    inset: -40%;
+    border-radius: 50%;
+    mix-blend-mode: screen;
+    z-index: 2;
+}
+
+.tile.loophole::before {
+    background: radial-gradient(circle, rgba(128, 67, 185, 0.6) 0%, transparent 70%);
+}
+
+.tile[class*="exit_"]::before {
+    background: radial-gradient(circle, rgba(251, 146, 60, 0.5) 0%, transparent 70%);
+}
+
+.glow.gem {
+    background: radial-gradient(circle, rgba(29, 148, 132, 0.4) 0%, transparent 70%);
+}
+
+/* gem gloating */
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-2.5%); }
+}
+
+.entity.gem {
+    animation: float 1.5s infinite;
+}
+
+/* 
+different tile variants */
+
+.tile:is(.floor, .wall_top, .wall_front).var-1 > .tile_img {
+    filter: brightness(0.95);
+    filter: contrast(1.02);
+}
+
+.tile:is(.floor, .wall_top, .wall_front).var-2 > .tile_img {
+    filter: brightness(1.05);
+    transform: rotateY(180deg) scale(1.01);
+}
+
+.tile:is(.floor, .wall_top, .wall_front).var-3 > .tile_img {
+    filter: saturate(0.95);
+}
+
+.tile:is(.floor, .wall_top).var-3 > .tile_img {
+    transform: rotateZ(180deg) scale(1.01);
+}
+
+/* random decors */
+
+.decor {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.glow.torch {
+    background: radial-gradient(circle, rgba(255, 165, 60, 0.3) 0%, transparent 70%);
+}

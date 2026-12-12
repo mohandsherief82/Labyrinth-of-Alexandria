@@ -1,23 +1,46 @@
-<app-menu-panel menuTitle="All Mazes" (click)="selectedMaze.set(null)">
+<app-menu-panel menuTitle="All Templates" (click)="selectedMaze.set(null)">
 
     @for (item of mazes(); track item.id) {
-        <app-maze-card 
-            [maze]="item"
+        <app-menu-card 
             [class.selected]="selectedMaze()?.id === item.id"
             (click)="$event.stopPropagation(); selectedMaze.set(item);"
-        />
+        > 
+        
+        <div class="left">
+            <span class="id">{{ item.id }}</span>
+            <span>{{ item.width}}x{{item.height }}</span>
+        </div>
+        <div class="right">
+            <div>
+                <img src="/game/hud/icons/exit.png">
+                <span> Exits: {{ item.numExits }}</span>
+            </div>
+            <div>
+                <img src="/game/hud/icons/loophole.png">
+                <span> Loopholes: {{ item.numLoopHolePairs }}</span>
+            </div>
+        </div>    
+
+    </app-menu-card>
     } @empty {
         <div class="empty-state">
-            <span>No Mazes Found</span>
+            <span>No Maze Templates Found</span>
         </div>
     }
 
     <ng-container panel-footer>
-        <app-button-primary label="Back" routerLink="/" size="sm"/>
+        <app-button-primary label="Back" appBack="/" size="sm"/>
         
         <div class="action-buttons">
             <app-button-primary (click)="$event.stopPropagation(); deleteMaze(selectedMaze())" [disable]="(selectedMaze() == null)" label="Delete" size="sm"/>
-            <app-button-primary (click)="$event.stopPropagation()" [disable]="(selectedMaze() == null)" label="Play Selected" size="lg"/>
+
+            <app-button-primary  label="Create from Template" size="lg"
+                (click)="$event.stopPropagation()" 
+                [disable]="(selectedMaze() == null)"
+                [routerLink]="['/new-game']"
+                [state]="{ template: selectedMaze() ?? undefined}"
+ 
+            />
         </div>
     </ng-container>
 </app-menu-panel>

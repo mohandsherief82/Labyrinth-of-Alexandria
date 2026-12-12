@@ -1,0 +1,10 @@
+<div
+    #track
+    class="track"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerUp($event)">
+    <div class="fill" [style.height.%]="percentage()"></div>
+    <div class="thumb" [style.bottom.%]="percentage()"></div>
+</div>
