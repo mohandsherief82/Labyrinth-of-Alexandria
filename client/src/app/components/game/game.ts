@@ -97,6 +97,7 @@ export class Game {
         }
     }
 
+    @HostListener('window:beforeunload')
     ngOnDestroy() {
         this.gameService.deleteGame(this.gameId).subscribe();
     }

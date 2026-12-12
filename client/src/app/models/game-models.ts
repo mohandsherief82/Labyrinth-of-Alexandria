@@ -6,7 +6,18 @@ export interface HudDto {
     turnNumber: number;
     compassBearing: number;
     gemsCollected: number;
-    level: string;
+    level: Level;
+}
+
+export interface StartGameRequestDto {
+    mazeId: string,
+    level: Level,
+    seed?: number
+}
+
+export interface SavedSession {
+    id: string;
+    savedAt: Date;
 }
 
 export interface PositionDto {
@@ -18,10 +29,15 @@ export interface MoveRequestDto {
     direction: string,
 }
 
+export interface GameEventDto {
+    type: string,
+    elapsedTime: number,
+}
+
 export interface GameStateDto {
     gameId: string;
     state: string;
-    level: string;
+    level: Level;
     width: number;
     height: number;
     cells: string[][];
@@ -29,7 +45,8 @@ export interface GameStateDto {
     enemyPositions: PositionDto[];
     gemPositions: PositionDto[];
     hud: HudDto;
-    events: string[];
+    events: GameEventDto[];
+    elapsedTime: number;
 }
 
 export interface tile {

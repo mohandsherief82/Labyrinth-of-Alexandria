@@ -5,8 +5,8 @@ import { ButtonPrimary } from '../../shared/button-primary/button-primary';
 import { RouterLink } from '@angular/router';
 import { MenuPanel } from '../../shared/menu-panel/menu-panel';
 import { BackDirective } from "../../shared/back.directive";
-import { SavedSession } from '../../../models/start-game-request';
 import { MenuCard } from '../../shared/menu-card/menu-card';
+import { SavedSession } from '../../../models/game-models';
 
 @Component({
     imports: [ButtonPrimary, BackDirective, RouterLink, MenuPanel, MenuCard],
