@@ -5,3 +5,8 @@ export interface StartGameRequestDto {
   level: Level,
   seed?: number
 }
+
+export interface SavedSession {
+  id: string;
+  savedAt: Date;
+}

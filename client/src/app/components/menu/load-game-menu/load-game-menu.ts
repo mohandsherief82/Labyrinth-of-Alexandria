@@ -1,9 +1,64 @@
-import { Component } from "@angular/core";
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { GameService } from '../../../services/game.service';
+import { MazeSummaryDto } from '../../../models/maze';
+import { ButtonPrimary } from '../../shared/button-primary/button-primary';
+import { RouterLink } from '@angular/router';
+import { MenuPanel } from '../../shared/menu-panel/menu-panel';
+import { BackDirective } from "../../shared/back.directive";
+import { SavedSession } from '../../../models/start-game-request';
+import { MenuCard } from '../../shared/menu-card/menu-card';
 
 @Component({
-    imports: [],
+    imports: [ButtonPrimary, BackDirective, RouterLink, MenuPanel, MenuCard],
     selector: "app-load-game-menu",
     styleUrl: "./load-game-menu.css",
     templateUrl: "./load-game-menu.html",
 })
-export class LoadGameMenu {}
+export class LoadGameMenu {
+    private readonly gameService = inject(GameService);
+    
+    selectedGame = signal<SavedSession | null>(null);
+    games = signal<SavedSession[]>([]);
+    
+
+    constructor() {
+        this.gameService.listGames().subscribe((data) => {
+            const sessions: SavedSession[] = Object.entries(data)
+            .map(([id, savedAt]) => ({ id, savedAt: new Date(savedAt) }))
+            .sort((a, b) => +(b.savedAt.getTime() > a.savedAt.getTime()));
+
+            this.games.set(sessions);
+        });
+    }
+
+    timeAgo(date: Date): string {
+        let seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+        if (seconds < 60) return 'Just now';
+
+        let units : [string, number][] = [
+            ['year', 31536000],
+            ['month', 2592000],
+            ['day', 86400],
+            ['hour', 3600],
+            ['min', 60],
+        ];
+
+        for (let [label, secs] of units) {
+            let count = Math.floor(seconds / secs);
+            if (count >= 1) {
+                return `${count} ${label}${count > 1 ? 's' : ''} ago`;
+            }
+        }
+
+        return 'Just now';
+    }
+
+    deleteGame(game : SavedSession | null) {
+        if (game != null) {
+            this.gameService.deleteGame(game.id).subscribe();
+
+            this.games.set(this.games().filter((v) => v.id != game.id));
+            this.selectedGame.set(null);
+        }
+    }
+}

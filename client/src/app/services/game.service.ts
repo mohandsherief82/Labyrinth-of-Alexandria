@@ -10,6 +10,10 @@ export class GameService {
     private readonly url = 'http://localhost:8080/api';
 
     
+    listGames() {
+        return this.http.get<Record<string, string>>(`${this.url}/games/saved`);
+    }
+
     startGame(req: StartGameRequestDto) {
         return this.http.post<GameStateDto>(`${this.url}/games`, req);
     }

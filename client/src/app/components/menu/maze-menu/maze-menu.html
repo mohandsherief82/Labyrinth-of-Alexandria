@@ -1,11 +1,27 @@
 <app-menu-panel menuTitle="All Templates" (click)="selectedMaze.set(null)">
 
     @for (item of mazes(); track item.id) {
-        <app-maze-card 
-            [maze]="item"
+        <app-menu-card 
             [class.selected]="selectedMaze()?.id === item.id"
             (click)="$event.stopPropagation(); selectedMaze.set(item);"
-        />
+        > 
+        
+        <div class="left">
+            <span class="id">{{ item.id }}</span>
+            <span>{{ item.width}}x{{item.height }}</span>
+        </div>
+        <div class="right">
+            <div>
+                <img src="/game/hud/icons/exit.png">
+                <span> Exits: {{ item.numExits }}</span>
+            </div>
+            <div>
+                <img src="/game/hud/icons/loophole.png">
+                <span> Loopholes: {{ item.numLoopHolePairs }}</span>
+            </div>
+        </div>    
+
+    </app-menu-card>
     } @empty {
         <div class="empty-state">
             <span>No Maze Templates Found</span>

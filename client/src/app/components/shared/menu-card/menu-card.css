@@ -2,6 +2,7 @@
     display: flex;
     width: 80%;
     height: 97px;
+
     cursor: pointer;
 }
 
@@ -12,29 +13,10 @@
     background-size: contain;
 }
 
-.right, .left {
-    display: flex;
-    flex-direction: column;
-}
-
-.left > .id {
-    font-size: 1.3rem;
-}
-
-.right {
-    gap: 0.5rem;
-}
-
-.right img {
-    vertical-align: top;
-    width: 18px;
-    margin-right: 4px;
-}
-
 .card-content {
     flex: 1;
     height: 100%;
-    background: url('/menus/maze_card/middle_unselected.png') repeat-x center;
+    background: url('/menus/maze_card/middle_unselected.png ') repeat-x center;
     background-size: contain;
 
     display: flex;
@@ -46,21 +28,19 @@
     font-weight: bold;
 }
 
-
-
 .cap-right {
     width: 35px;
     height: 100%;
-    background: url('/menus/maze_card/right_unselected.png') no-repeat right center;
+    background: url('/menus/maze_card/right_unselected.png ') no-repeat right center;
     background-size: contain;
 }
 
 :host(.selected) .cap-left {
-    background-image: url('/menus/maze_card/left_selected.png');
+    background-image: url('/menus/maze_card/left_selected.png ');
 }
 :host(.selected) .card-content {
-    background-image: url('/menus/maze_card/middle_selected.png');
+    background-image: url('/menus/maze_card/middle_selected.png ');
 }
 :host(.selected) .cap-right {
-    background-image: url('/menus/maze_card/right_selected.png');
+    background-image: url('/menus/maze_card/right_selected.png ');
 }
