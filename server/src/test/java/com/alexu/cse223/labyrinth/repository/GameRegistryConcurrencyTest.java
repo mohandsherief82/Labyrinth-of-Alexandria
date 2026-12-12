@@ -17,13 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Covers the singleton thread-safety requirement called out explicitly in the
- * project spec ("a favorite Q&A question"). {@link GameRegisteryTest}
- * (note: existing class is named GameRegistryTest) only proves that
- * {@code getInstance()} returns the same reference when called sequentially
- * from a single thread via {@code assertSame}; it never exercises contention.
- * This class forces many threads to race the first call to
- * {@code InMemoryGameRepository.getInstance()} and asserts exactly one
- * instance is ever constructed and handed out.
+ * project spec.
  *
  * NOTE: because the JVM only has one classloader per test run and the
  * singleton, once initialized, stays initialized for the rest of the suite,

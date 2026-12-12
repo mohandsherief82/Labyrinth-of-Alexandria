@@ -48,6 +48,10 @@ public class GameEngine {
      * @throws NullPointerException if the publisher is {@code null}
      */
     public GameEngine(EventPublisher publisher) {
+        if (publisher == null) {
+            throw new NullPointerException("Missing publishers");
+        }
+
         this.publisher = publisher;
     }
  

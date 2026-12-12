@@ -574,4 +574,8 @@ public class GameFacade {
                 elapsedTime
         );
     }
+
+    protected GameSession getGameSession(String id) {
+        return this.registry.getSession(id);
+    }
 }

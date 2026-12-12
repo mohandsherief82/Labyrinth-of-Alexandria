@@ -9,7 +9,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /**
  * The subject side of the Observer pattern. One publisher serves every game, so every
  * listener receives the events of all games and must filter by
- * {@link DomainEvent#getGameId()}. Adding a new kind of listener needs no change to
+ * {@link DomainEvent#gameId}. Adding a new kind of listener needs no change to
  * the engine.
  */
 public class EventPublisher {
