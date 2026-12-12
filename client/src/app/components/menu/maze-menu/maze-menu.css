@@ -1,0 +1,24 @@
+.empty-state {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    height: 100%;
+    color: var(--color-gold-dim);
+
+    font-weight: bold;
+    
+    letter-spacing: 1.5px;
+    user-select: none;
+    text-shadow: 0px 1px 0 var(--color-text-shadow-dark);
+}
+
+:host ::ng-deep .panel-body > * {
+    margin-inline: auto;
+    flex-shrink: 0;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}

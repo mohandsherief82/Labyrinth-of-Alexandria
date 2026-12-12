@@ -1,0 +1,45 @@
+<app-menu-panel menuTitle="New Game">
+
+    <div class="field-row">
+        <div class="left">
+            <div class="field">
+                <span class="label">Maze Name</span>
+                <input type="text" [(ngModel)]="playerName" name="playerName" />
+            </div>
+            <div class="field">
+                <span class="label">Seed <span class="hint">(Leave empty for random)</span></span>
+                <input type="text" [(ngModel)]="seed" name="seed" placeholder="Random seed..." />
+            </div>
+        </div>
+        
+        <div class="right field">
+            <span class="label">Difficulty</span>
+            <div class="difficulty-select">
+                @for (lvl of levels; track lvl) {
+                    <label class="diff-btn">
+                        <input type="radio" name="level" [value]="lvl" [(ngModel)]="level" />
+                        <span class="type" [style.color]="levelsHints[$index].titleColor">{{ lvl }}</span>
+                        <img [src]="'/game/enemy/' + lvl.toLowerCase() + '.png'">
+                        <span class="hint">{{ levelsHints[$index].description }}</span>
+                    </label>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="field">
+        <span class="label">Dimensions</span>
+        <div class="dimensions">
+            <input type="text" [(ngModel)]="width" />
+            <span> X </span>
+            <input type="text" [(ngModel)]="height" />
+        </div>
+    </div>
+
+    
+    <ng-container panel-footer>
+        <app-button-primary label="Back" routerLink="/" size="sm"/>
+        <app-button-primary label="Create New Game" (click)="createMaze()" size="lg"/>
+    </ng-container>
+</app-menu-panel>
+    

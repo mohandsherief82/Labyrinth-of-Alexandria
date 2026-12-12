@@ -1,0 +1,6 @@
+:host {
+    background: var(--color-bg-dark);
+    
+    width: 100%;
+    height: 100%;
+}
