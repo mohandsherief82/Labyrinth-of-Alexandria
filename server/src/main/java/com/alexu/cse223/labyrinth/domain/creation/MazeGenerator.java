@@ -6,8 +6,10 @@ import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
 import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Queue;
 
 /**
  * Generates deterministic solvable mazes using randomized DFS and a RandomSource.
@@ -48,17 +50,18 @@ public class MazeGenerator {
      */
     public Maze generate(long seed, int width, int height) {
         MazeBuilder builder = new MazeBuilder().setDimensions(width, height);
-        MazeSize size = MazeSize.fromDimensions(width, height); // size to determine number of wells,loopholes,exits
+        MazeSize size = MazeSize.fromDimensions(width, height); // size to determine number of wells,loopholes
 
         RandomSource seeded = new SeededRandomSource(seed);
         boolean[][] walkable = new boolean[width][height];
 
         makePath(1, 1, width, height, walkable, seeded);
 
+        connectEvenEdges(width, height, walkable);
+
         List<Position> openBorder = findBorderGates(width, height, walkable);   //find border to place exit and enterance
 
         Position entrance = pickEntrance(openBorder, seeded);
-        List<Position> exits = pickFarthestExits(openBorder, entrance, size.getExitCount());
 
         List<Position> openFloors = new ArrayList<>();
 
@@ -68,7 +71,6 @@ public class MazeGenerator {
                 Cell cell;
 
                 if (pos.equals(entrance)) { cell = new Entrance(pos); }
-                else if (exits.contains(pos)) { cell = new Exit(pos); }
 
                 else if (walkable[x][y]) {
                     cell = new Floor(pos);
@@ -83,7 +85,14 @@ public class MazeGenerator {
 
         placeWellsAndLoopholes(builder, openFloors, size, seeded);
 
-        builder.connectEnemyRegions();      // break walls so enemy can reach any cell
+        // Connect enemy regions before choosing the exit
+        // This can break walls and create new, shorter paths through the maze
+        builder.connectEnemyRegions();
+
+        // BFS now uses the updated maze so it measures distances after wall breaking
+        Position exit = pickFarthestExit(openBorder, entrance, builder);
+
+        builder.setCell(new Exit(exit));
 
         return builder.build();
     }
@@ -103,6 +112,27 @@ public class MazeGenerator {
             if (insideGrid && !walkable[nx][ny]) {          // no loops are allowed so no 2 paths join (before breaking walls)
                 walkable[x + dir.dx()][y + dir.dy()] = true;    // the cell between them
                 makePath(nx, ny, width, height, walkable, seeded);
+            }
+        }
+    }
+
+    /*
+     * Connects the last row when a dimension is even.
+     *
+     * The DFS moves between cells two steps apart starting at coordinate 1
+     * therefore with an even dimension the last row is skipped
+     * so connecting its odd positions keeps those edges reachable
+     */
+    private void connectEvenEdges(int width, int height, boolean[][] walkable) {
+        if (height % 2 == 0) {
+            for (int x = 1; x < width - 1; x += 2) {
+                walkable[x][height - 2] = true;
+            }
+        }
+
+        if (width % 2 == 0) {
+            for (int y = 1; y < height - 1; y += 2) {
+                walkable[width - 2][y] = true;
             }
         }
     }
@@ -147,40 +177,75 @@ public class MazeGenerator {
         return openBorder.get(seeded.nextInt(openBorder.size()));
     }
 
-    private List<Position> pickFarthestExits(List<Position> openBorder, Position entrance, int exitCount) {
+    private Position pickFarthestExit(
+            List<Position> openBorder, Position entrance, MazeBuilder builder) {
+
+        int width = builder.getWidth();
+        int height = builder.getHeight();
+
+        int[][] distances = new int[width][height];
+
+        // -1 means that BFS has not visited this position yet.
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                distances[x][y] = -1;
+            }
+        }
+
+        Queue<Position> queue = new ArrayDeque<>();
+        queue.add(entrance);
+        distances[entrance.getX()][entrance.getY()] = 0;
+
+        // BFS calculates the shortest actual path from the entrance.
+        // It uses the builder after connectEnemyRegions() has broken walls
+        while (!queue.isEmpty()) {
+            Position current = queue.remove();
+
+            for (Direction direction : Direction.values()) {
+                Position next = current.neighbor(direction);
+
+                int x = next.getX();
+                int y = next.getY();
+
+                if (x < 0 || x >= width || y < 0 || y >= height) {
+                    continue;
+                }
+
+                if (distances[x][y] != -1) {
+                    continue;
+                }
+
+                if (!builder.isWalkable(next) && !openBorder.contains(next)) {
+                    continue;
+                }
+
+                distances[x][y] = distances[current.getX()][current.getY()] + 1;
+                queue.add(next);
+            }
+        }
+
         Position farthest = null;
-        Position secondFarthest = null;
-
         int maxDist = -1;
-        int secondMaxDist = -1;
 
+        // Select the reachable border gate with the greatest actual path distance
         for (Position pos : openBorder) {
             if (pos.equals(entrance)) {
                 continue;
             }
 
-            int dist = entrance.getManhattanDistance(pos);
+            int dist = distances[pos.getX()][pos.getY()];
 
             if (dist > maxDist) {
-                secondFarthest = farthest;
-                secondMaxDist = maxDist;
                 farthest = pos;
                 maxDist = dist;
             }
-            else if (dist > secondMaxDist) {
-                secondFarthest = pos;
-                secondMaxDist = dist;
-            }
         }
 
-        List<Position> exits = new ArrayList<>();
-        exits.add(farthest);
-
-        if (exitCount == 2) {
-            exits.add(secondFarthest);
+        if (farthest == null) {
+            throw new IllegalStateException("No reachable exit position found");
         }
 
-        return exits;
+        return farthest;
     }
 
     /**

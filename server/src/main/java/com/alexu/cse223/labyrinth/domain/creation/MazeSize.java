@@ -5,21 +5,19 @@ package com.alexu.cse223.labyrinth.domain.creation;
  */
 public enum MazeSize{
 
-    SMALL(1, 1, 1),         // 8x8 - 13x13
-    MEDIUM(2, 2, 1),        // 14x14 - 27x27
-    LARGE(3, 3, 2);         // 28x28 - 40x40
+    SMALL(1, 1),         // 8x8 - 13x13
+    MEDIUM(2, 2),        // 14x14 - 27x27
+    LARGE(3, 3);         // 28x28 - 40x40
 
     private static final int SMALL_MAX_AREA = 13 * 13;
     private static final int MEDIUM_MAX_AREA = 27 * 27;
 
     private final int wellCount;
     private final int loopholePairs;
-    private final int exitCount;
 
-    MazeSize(int wellCount, int loopholePairs, int exitCount){
+    MazeSize(int wellCount, int loopholePairs){
         this.wellCount = wellCount;
         this.loopholePairs = loopholePairs;
-        this.exitCount = exitCount;
     }
 
     /**
@@ -38,15 +36,6 @@ public enum MazeSize{
      */
     public int getLoopholePairs(){
         return loopholePairs;
-    }
-
-    /**
-     * Returns how many exits a maze of this size gets.
-     *
-     * @return the number of exits to place
-     */
-    public int getExitCount(){
-        return exitCount;
     }
 
     /**

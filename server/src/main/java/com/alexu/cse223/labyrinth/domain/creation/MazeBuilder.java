@@ -101,6 +101,26 @@ public class MazeBuilder {
         }
     }
 
+
+    public int getWidth() {
+        return width;
+    }
+
+    public int getHeight() {
+        return height;
+    }
+
+    /**
+     * Checks whether the cell at the given position is walkable.
+     *
+     * @param pos the position to check
+     * @return true if the cell is walkable
+     */
+    public boolean isWalkable(Position pos) {
+        return isInside(pos.getX(), pos.getY())
+                && cells[pos.getX()][pos.getY()].isWalkable();
+    }
+
     /**
      * Validates all maze rules and constructs the maze.
      *
@@ -108,6 +128,14 @@ public class MazeBuilder {
      * @throws IllegalStateException if entrance/exit rules or reachability fail
      */
     public Maze build() {
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                if (cells[x][y] == null) {
+                    throw new IllegalStateException("Missing cell at " + new Position(x, y));
+                }
+            }
+        }
+
         Position entrance = findEntrance();
         List<Position> exits = checkExits(entrance);
 
