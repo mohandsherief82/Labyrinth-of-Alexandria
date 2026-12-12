@@ -8,7 +8,7 @@
 
     <app-esc 
         [style.display]="(esc() && (gameState()?.state == 'IN_PROGRESS'))? 'block': 'none'"
-        [(zoom)]="zoomLevel" [(fog)]="fogRadius" [(esc)]="esc" 
+        [(zoom)]="zoomLevel" [(fog)]="fogRadius" [(esc)]="esc" (restart)="restart()" (save)="save()" [(saveGameText)]="saveGameText"
     />
 
     <app-end-game

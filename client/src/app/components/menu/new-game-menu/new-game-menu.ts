@@ -5,11 +5,11 @@ import { Router, RouterLink } from "@angular/router";
 import { FormsModule } from "@angular/forms";
 import { Level, LEVEL_HINTS } from "../../../models/level.enum";
 import { GameService } from "../../../services/game.service";
-import { StartGameRequestDto } from "../../../models/start-game-request";
 import { MenuPanel } from "../../shared/menu-panel/menu-panel";
 import { BackDirective } from "../../shared/back.directive";
 import { MAZE_LIMITS, MazeSummaryDto, MazeTemplateRequest } from "../../../models/maze";
 import { timeout } from "rxjs";
+import { StartGameRequestDto } from "../../../models/game-models";
 
 @Component({
     imports: [ButtonPrimary, BackDirective, FormsModule, MenuPanel],
@@ -74,7 +74,7 @@ export class NewGameMenu {
     startGame() {
         this.gameService.startGame(this.gameReq()).subscribe({
             next: (data) => {
-                this.router.navigate([`/play/${data.gameId}`]);
+                this.router.navigate([`/play/${data.gameId}`], {state: {isNew: true}} );
             },
 
             error: () => {

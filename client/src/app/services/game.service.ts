@@ -1,8 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { MazeSummaryDto, MazeTemplateRequest } from '../models/maze';
-import { StartGameRequestDto } from '../models/start-game-request';
-import { GameStateDto, MoveRequestDto } from '../models/game-models';
+import { GameStateDto, MoveRequestDto, StartGameRequestDto } from '../models/game-models';
 
 @Injectable({ providedIn: 'root' })
 export class GameService {
@@ -13,13 +12,38 @@ export class GameService {
     listGames() {
         return this.http.get<Record<string, string>>(`${this.url}/games/saved`);
     }
+    
+    deleteGame(id: string) {
+        return this.http.delete(`${this.url}/games/${id}`);
+    }
+
+    saveGame(id: string) {
+        return this.http.post(`${this.url}/games/${id}/save`, null);
+    }
+    
+
+    
+    listMazes() {
+        return this.http.get<MazeSummaryDto[]>(`${this.url}/mazes`);
+    }
+    
+    saveTemplate(req: MazeTemplateRequest) {
+        return this.http.post(`${this.url}/mazes/templates`, req);
+    }
+    
+    deleteTemplate(id: string) {
+        return this.http.delete(`${this.url}/mazes/templates/${id}`);
+    }
+    
+    
+    
 
     startGame(req: StartGameRequestDto) {
         return this.http.post<GameStateDto>(`${this.url}/games`, req);
     }
     
-    deleteGame(id: string) {
-        return this.http.delete(`${this.url}/games/${id}`);
+    restartGame(id: string) {
+        return this.http.post<GameStateDto>(`${this.url}/games/${id}/restart`, null);
     }
     
     getGame(id: string) {
@@ -28,17 +52,5 @@ export class GameService {
     
     move(id: string, req: MoveRequestDto) {
         return this.http.post<GameStateDto>(`${this.url}/games/${id}/moves`, req);
-    }
-    
-    listMazes() {
-        return this.http.get<MazeSummaryDto[]>(`${this.url}/mazes`);
-    }
-
-    saveTemplate(req: MazeTemplateRequest) {
-        return this.http.post(`${this.url}/mazes/templates`, req);
-    }
-
-    deleteTemplate(id: string) {
-        return this.http.delete(`${this.url}/mazes/templates/${id} `);
     }
 }
