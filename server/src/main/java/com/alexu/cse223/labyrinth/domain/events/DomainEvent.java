@@ -7,8 +7,6 @@ import lombok.Getter;
  * Every event carries the ID of the game session it belongs to,
  * enabling observers (such as the HUD projector) to filter events
  * by game.
- *
- * @param id the unique identifier of the game session this event belongs to
  */
 @Getter
 public abstract class DomainEvent {

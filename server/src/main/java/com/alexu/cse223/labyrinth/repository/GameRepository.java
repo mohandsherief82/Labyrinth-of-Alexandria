@@ -122,4 +122,9 @@ public interface GameRepository {
      * @return the loaded maze, or {@code null} if not found
      */
     Maze getLoadedMaze(String id);
+
+    /**
+     * Adds clear memory functionality to the repository
+     */
+    void clear();
 }

@@ -1,9 +1,12 @@
 package com.alexu.cse223.labyrinth.domain.creation;
 
+import lombok.Getter;
+
 /**
  * The size classes of a generated maze and what each one contains.
  */
-public enum MazeSize{
+@Getter
+public enum MazeSize {
 
     SMALL(1, 1),         // 8x8 - 13x13
     MEDIUM(2, 2),        // 14x14 - 27x27
@@ -12,30 +15,24 @@ public enum MazeSize{
     private static final int SMALL_MAX_AREA = 13 * 13;
     private static final int MEDIUM_MAX_AREA = 27 * 27;
 
+    /**
+     * -- GETTER --
+     *  Returns how many wells a maze of this size gets.
+     *
+     * @return the number of wells to place
+     */
     private final int wellCount;
+    /**
+     * -- GETTER --
+     *  Returns how many loophole pairs a maze of this size gets.
+     *
+     * @return the number of loophole pairs to place each pair uses two cells
+     */
     private final int loopholePairs;
 
     MazeSize(int wellCount, int loopholePairs){
         this.wellCount = wellCount;
         this.loopholePairs = loopholePairs;
-    }
-
-    /**
-     * Returns how many wells a maze of this size gets.
-     *
-     * @return the number of wells to place
-     */
-    public int getWellCount(){
-        return wellCount;
-    }
-
-    /**
-     * Returns how many loophole pairs a maze of this size gets.
-     *
-     * @return the number of loophole pairs to place each pair uses two cells
-     */
-    public int getLoopholePairs(){
-        return loopholePairs;
     }
 
     /**

@@ -129,12 +129,7 @@ public class AppConfig {
      */
     @Bean
     public GameEngine gameEngine(EventPublisher publisher) {
-        List<EventPublisher> publishers = new ArrayList<>();
-        if (publisher != null) {
-            publishers.add(publisher);
-        }
-
-        return new GameEngine(publishers);
+        return new GameEngine(publisher);
     }
 
     /**

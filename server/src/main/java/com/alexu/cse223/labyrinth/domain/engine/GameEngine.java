@@ -38,7 +38,7 @@ import com.alexu.cse223.labyrinth.domain.model.cells.Cell;
  */
 public class GameEngine {
  
-    private final List<EventPublisher> publishers;
+    private final EventPublisher publisher;
  
     /**
      * Creates an engine that announces every event to the given publisher. The
@@ -47,8 +47,8 @@ public class GameEngine {
      *
      * @throws NullPointerException if the publisher is {@code null}
      */
-    public GameEngine(List<EventPublisher> publishers) {
-        this.publishers = publishers;
+    public GameEngine(EventPublisher publisher) {
+        this.publisher = publisher;
     }
  
     /**
@@ -298,8 +298,6 @@ public class GameEngine {
     private void emit(List<DomainEvent> domainEvents, DomainEvent domainEvent) {
         domainEvents.add(domainEvent);
 
-        for (EventPublisher publisher : this.publishers) {
-            publisher.publish(domainEvent);
-        }
+        publisher.publish(domainEvent);
     }
 }
