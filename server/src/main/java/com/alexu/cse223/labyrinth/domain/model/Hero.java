@@ -1,7 +1,6 @@
 package com.alexu.cse223.labyrinth.domain.model;
 
 import com.alexu.cse223.labyrinth.domain.model.cells.Cell;
-import com.alexu.cse223.labyrinth.domain.model.cells.Exit;
 import lombok.Getter;
 
 import java.util.Objects;

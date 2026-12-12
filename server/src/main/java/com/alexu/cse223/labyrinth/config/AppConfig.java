@@ -5,7 +5,6 @@ import com.alexu.cse223.labyrinth.domain.creation.ConcreteLevelRegistry;
 import com.alexu.cse223.labyrinth.domain.creation.MazeGenerator;
 import com.alexu.cse223.labyrinth.domain.creation.factories.EasyLevelFactory;
 import com.alexu.cse223.labyrinth.domain.creation.factories.HardLevelFactory;
-import com.alexu.cse223.labyrinth.domain.creation.factories.LevelContentFactory;
 import com.alexu.cse223.labyrinth.domain.creation.factories.MediumLevelFactory;
 import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
 import com.alexu.cse223.labyrinth.domain.events.EventPublisher;

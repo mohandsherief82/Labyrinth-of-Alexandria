@@ -89,7 +89,6 @@ class LevelContentFactoryTest {
         medium.setMaze(maze);
         hard.setMaze(maze);
 
-        Position pos = new Position(0, 0);
         Enemy e1 = easy.createEnemy();
         Enemy e2 = medium.createEnemy();
         Enemy e3 = hard.createEnemy();

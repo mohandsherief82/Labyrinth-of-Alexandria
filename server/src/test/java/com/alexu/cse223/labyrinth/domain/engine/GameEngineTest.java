@@ -2,7 +2,6 @@
 package com.alexu.cse223.labyrinth.domain.engine;
 
 import com.alexu.cse223.labyrinth.domain.creation.factories.LevelContentFactory;
-import com.alexu.cse223.labyrinth.domain.model.GameSession;
 import com.alexu.cse223.labyrinth.domain.events.*;
 import com.alexu.cse223.labyrinth.domain.model.*;
 import com.alexu.cse223.labyrinth.domain.model.cells.*;
@@ -50,6 +49,7 @@ class GameEngineTest {
             Position p = call.getArgument(0);
             return p.getX() >= 0 && p.getY() >= 0 && p.getX() < 5 && p.getY() < 5;
         });
+        when(maze.allowsEnemy(any(Position.class))).thenReturn(true);
         when(maze.getCell(any(Position.class))).thenAnswer(call -> new Floor(call.getArgument(0)));
 
         return new GameSession(maze, Level.EASY, random, new Hero(lives, start), maxGems, gemRate,

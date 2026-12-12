@@ -7,7 +7,6 @@ import com.alexu.cse223.labyrinth.domain.creation.MazeGenerator;
 import com.alexu.cse223.labyrinth.domain.creation.ConcreteLevelRegistry;
 import com.alexu.cse223.labyrinth.domain.creation.factories.EasyLevelFactory;
 import com.alexu.cse223.labyrinth.domain.creation.factories.HardLevelFactory;
-import com.alexu.cse223.labyrinth.domain.creation.factories.LevelContentFactory;
 import com.alexu.cse223.labyrinth.domain.creation.factories.MediumLevelFactory;
 import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
 import com.alexu.cse223.labyrinth.domain.events.EventPublisher;
@@ -15,6 +14,7 @@ import com.alexu.cse223.labyrinth.domain.model.Enemy;
 import com.alexu.cse223.labyrinth.domain.model.GameSession;
 import com.alexu.cse223.labyrinth.domain.model.Hero;
 import com.alexu.cse223.labyrinth.domain.model.Level;
+import com.alexu.cse223.labyrinth.domain.model.Direction;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
@@ -28,7 +28,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
+import org.junit.jupiter.api.io.TempDir;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +41,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * {@link GameFacade} creates its own dependencies internally.
  */
 class GameControllerTest {
+
+    @TempDir
+    Path tempDir;
 
     private GameFacade newFacade(long seed) {
         GameRegistry registry = GameRegistry.getInstance();
@@ -53,11 +57,34 @@ class GameControllerTest {
         levelRegistry.register(Level.MEDIUM, new MediumLevelFactory(randomizer.nextLong()));
         levelRegistry.register(Level.HARD, new HardLevelFactory(randomizer.nextLong()));
 
-        return new GameFacade(registry, levelRegistry, eventPublisher, engine, mazeGenerator, seed);
+        return new GameFacade(registry, levelRegistry, eventPublisher, engine, mazeGenerator, seed, tempDir);
+    }
+
+    private String findValidDirection(GameStateDto session) {
+        int x = session.heroPosition().x();
+        int y = session.heroPosition().y();
+
+        for (Direction direction : Direction.values()) {
+            int nextX = x + direction.dx();
+            int nextY = y + direction.dy();
+
+            if (nextX >= 0 && nextX < session.width()
+                    && nextY >= 0 && nextY < session.height()
+                    && !session.cells()[nextY][nextX].equals("WALL")) {
+                return direction.name();
+            }
+        }
+
+        throw new IllegalStateException("No valid move from the entrance");
     }
 
     private GameController newController(long seed) {
-        return new GameController(newFacade(seed));
+        GameRegistry.getInstance().clear();
+
+        GameFacade facade = newFacade(seed);
+        facade.saveMazeTemplate("maze-1", seed, 12, 12);
+
+        return new GameController(facade);
     }
 
     @Test
@@ -141,7 +168,7 @@ class GameControllerTest {
         GameStateDto session = controller.startGame(request).getBody();
         String id = session.gameId();
 
-        MoveRequestDto moveRequest = new MoveRequestDto("RIGHT");
+        MoveRequestDto moveRequest = new MoveRequestDto(findValidDirection(session));
         ResponseEntity<GameStateDto> response = controller.move(id, moveRequest);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());

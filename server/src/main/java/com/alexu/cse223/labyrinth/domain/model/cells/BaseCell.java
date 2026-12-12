@@ -1,7 +1,6 @@
 package com.alexu.cse223.labyrinth.domain.model.cells;
 
 import com.alexu.cse223.labyrinth.domain.model.Position;
-import com.alexu.cse223.labyrinth.domain.model.Hero;
 
 /**
  * Shared behaviour of all cells: stores the position and, by default, lets both

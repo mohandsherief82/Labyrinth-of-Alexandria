@@ -1,3 +1,4 @@
+
 package com.alexu.cse223.labyrinth.domain.model;
 
 import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementStrategy;
@@ -23,8 +24,8 @@ class EnemyTest {
     private EnemyMovementStrategy strategy;
 
     @Test
-    @DisplayName("move() updates enemy position to the position returned by the strategy")
-    void move_updatesPositionFromStrategyNextMove() {
+    @DisplayName("nextMove() delegates to the strategy and returns its next position")
+    void testNextMoveDelegatesToStrategy() {
         Position startPos = new Position(1, 1);
         Position heroPos = new Position(3, 1);
         Position nextPos = new Position(2, 1);
@@ -32,23 +33,38 @@ class EnemyTest {
         Enemy enemy = new Enemy(startPos, strategy);
         when(strategy.nextMove(startPos, mazeReader, heroPos)).thenReturn(nextPos);
 
-        enemy.move(mazeReader, heroPos);
+        Position result = enemy.nextMove(mazeReader, heroPos);
 
-        assertEquals(nextPos, enemy.getPosition());
+        assertEquals(nextPos, result);
+        assertEquals(startPos, enemy.getPosition());
         verify(strategy).nextMove(startPos, mazeReader, heroPos);
-        verifyNoMoreInteractions(strategy);
     }
 
     @Test
-    @DisplayName("move() still delegates to the strategy when hero position is null")
-    void move_allowsNullHeroPosition() {
+    @DisplayName("move() updates the enemy position")
+    void testMoveUpdatesPosition() {
+        Position startPos = new Position(1, 1);
+        Position nextPos = new Position(2, 1);
+
+        Enemy enemy = new Enemy(startPos, strategy);
+
+        enemy.move(nextPos);
+
+        assertEquals(nextPos, enemy.getPosition());
+        verifyNoInteractions(strategy);
+    }
+
+    @Test
+    @DisplayName("nextMove() still delegates to the strategy when hero position is null")
+    void testNextMoveAllowsNullHeroPosition() {
         Position startPos = new Position(0, 0);
 
         Enemy enemy = new Enemy(startPos, strategy);
         when(strategy.nextMove(startPos, mazeReader, null)).thenReturn(startPos);
 
-        enemy.move(mazeReader, null);
+        Position result = enemy.nextMove(mazeReader, null);
 
+        assertEquals(startPos, result);
         assertEquals(startPos, enemy.getPosition());
         verify(strategy).nextMove(startPos, mazeReader, null);
     }

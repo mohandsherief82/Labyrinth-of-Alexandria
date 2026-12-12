@@ -1,6 +1,5 @@
 package com.alexu.cse223.labyrinth.domain.model;
 
-import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.cells.*;
 import java.util.List;
 import java.util.Map;
@@ -70,15 +69,15 @@ class MazeTest {
     }
 
     @Test
-    @DisplayName("isWalkable is true on floor and entrance, false on walls and outside the grid")
-    void testIsWalkable() {
+    @DisplayName("allowsEnemy returns true on floor and entrance, false on walls and outside the grid")
+    void testAllowsEnemy() {
         Maze maze = buildMaze();
 
-        assertTrue(maze.isWalkable(new Position(3, 3)));    //floor
-        assertTrue(maze.isWalkable(entrance));
+        assertTrue(maze.allowsEnemy(new Position(3, 3)));    //floor
+        assertTrue(maze.allowsEnemy(entrance));
 
-        assertFalse(maze.isWalkable(new Position(0, 0)));   //wall
-        assertThrows(IllegalArgumentException.class, () -> maze.isWalkable(new Position(-1, 0)));     //outside
+        assertFalse(maze.allowsEnemy(new Position(0, 0)));   //wall
+        assertFalse(maze.allowsEnemy(new Position(-1, 0)));     //outside
     }
 
     @Test
