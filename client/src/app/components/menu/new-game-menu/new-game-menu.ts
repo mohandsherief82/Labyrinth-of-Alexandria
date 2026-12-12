@@ -74,7 +74,7 @@ export class NewGameMenu {
     startGame() {
         this.gameService.startGame(this.gameReq()).subscribe({
             next: (data) => {
-                this.router.navigate([`/play/${data.gameId}`]);
+                this.router.navigate([`/play/${data.gameId}`], {state: {isNew: true}} );
             },
 
             error: () => {

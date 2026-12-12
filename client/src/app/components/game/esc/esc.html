@@ -11,9 +11,9 @@
 
     <div class="buttons">
         <app-button-primary label="Back to Game" size="lg" (click)="esc.set(0)" />
-        <app-button-primary label="Restart Game" size="lg"/>
-        <app-button-primary label="Save Session" size="lg"/>
-        <app-button-primary label="Exit to Main Menu" routerLink="/"  size="lg"/>
+        <app-button-primary label="Restart Game" (click)="restart.emit()" size="lg"/>
+        <app-button-primary [label]="saveGameText()" (click)="save.emit();" size="lg"/>
+        <app-button-primary label="Exit to Main Menu" routerLink="/" size="lg"/>
     </div>
 
 
