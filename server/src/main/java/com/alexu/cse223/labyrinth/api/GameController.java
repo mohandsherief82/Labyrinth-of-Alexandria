@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * REST controller exposing the game API under {@code /api}. Delegates all operations to {@link GameFacade}
@@ -160,19 +161,21 @@ public class GameController {
      * @return HTTP {@code 200 OK} with {@code true} if saved, {@code false} if session not found
      */
     @PostMapping("/games/{id}/save")
-    public ResponseEntity<Boolean> saveSession(@PathVariable String id) {
-        boolean saved = gameFacade.saveSession(id);
+    public ResponseEntity<Boolean> saveSession(@PathVariable String id,
+                                               @RequestBody SaveGameRequest request) {
+        Objects.requireNonNull(request, "request must not be null");
+        boolean saved = gameFacade.saveSession(id, request.saveName());
         return ResponseEntity.ok(saved);
     }
 
     /**
-     * Returns the ids of all saved game sessions along with their last saved time.
+     * Returns all saved game sessions along with their last saved time.
      *
-     * @return HTTP {@code 200 OK} with a map of session id to last saved timestamp
+     * @return HTTP {@code 200 OK} with a map of save name to saved session info
      */
     @GetMapping("/games/saved")
-    public ResponseEntity<Map<String, java.time.Instant>> getSavedSessions() {
-        Map<String, java.time.Instant> saved = gameFacade.getSavedSessions();
+    public ResponseEntity<Map<String, GameFacade.SavedSessionInfo>> getSavedSessions() {
+        Map<String, GameFacade.SavedSessionInfo> saved = gameFacade.getSavedSessions();
         return ResponseEntity.ok(saved);
     }
 

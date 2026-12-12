@@ -27,7 +27,8 @@ import com.alexu.cse223.labyrinth.domain.model.cells.Entrance;
 import com.alexu.cse223.labyrinth.domain.model.cells.Exit;
 import com.alexu.cse223.labyrinth.domain.model.cells.Floor;
 import com.alexu.cse223.labyrinth.domain.model.cells.Well;
-import com.alexu.cse223.labyrinth.repository.GameRegistry;
+import com.alexu.cse223.labyrinth.repository.GameRepository;
+import com.alexu.cse223.labyrinth.repository.InMemoryGameRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -53,11 +54,11 @@ class GameFacadeTest {
 
     @BeforeEach
     void setUp() {
-        GameRegistry.getInstance().clear();
+        InMemoryGameRepository.getInstance().clear();
     }
 
     private GameFacade newFacade(long seed) {
-        GameRegistry registry = GameRegistry.getInstance();
+        GameRepository registry = InMemoryGameRepository.getInstance();
         LevelRegistry levelRegistry = ConcreteLevelRegistry.getInstance();
         EventPublisher eventPublisher = new EventPublisher();
         GameEngine engine = new GameEngine(eventPublisher);
@@ -212,7 +213,7 @@ class GameFacadeTest {
 
         Maze maze = buildOpenMazeWithTarget(new Floor(new Position(2, 1)), new Position(6, 6));
 
-        GameRegistry.getInstance().registerLoadedMaze("loaded-maze", maze);
+        InMemoryGameRepository.getInstance().registerLoadedMaze("loaded-maze", maze);
 
         assertSame(maze, facade.generateMaze("loaded-maze"));
     }
@@ -222,7 +223,7 @@ class GameFacadeTest {
     void testSaveSessionUnknown() {
         GameFacade facade = newFacade(42L);
 
-        boolean saved = facade.saveSession("nonexistent");
+        boolean saved = facade.saveSession("nonexistent", "MySaveGame");
         assertFalse(saved);
     }
 
@@ -260,7 +261,7 @@ class GameFacadeTest {
         GameSession walkSession = new GameSession(
                 walkMaze, Level.EASY, new SeededRandomSource(42L),
                 new Hero(3, new Position(1, 1)), 3, 0.0, new Enemy[0], 0, new EasyLevelFactory(42L));
-        GameRegistry.getInstance().registerSession(walkSession);
+        InMemoryGameRepository.getInstance().registerSession(walkSession);
 
         GameStateDto inProgress = facade.move(walkSession.getId(), new MoveRequestDto("RIGHT"));
         assertEquals("IN_PROGRESS", inProgress.state());
@@ -274,7 +275,7 @@ class GameFacadeTest {
         GameSession winSession = new GameSession(
                 winMaze, Level.EASY, new SeededRandomSource(42L),
                 new Hero(3, new Position(1, 1)), 3, 0.0, new Enemy[0], 0, new EasyLevelFactory(42L));
-        GameRegistry.getInstance().registerSession(winSession);
+        InMemoryGameRepository.getInstance().registerSession(winSession);
 
         GameStateDto wonState = facade.move(winSession.getId(), new MoveRequestDto("RIGHT"));
         assertEquals("WON", wonState.state());
@@ -296,7 +297,7 @@ class GameFacadeTest {
         GameSession loseSession = new GameSession(
                 loseMaze, Level.EASY, new SeededRandomSource(42L),
                 new Hero(1, new Position(1, 1)), 3, 0.0, new Enemy[0], 0, new EasyLevelFactory(42L));
-        GameRegistry.getInstance().registerSession(loseSession);
+        InMemoryGameRepository.getInstance().registerSession(loseSession);
 
         GameStateDto lostState = facade.move(loseSession.getId(), new MoveRequestDto("RIGHT"));
         assertEquals("LOST", lostState.state());

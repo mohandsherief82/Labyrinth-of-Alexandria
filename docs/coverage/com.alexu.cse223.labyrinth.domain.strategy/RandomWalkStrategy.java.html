@@ -58,7 +58,7 @@ public class RandomWalkStrategy implements EnemyMovementStrategy {
 <span class="fc" id="L58">                    currEnemyPosition.getY() + direction[1]</span>
             );
 
-<span class="fc bfc" id="L61" title="All 2 branches covered.">            if (maze.isWalkable(candidate)) {</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">            if (maze.allowsEnemy(candidate)) {</span>
 <span class="fc" id="L62">                candidates.add(candidate);</span>
             }
         }

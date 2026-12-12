@@ -444,6 +444,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveGameRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Session saved successfully",
@@ -571,6 +581,16 @@
             "minimum": 8,
             "maximum": 40,
             "description": "Number of rows (between 8 and 40)"
+          }
+        }
+      },
+      "SaveGameRequest": {
+        "type": "object",
+        "required": ["saveName"],
+        "properties": {
+          "saveName": {
+            "type": "string",
+            "description": "User-specified name for this saved session; must be between 5 and 30 characters, containing only letters, digits, and spaces"
           }
         }
       },

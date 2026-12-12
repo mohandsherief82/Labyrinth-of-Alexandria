@@ -5,8 +5,8 @@ import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.Hero;
 
 /**
- * A way out of the labyrinth. Reaching it should win the game; this class does
- * not handle the win yet.
+ * A way out of the labyrinth. Reaching it causes the game engine
+ * to mark the session as won.
  */
 public final class Exit extends BaseCell {
 
@@ -21,12 +21,11 @@ public final class Exit extends BaseCell {
 
     @Override
     public void playerEffect(Hero player) {
-<span class="fc" id="L24">        player.setWin();</span>
-<span class="fc" id="L25">    }</span>
+<span class="fc" id="L24">    }</span>
 
     @Override
     public CellType getType() {
-<span class="fc" id="L29">        return CellType.EXIT;</span>
+<span class="fc" id="L28">        return CellType.EXIT;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -8,9 +8,14 @@ import com.alexu.cse223.labyrinth.domain.events.GemSpawned;
 import com.alexu.cse223.labyrinth.domain.events.Lost;
 import com.alexu.cse223.labyrinth.domain.events.Moved;
 import com.alexu.cse223.labyrinth.domain.events.WellEvent;
+import com.alexu.cse223.labyrinth.domain.model.Level;
 import com.alexu.cse223.labyrinth.domain.events.Won;
+
+import java.util.Objects;
+
 import com.alexu.cse223.labyrinth.api.dto.HudDto;
 import com.alexu.cse223.labyrinth.api.dto.PositionDto;
+import com.alexu.cse223.labyrinth.domain.model.Position;
 import lombok.Setter;
 
 /**
@@ -23,48 +28,58 @@ import lombok.Setter;
  * projector registers as a listener to stay in sync without the engine needing
  * to know anything about the HUD.&lt;/p&gt;
  */
-<span class="fc" id="L26">public class HudProjector implements GameEventListener {</span>
+public class HudProjector implements GameEventListener {
 
+    private final String gameId;
+    private final Level level;
+
+<span class="fc" id="L36">    public HudProjector(String gameId, Level level) {</span>
+<span class="fc" id="L37">        this.gameId = Objects.requireNonNull(gameId);</span>
+<span class="fc" id="L38">        this.level = Objects.requireNonNull(level);</span>
+<span class="fc" id="L39">    }</span>
     /**
      * -- SETTER --
      *  Sets the hero's lives (used on game start or restart).
      *
      * @param lives starting lives
      */
-<span class="fc" id="L34">    @Setter</span>
+<span class="fc" id="L46">    @Setter</span>
+    
     private int lives = 3;
-<span class="fc" id="L36">    private int x = 1;</span>
-<span class="fc" id="L37">    private int y = 1;</span>
-<span class="fc" id="L38">    private int turnNumber = 0;</span>
+<span class="fc" id="L49">    private int x = 1;</span>
+<span class="fc" id="L50">    private int y = 1;</span>
+<span class="fc" id="L51">    private int turnNumber = 0;</span>
     /**
      * -- SETTER --
      *  Sets the compass bearing toward the nearest exit.
      *
      * @param bearing bearing in degrees
      */
-<span class="fc" id="L45">    @Setter</span>
+<span class="fc" id="L58">    @Setter</span>
     private double compassBearing = 0.0;
-<span class="fc" id="L47">    private int gemsCollected = 0;</span>
+<span class="fc" id="L60">    private int gemsCollected = 0;</span>
 
     @Override
     public void onEvent(Event event) {
-<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (event instanceof Moved moved) {</span>
-<span class="fc" id="L52">            turnNumber++;</span>
-<span class="fc bfc" id="L53" title="All 2 branches covered.">        } else if (event instanceof WellEvent) {</span>
-<span class="fc" id="L54">            lives = Math.max(lives - 1, 0);</span>
-<span class="fc bfc" id="L55" title="All 2 branches covered.">        } else if (event instanceof EnemyHit) {</span>
-<span class="fc" id="L56">            lives = Math.max(lives - 1, 0);</span>
-<span class="fc" id="L57">            x = 1;</span>
-<span class="fc" id="L58">            y = 1;</span>
-<span class="fc bfc" id="L59" title="All 2 branches covered.">        } else if (event instanceof GemCollected) {</span>
-<span class="fc" id="L60">            gemsCollected++;</span>
-<span class="fc" id="L61">            lives = Math.min(lives + 1, 5);</span>
-<span class="fc bfc" id="L62" title="All 2 branches covered.">        } else if (event instanceof GemSpawned) {</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (!gameId.equals(event.getGameId())) {</span>
+<span class="fc" id="L65">            return;</span>
+        }
+        
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (event instanceof Moved) {</span>
+<span class="fc" id="L69">            turnNumber++;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        } else if (event instanceof WellEvent) {</span>
+<span class="fc" id="L71">            lives = Math.max(lives - 1, 0);</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        } else if (event instanceof EnemyHit) {</span>
+<span class="fc" id="L73">            lives = Math.max(lives - 1, 0);</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        }else if (event instanceof GemCollected) {</span>
+<span class="fc" id="L75">            gemsCollected++;</span>
+<span class="fc" id="L76">            lives = Math.min(lives + 1, 5);</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        } else if (event instanceof GemSpawned) {</span>
             // No HUD change; gem appears on board but not yet collected
-<span class="pc bpc" id="L64" title="1 of 4 branches missed.">        } else if (event instanceof Won || event instanceof Lost) {</span>
+<span class="pc bpc" id="L79" title="1 of 4 branches missed.">        } else if (event instanceof Won || event instanceof Lost) {</span>
             // Game over — no further HUD updates needed
         }
-<span class="fc" id="L67">    }</span>
+<span class="fc" id="L82">    }</span>
 
     /**
      * Updates the hero's position from a move event.
@@ -73,9 +88,9 @@ import lombok.Setter;
      * @param y new y coordinate
      */
     public void setPosition(int x, int y) {
-<span class="fc" id="L76">        this.x = x;</span>
-<span class="fc" id="L77">        this.y = y;</span>
-<span class="fc" id="L78">    }</span>
+<span class="fc" id="L91">        this.x = x;</span>
+<span class="fc" id="L92">        this.y = y;</span>
+<span class="fc" id="L93">    }</span>
 
     /**
      * Projects the accumulated state to a {@link HudDto}.
@@ -83,7 +98,19 @@ import lombok.Setter;
      * @return the current HUD snapshot
      */
     public HudDto toDto() {
-<span class="fc" id="L86">        return new HudDto(lives, new PositionDto(x, y), turnNumber, compassBearing, gemsCollected, null);</span>
+<span class="fc" id="L101">        return new HudDto(lives, new PositionDto(x, y), turnNumber, compassBearing, gemsCollected, level);</span>
     }
+
+    /**
+     * Resets the HUD to its initial state.
+     */
+    public void reset(Position entrance) {
+<span class="fc" id="L108">        lives = 3;</span>
+<span class="fc" id="L109">        x = entrance.getX();</span>
+<span class="fc" id="L110">        y = entrance.getY();</span>
+<span class="fc" id="L111">        turnNumber = 0;</span>
+<span class="fc" id="L112">        gemsCollected = 0;</span>
+<span class="fc" id="L113">        compassBearing = 0.0;   // handled at game facade</span>
+<span class="fc" id="L114">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

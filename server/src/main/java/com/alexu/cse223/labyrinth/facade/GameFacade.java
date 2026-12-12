@@ -25,7 +25,7 @@ import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.MazeTemplate;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
-import com.alexu.cse223.labyrinth.repository.GameRegistry;
+import com.alexu.cse223.labyrinth.repository.GameRepository;
 import com.alexu.cse223.labyrinth.domain.model.Compass;
 import com.alexu.cse223.labyrinth.adapter.MazeFileGenerator;
 
@@ -45,7 +45,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * projection so controllers never interact directly with the engine, maze, or event bus.
  *
  * <p>The facade receives all its dependencies ({@link GameEngine}, {@link EventPublisher},
- * {@link MazeGenerator}, {@link LevelRegistry}, {@link GameRegistry}) through constructor
+ * {@link MazeGenerator}, {@link LevelRegistry}, {@link GameRepository}) through constructor
  * injection, keeping the REST layer thin and the domain free of Spring imports.</p>
  *
  * <p>Mazes are stored as lightweight {@link MazeTemplate} records (seed, width, height) rather
@@ -54,16 +54,21 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class GameFacade {
 
-    private final GameRegistry registry;
+    private final GameRepository registry;
     private final LevelRegistry levelRegistry;
     private final EventPublisher eventPublisher;
     private final GameEngine engine;
     private final MazeGenerator mazeGenerator;
-    private final long defaultSeed;
+    private final SeededRandomSource seededRandomSource;
     private final Path mazeDirectory;
 
     private final Map<String, HudProjector> hudProjectors = new ConcurrentHashMap<>();
-    private final Map<String, Instant> savedSessions = new ConcurrentHashMap<>();
+    private final Map<String, SavedSessionInfo> savedSessions = new ConcurrentHashMap<>();
+
+    /**
+     * Saved session information: the session ID and when it was saved.
+     */
+    public record SavedSessionInfo(String sessionId, Instant savedAt) {}
 
     /**
      * Constructs the facade with all required dependencies injected.
@@ -73,35 +78,35 @@ public class GameFacade {
      * @param eventPublisher the domain event publisher for observer notification
      * @param engine        the game turn engine
      * @param mazeGenerator the procedural maze generator
-     * @param seed          the RNG seed used to initialise the random sources for all
-     *                      level content factories; the same seed always produces the
-     *                      same factory behaviour
+     * @param seed          the RNG seed used to initialise the facade's internal
+     *                      random source. This seed is used to generate random
+     *                      seeds for new games when the client does not supply one.
      * @throws NullPointerException if any dependency is {@code null}
      */
-    public GameFacade(GameRegistry registry,
-                    LevelRegistry levelRegistry,
-                    EventPublisher eventPublisher,
-                    GameEngine engine,
-                    MazeGenerator mazeGenerator,
-                    long seed) {
+    public GameFacade(GameRepository registry,
+                      LevelRegistry levelRegistry,
+                      EventPublisher eventPublisher,
+                      GameEngine engine,
+                      MazeGenerator mazeGenerator,
+                      long seed) {
         this(registry, levelRegistry, eventPublisher, engine, mazeGenerator,
                 seed, MazeFileGenerator.getMazeDirectory());
     }
 
-    public GameFacade(GameRegistry registry,
-                    LevelRegistry levelRegistry,
-                    EventPublisher eventPublisher,
-                    GameEngine engine,
-                    MazeGenerator mazeGenerator,
-                    long seed,
-                    Path mazeDirectory) {
+    public GameFacade(GameRepository registry,
+                      LevelRegistry levelRegistry,
+                      EventPublisher eventPublisher,
+                      GameEngine engine,
+                      MazeGenerator mazeGenerator,
+                      long seed,
+                      Path mazeDirectory) {
         this.registry = Objects.requireNonNull(registry, "registry must not be null");
         this.levelRegistry = Objects.requireNonNull(levelRegistry, "levelRegistry must not be null");
         this.eventPublisher = Objects.requireNonNull(eventPublisher, "eventPublisher must not be null");
         this.engine = Objects.requireNonNull(engine, "engine must not be null");
         this.mazeGenerator = Objects.requireNonNull(mazeGenerator, "mazeGenerator must not be null");
         this.mazeDirectory = Objects.requireNonNull(mazeDirectory, "mazeDirectory must not be null");
-        this.defaultSeed = seed;
+        this.seededRandomSource = new SeededRandomSource(seed);
     }
 
     /**
@@ -242,7 +247,7 @@ public class GameFacade {
         Objects.requireNonNull(req, "request must not be null");
         Objects.requireNonNull(req.level(), "level must not be null");
 
-        long seed = req.seed() != null ? req.seed() : defaultSeed;
+        long seed = req.seed() != null ? req.seed() : seededRandomSource.nextLong();
 
         // Obtain the selected maze
         Maze maze = registry.getLoadedMaze(req.mazeId());
@@ -348,6 +353,8 @@ public class GameFacade {
         Objects.requireNonNull(id, "id must not be null");
         Objects.requireNonNull(req, "request must not be null");
 
+        // TODO: Needs fixing.
+
         GameSession session = registry.getSession(id);
         if (session == null) {
             return null;
@@ -433,28 +440,46 @@ public class GameFacade {
      * registry; this method records the save timestamp so the session can be identified
      * as saved and resumed later.
      *
-     * @param id unique id of the game session to save
+     * @param id         unique id of the game session to save; must not be {@code null}
+     * @param saveName   user-specified name for this saved session; must not be {@code null},
+     *                   must be between 5 and 30 characters, and contain only letters,
+     *                   digits, and spaces
      * @return {@code true} if the session was saved, {@code false} if no session exists
-     * @throws NullPointerException if {@code id} is {@code null}
+     * @throws NullPointerException     if {@code id} or {@code saveName} is {@code null}
+     * @throws IllegalArgumentException if {@code saveName} is shorter than 5 or longer
+     *                                  than 30 characters, or contains characters other
+     *                                  than letters, digits, and spaces
      */
-    public boolean saveSession(String id) {
+    public boolean saveSession(String id, String saveName) {
         Objects.requireNonNull(id, "id must not be null");
+        Objects.requireNonNull(saveName, "saveName must not be null");
+
+        if (saveName.length() < 5 || saveName.length() > 30) {
+            throw new IllegalArgumentException(
+                "Save name must be between 5 and 30 characters long, got: " + saveName.length());
+        }
+
+        if (!saveName.matches("^[a-zA-Z0-9 ]+$")) {
+            throw new IllegalArgumentException(
+                "Save name must contain only letters, digits, and spaces: " + saveName);
+        }
 
         GameSession session = registry.getSession(id);
         if (session == null) {
             return false;
         }
 
-        savedSessions.put(id, Instant.now());
+        savedSessions.put(saveName, new SavedSessionInfo(id, Instant.now()));
         return true;
     }
 
     /**
-     * Returns the ids of all saved game sessions, along with their last saved time.
+     * Returns all saved game sessions along with their last saved time.
      *
-     * @return an unmodifiable map of session id to last saved timestamp
+     * @return an unmodifiable map of save name to saved session info, containing
+     *         the session id and save timestamp
      */
-    public Map<String, Instant> getSavedSessions() {
+    public Map<String, SavedSessionInfo> getSavedSessions() {
         return Map.copyOf(savedSessions);
     }
 
@@ -474,7 +499,7 @@ public class GameFacade {
             eventPublisher.unsubscribe(projector);
         }
 
-        savedSessions.remove(id);
+        savedSessions.entrySet().removeIf(entry -> entry.getValue().sessionId().equals(id));
     }
 
     // ==================== Private Helpers ====================

@@ -89,14 +89,14 @@ public final class Maze implements MazeReader{
     }
 
     /**
-     * Returns whether the given position is inside the maze and walkable.
+     * Returns whether an enemy may enter the given position.
      *
-     * @param pos the position to check
-     * @return true if inside the grid and the cell is walkable, false otherwise
+     * @param pos position to check
+     * @return true if the position is inside the maze and allows enemies
      */
     @Override
-    public boolean isWalkable(Position pos){
-<span class="fc" id="L99">        return getCell(pos).isWalkable();</span>
+    public boolean allowsEnemy(Position pos) {
+<span class="fc bfc" id="L99" title="All 4 branches covered.">        return isInside(pos) &amp;&amp; getCell(pos).allowsEnemy();</span>
     }
 
     /**

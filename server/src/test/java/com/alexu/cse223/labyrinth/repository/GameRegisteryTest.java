@@ -1,6 +1,7 @@
 package com.alexu.cse223.labyrinth.repository;
 
 import com.alexu.cse223.labyrinth.domain.model.GameSession;
+import com.alexu.cse223.labyrinth.repository.InMemoryGameRepository;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -21,7 +22,7 @@ class GameRegistryTest {
     @Mock
     GameSession session;
 
-    GameRegistry registry = GameRegistry.getInstance();
+    GameRepository registry = InMemoryGameRepository.getInstance();
 
     @AfterEach
     void cleanUp() {
@@ -31,7 +32,7 @@ class GameRegistryTest {
     @Test
     @DisplayName("returns the same registry instance")
     void testRegistry() {
-        assertSame(registry, GameRegistry.getInstance());
+        assertSame(registry, InMemoryGameRepository.getInstance());
     }
 
     @Test

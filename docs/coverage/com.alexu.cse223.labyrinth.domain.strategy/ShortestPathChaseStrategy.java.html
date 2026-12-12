@@ -104,7 +104,7 @@ import java.util.Set;
 <span class="fc" id="L104">                int nextY = currentPos.getY() + direction[1];</span>
 <span class="fc" id="L105">                Position candidate = new Position(nextX, nextY);</span>
 
-<span class="fc bfc" id="L107" title="All 4 branches covered.">                if (!maze.isWalkable(candidate) || visited.contains(candidate)) {</span>
+<span class="fc bfc" id="L107" title="All 4 branches covered.">                if (!maze.allowsEnemy(candidate) || visited.contains(candidate)) {</span>
 <span class="fc" id="L108">                    continue;</span>
                 }
 

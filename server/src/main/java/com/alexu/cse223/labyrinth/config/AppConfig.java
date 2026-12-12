@@ -15,7 +15,8 @@ import com.alexu.cse223.labyrinth.adapter.TextMazeAdapter;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
 import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
-import com.alexu.cse223.labyrinth.repository.GameRegistry;
+import com.alexu.cse223.labyrinth.repository.GameRepository;
+import com.alexu.cse223.labyrinth.repository.InMemoryGameRepository;
 import com.alexu.cse223.labyrinth.facade.GameFacade;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -38,13 +39,13 @@ import java.util.stream.Stream;
 public class AppConfig {
 
     /**
-     * Creates the shared {@link GameRegistry} singleton bean.
+     * Creates the shared {@link GameRepository} singleton bean.
      *
-     * @return the singleton {@link GameRegistry} instance
+     * @return the singleton {@link GameRepository} instance
      */
     @Bean
-    public GameRegistry gameRegistry() {
-        GameRegistry registry = GameRegistry.getInstance();
+    public GameRepository gameRegistry() {
+        GameRepository registry = InMemoryGameRepository.getInstance();
 
         TextMazeAdapter textAdapter = new TextMazeAdapter();
         JsonMazeAdapter jsonAdapter = new JsonMazeAdapter();
@@ -154,7 +155,7 @@ public class AppConfig {
      * @throws NullPointerException if any dependency is {@code null}
      */
     @Bean
-    public GameFacade gameFacade(GameRegistry registry,
+    public GameFacade gameFacade(GameRepository registry,
                                  LevelRegistry levelRegistry,
                                  EventPublisher eventPublisher,
                                  GameEngine engine,

@@ -22,7 +22,8 @@ import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
 import com.alexu.cse223.labyrinth.domain.model.cells.Entrance;
 import com.alexu.cse223.labyrinth.domain.model.cells.Exit;
 import com.alexu.cse223.labyrinth.domain.model.cells.Floor;
-import com.alexu.cse223.labyrinth.repository.GameRegistry;
+import com.alexu.cse223.labyrinth.repository.GameRepository;
+import com.alexu.cse223.labyrinth.repository.InMemoryGameRepository;
 import com.alexu.cse223.labyrinth.facade.GameFacade;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,7 +31,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -46,7 +46,7 @@ class GameControllerTest {
     Path tempDir;
 
     private GameFacade newFacade(long seed) {
-        GameRegistry registry = GameRegistry.getInstance();
+        GameRepository registry = InMemoryGameRepository.getInstance();
         LevelRegistry levelRegistry = ConcreteLevelRegistry.getInstance();
         EventPublisher eventPublisher = new EventPublisher();
         GameEngine engine = new GameEngine(eventPublisher);
@@ -79,7 +79,7 @@ class GameControllerTest {
     }
 
     private GameController newController(long seed) {
-        GameRegistry.getInstance().clear();
+        InMemoryGameRepository.getInstance().clear();
 
         GameFacade facade = newFacade(seed);
         facade.saveMazeTemplate("maze-1", seed, 12, 12);
@@ -235,7 +235,8 @@ class GameControllerTest {
         GameStateDto session = controller.startGame(request).getBody();
         String id = session.gameId();
 
-        ResponseEntity<Boolean> response = controller.saveSession(id);
+        SaveGameRequest saveRequest = new SaveGameRequest("MySaveGame");
+        ResponseEntity<Boolean> response = controller.saveSession(id, saveRequest);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertTrue(response.getBody());
@@ -249,13 +250,13 @@ class GameControllerTest {
         GameStateDto session = controller.startGame(request).getBody();
         String id = session.gameId();
 
-        controller.saveSession(id);
+        controller.saveSession(id, new SaveGameRequest("MySaveGame"));
 
-        ResponseEntity<Map<String, Instant>> response = controller.getSavedSessions();
+        ResponseEntity<Map<String, GameFacade.SavedSessionInfo>> response = controller.getSavedSessions();
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
-        assertTrue(response.getBody().containsKey(id));
+        assertTrue(response.getBody().containsKey("MySaveGame"));
     }
 
     @Test
@@ -289,7 +290,7 @@ class GameControllerTest {
         GameSession session = new GameSession(
                 maze, Level.EASY, new SeededRandomSource(42L),
                 new Hero(3, new Position(1, 1)), 3, 0.0, new Enemy[0], 0, new EasyLevelFactory(42L));
-        GameRegistry.getInstance().registerSession(session);
+        InMemoryGameRepository.getInstance().registerSession(session);
 
         ResponseEntity<GameStateDto> response = controller.move(session.getId(), new MoveRequestDto("RIGHT"));
 
