@@ -116,12 +116,16 @@ public class MazeGenerator {
         }
     }
 
-    /*
+    /**
      * Connects the last row when a dimension is even.
      *
      * The DFS moves between cells two steps apart starting at coordinate 1
      * therefore with an even dimension the last row is skipped
      * so connecting its odd positions keeps those edges reachable
+     * @param width the width of the mze
+     * @param height the height of the maze
+     * @param walkable a boolean array that indicates whether a position can
+     *                 be visited or not
      */
     private void connectEvenEdges(int width, int height, boolean[][] walkable) {
         if (height % 2 == 0) {

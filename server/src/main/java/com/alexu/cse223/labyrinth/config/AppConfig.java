@@ -8,6 +8,8 @@ import com.alexu.cse223.labyrinth.domain.creation.factories.HardLevelFactory;
 import com.alexu.cse223.labyrinth.domain.creation.factories.MediumLevelFactory;
 import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
 import com.alexu.cse223.labyrinth.domain.events.EventPublisher;
+import com.alexu.cse223.labyrinth.domain.events.listener.GameLogListener;
+import com.alexu.cse223.labyrinth.domain.events.listener.HudProjector;
 import com.alexu.cse223.labyrinth.domain.model.Level;
 import com.alexu.cse223.labyrinth.adapter.JsonMazeAdapter;
 import com.alexu.cse223.labyrinth.adapter.MazeFileGenerator;
@@ -24,6 +26,8 @@ import org.springframework.context.annotation.Configuration;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Stream;
 
 /**
@@ -103,14 +107,17 @@ public class AppConfig {
 
     /**
      * Creates the shared {@link EventPublisher} bean used by the engine to
-     * publish domain events. Observers such as {@link com.alexu.cse223.labyrinth.facade.HudProjector}
+     * publish domain events. Observers such as {@link HudProjector}
      * register with this publisher to receive turn events.
      *
      * @return a new {@link EventPublisher} instance
      */
     @Bean
     public EventPublisher eventPublisher() {
-        return new EventPublisher();
+        EventPublisher publisher = new EventPublisher();
+        publisher.subscribe(new GameLogListener());
+
+        return publisher;
     }
 
     /**

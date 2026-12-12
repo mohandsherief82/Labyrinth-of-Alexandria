@@ -12,10 +12,11 @@ import com.alexu.cse223.labyrinth.domain.creation.LevelRegistry;
 import com.alexu.cse223.labyrinth.domain.creation.MazeGenerator;
 import com.alexu.cse223.labyrinth.domain.creation.factories.LevelContentFactory;
 import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
-import com.alexu.cse223.labyrinth.domain.events.Event;
+import com.alexu.cse223.labyrinth.domain.events.DomainEvent;
 import com.alexu.cse223.labyrinth.domain.events.EventPublisher;
 import com.alexu.cse223.labyrinth.domain.events.Lost;
 import com.alexu.cse223.labyrinth.domain.events.Won;
+import com.alexu.cse223.labyrinth.domain.events.listener.HudProjector;
 import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.Direction;
 import com.alexu.cse223.labyrinth.domain.model.Enemy;
@@ -361,7 +362,7 @@ public class GameFacade {
         }
 
         Direction dir = parseDirection(req.direction());
-        List<Event> events = engine.playTurn(session, dir);
+        List<DomainEvent> domainEvents = engine.playTurn(session, dir);
 
         // Update the HUD after the turn
         HudProjector projector = hudProjectors.get(id);
@@ -373,15 +374,15 @@ public class GameFacade {
 
         List<GameEventDto> eventDtos = new ArrayList<>();
         Long elapsedTime = null;
-        for (Event event : events) {
-            if (event instanceof Won won) {
+        for (DomainEvent domainEvent : domainEvents) {
+            if (domainEvent instanceof Won won) {
                 elapsedTime = won.getElapsedTime();
                 eventDtos.add(new GameEventDto("Won", elapsedTime));
-            } else if (event instanceof Lost lost) {
+            } else if (domainEvent instanceof Lost lost) {
                 elapsedTime = lost.getElapsedTime();
                 eventDtos.add(new GameEventDto("Lost", elapsedTime));
             } else {
-                eventDtos.add(new GameEventDto(event.getClass().getSimpleName()));
+                eventDtos.add(new GameEventDto(domainEvent.getClass().getSimpleName()));
             }
         }
 
@@ -572,5 +573,9 @@ public class GameFacade {
                 events,
                 elapsedTime
         );
+    }
+
+    protected GameSession getGameSession(String id) {
+        return this.registry.getSession(id);
     }
 }

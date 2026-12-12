@@ -4,6 +4,8 @@ import com.alexu.cse223.labyrinth.domain.model.cells.*;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.Direction;
+import lombok.Getter;
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -13,7 +15,9 @@ import java.util.Queue;
 
 /** Builds a maze step by step and validates all structural and reachability rules. */
 public class MazeBuilder {
+    @Getter
     private int width;
+    @Getter
     private int height;
     private Cell[][] cells;
     private final Map<Position, Position> loopholePairs = new HashMap<>();
@@ -89,7 +93,7 @@ public class MazeBuilder {
                 return this;
             }
 
-            List<Position> walls = findWallsinPath(entrance, reachable);
+            List<Position> walls = findWallsInPath(entrance, reachable);
 
             if (walls.isEmpty()) {
                 throw new IllegalStateException("Cannot connect areas");
@@ -99,15 +103,6 @@ public class MazeBuilder {
                 setCell(new Floor(wall));
             }
         }
-    }
-
-
-    public int getWidth() {
-        return width;
-    }
-
-    public int getHeight() {
-        return height;
     }
 
     /**
@@ -240,7 +235,6 @@ public class MazeBuilder {
         return visited;
     }
 
-
     private boolean allEnemyCellsReached(boolean[][] reachable) {
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
@@ -253,8 +247,7 @@ public class MazeBuilder {
         return true;
     }
 
-
-    private List<Position> findWallsinPath(Position entrance, boolean[][] reachable) {
+    private List<Position> findWallsInPath(Position entrance, boolean[][] reachable) {
 
         boolean[][] visited = new boolean[width][height];
         Position[][] previous = new Position[width][height];    // array to reconstruct the path

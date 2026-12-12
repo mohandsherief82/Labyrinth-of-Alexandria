@@ -1,13 +1,12 @@
-package com.alexu.cse223.labyrinth.facade;
+package com.alexu.cse223.labyrinth.domain.events.listener;
 
 import com.alexu.cse223.labyrinth.domain.events.EnemyHit;
-import com.alexu.cse223.labyrinth.domain.events.Event;
-import com.alexu.cse223.labyrinth.domain.events.GameEventListener;
+import com.alexu.cse223.labyrinth.domain.events.DomainEvent;
 import com.alexu.cse223.labyrinth.domain.events.GemCollected;
 import com.alexu.cse223.labyrinth.domain.events.GemSpawned;
 import com.alexu.cse223.labyrinth.domain.events.Lost;
 import com.alexu.cse223.labyrinth.domain.events.Moved;
-import com.alexu.cse223.labyrinth.domain.events.WellEvent;
+import com.alexu.cse223.labyrinth.domain.events.WellDomainEvent;
 import com.alexu.cse223.labyrinth.domain.model.Level;
 import com.alexu.cse223.labyrinth.domain.events.Won;
 
@@ -60,23 +59,23 @@ public class HudProjector implements GameEventListener {
     private int gemsCollected = 0;
 
     @Override
-    public void onEvent(Event event) {
-        if (!gameId.equals(event.getGameId())) {
+    public void onEvent(DomainEvent domainEvent) {
+        if (!gameId.equals(domainEvent.getGameId())) {
             return;
         }
         
-        if (event instanceof Moved) {
+        if (domainEvent instanceof Moved) {
             turnNumber++;
-        } else if (event instanceof WellEvent) {
+        } else if (domainEvent instanceof WellDomainEvent) {
             lives = Math.max(lives - 1, 0);
-        } else if (event instanceof EnemyHit) {
+        } else if (domainEvent instanceof EnemyHit) {
             lives = Math.max(lives - 1, 0);
-        }else if (event instanceof GemCollected) {
+        }else if (domainEvent instanceof GemCollected) {
             gemsCollected++;
             lives = Math.min(lives + 1, 5);
-        } else if (event instanceof GemSpawned) {
+        } else if (domainEvent instanceof GemSpawned) {
             // No HUD change; gem appears on board but not yet collected
-        } else if (event instanceof Won || event instanceof Lost) {
+        } else if (domainEvent instanceof Won || domainEvent instanceof Lost) {
             // Game over — no further HUD updates needed
         }
     }

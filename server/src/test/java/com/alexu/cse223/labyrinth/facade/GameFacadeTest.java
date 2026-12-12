@@ -4,6 +4,7 @@ package com.alexu.cse223.labyrinth.facade;
 import com.alexu.cse223.labyrinth.api.dto.GameEventDto;
 import com.alexu.cse223.labyrinth.api.dto.GameStateDto;
 import com.alexu.cse223.labyrinth.api.dto.MoveRequestDto;
+import com.alexu.cse223.labyrinth.api.dto.PositionDto;
 import com.alexu.cse223.labyrinth.api.dto.StartGameRequestDto;
 import com.alexu.cse223.labyrinth.domain.creation.ConcreteLevelRegistry;
 import com.alexu.cse223.labyrinth.domain.creation.LevelRegistry;
@@ -23,10 +24,16 @@ import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
 import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
 import com.alexu.cse223.labyrinth.domain.model.cells.Cell;
+import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.cells.Entrance;
 import com.alexu.cse223.labyrinth.domain.model.cells.Exit;
 import com.alexu.cse223.labyrinth.domain.model.cells.Floor;
+import com.alexu.cse223.labyrinth.domain.model.cells.Wall;
 import com.alexu.cse223.labyrinth.domain.model.cells.Well;
+import com.alexu.cse223.labyrinth.domain.model.cells.Loophole;
+import com.alexu.cse223.labyrinth.domain.model.Direction;
+import com.alexu.cse223.labyrinth.domain.model.CellType;
+import com.alexu.cse223.labyrinth.api.dto.PositionDto;
 import com.alexu.cse223.labyrinth.repository.GameRepository;
 import com.alexu.cse223.labyrinth.repository.InMemoryGameRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -34,7 +41,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -312,5 +324,189 @@ class GameFacadeTest {
         assertTrue(lostState.events().stream()
                 .filter(e -> !"Lost".equals(e.type()))
                 .allMatch(e -> e.elapsedTime() == null));
+    }
+
+    @Test
+    @DisplayName("enemy never enters wall at facade level")
+    void testEnemyNeverEntersWallFacade() {
+        GameFacade facade = newFacade(42L);
+
+        MazeBuilder builder = new MazeBuilder().setDimensions(8, 8);
+        for (int x = 0; x < 8; x++) {
+            for (int y = 0; y < 8; y++) {
+                builder.setCell(new Floor(new Position(x, y)));
+            }
+        }
+        builder.setCell(new Entrance(new Position(1, 1)));
+
+        builder.setCell(new Wall(new Position(3, 1)));
+        builder.setCell(new Wall(new Position(3, 2)));
+        builder.setCell(new Wall(new Position(2, 2)));
+        builder.setCell(new Exit(new Position(6, 6)));
+
+        builder.build();
+        facade.saveMazeTemplate("wall-maze-facade", 42L, 8, 8);
+
+        StartGameRequestDto request = new StartGameRequestDto("wall-maze-facade", Level.HARD, 42L);
+        GameStateDto session = facade.startGame(request);
+        String id = session.gameId();
+
+        // Play turns until game ends or cap is reached
+        for (int i = 0; i < 15; i++) {
+            GameStateDto current = facade.getGame(id);
+            if (!"IN_PROGRESS".equals(current.state())) {
+                break;
+            }
+            String dir = findValidDirectionFacade(facade.getGameSession(id));
+            facade.move(id, new MoveRequestDto(dir));
+        }
+
+        // Verify no enemy is on a wall
+        GameStateDto finalState = facade.getGame(id);
+        for (PositionDto enemyPos : finalState.enemyPositions()) {
+            assertFalse(enemyPos.x() == 3 && enemyPos.y() == 1);
+            assertFalse(enemyPos.x() == 3 && enemyPos.y() == 2);
+            assertFalse(enemyPos.x() == 2 && enemyPos.y() == 2);
+        }
+    }
+
+    @Test
+    @DisplayName("enemy never enters well at facade level")
+    void testEnemyNeverEntersWellFacade() {
+        GameFacade facade = newFacade(42L);
+
+        MazeBuilder wellBuilder = new MazeBuilder().setDimensions(8, 8);
+        for (int x = 0; x < 8; x++) {
+            for (int y = 0; y < 8; y++) {
+                wellBuilder.setCell(new Floor(new Position(x, y)));
+            }
+        }
+        wellBuilder.setCell(new Entrance(new Position(1, 1)));
+        wellBuilder.setCell(new Well(new Position(3, 1)));
+        wellBuilder.setCell(new Well(new Position(4, 1)));
+        wellBuilder.setCell(new Well(new Position(3, 2)));
+        wellBuilder.setCell(new Exit(new Position(6, 6)));
+        wellBuilder.build();
+        facade.saveMazeTemplate("well-maze-facade", 42L, 8, 8);
+
+        StartGameRequestDto wellRequest = new StartGameRequestDto("well-maze-facade", Level.HARD, 42L);
+        GameStateDto wellSession = facade.startGame(wellRequest);
+        String wellId = wellSession.gameId();
+
+        for (int i = 0; i < 15; i++) {
+            GameStateDto current = facade.getGame(wellId);
+            if (!"IN_PROGRESS".equals(current.state())) {
+                break;
+            }
+            String dir = findValidDirectionFacade(facade.getGameSession(wellId));
+            facade.move(wellId, new MoveRequestDto(dir));
+        }
+
+        // Verify no enemy is on a well
+        GameStateDto finalState = facade.getGame(wellId);
+        for (PositionDto enemyPos : finalState.enemyPositions()) {
+            assertFalse(enemyPos.x() == 3 && enemyPos.y() == 1);
+            assertFalse(enemyPos.x() == 4 && enemyPos.y() == 1);
+            assertFalse(enemyPos.x() == 3 && enemyPos.y() == 2);
+        }
+    }
+
+    @Test
+    @DisplayName("enemy never enters loophole at facade level")
+    void testEnemyNeverEntersLoopholeFacade() {
+        GameFacade facade = newFacade(42L);
+
+        MazeBuilder loopholeBuilder = new MazeBuilder().setDimensions(8, 8);
+        for (int x = 0; x < 8; x++) {
+            for (int y = 0; y < 8; y++) {
+                loopholeBuilder.setCell(new Floor(new Position(x, y)));
+            }
+        }
+        loopholeBuilder.setCell(new Entrance(new Position(1, 1)));
+        loopholeBuilder.setCell(new Loophole(new Position(3, 1), new Position(5, 5)));
+        loopholeBuilder.setCell(new Exit(new Position(6, 6)));
+        loopholeBuilder.build();
+        facade.saveMazeTemplate("loophole-maze-facade", 42L, 8, 8);
+
+        StartGameRequestDto loopholeRequest = new StartGameRequestDto("loophole-maze-facade", Level.HARD, 42L);
+        GameStateDto loopholeSession = facade.startGame(loopholeRequest);
+        String loopholeId = loopholeSession.gameId();
+
+        for (int i = 0; i < 15; i++) {
+            GameStateDto current = facade.getGame(loopholeId);
+            if (!"IN_PROGRESS".equals(current.state())) {
+                break;
+            }
+            String dir = findValidDirectionFacade(facade.getGameSession(loopholeId));
+            facade.move(loopholeId, new MoveRequestDto(dir));
+        }
+
+        // Verify no enemy is on a loophole
+        GameStateDto finalState = facade.getGame(loopholeId);
+        for (PositionDto enemyPos : finalState.enemyPositions()) {
+            assertFalse(enemyPos.x() == 3 && enemyPos.y() == 1);
+        }
+    }
+
+    @Test
+    @DisplayName("two enemies never share cell at facade level")
+    void testTwoEnemiesNeverShareCellFacade() {
+        GameFacade facade = newFacade(42L);
+        facade.saveMazeTemplate("maze-1", 42L, 12, 12);
+
+        StartGameRequestDto request = new StartGameRequestDto("maze-1", Level.HARD, 42L);
+        GameStateDto session = facade.startGame(request);
+        String id = session.gameId();
+
+        for (int i = 0; i < 20; i++) {
+            GameStateDto current = facade.getGame(id);
+            if (!"IN_PROGRESS".equals(current.state())) {
+                break;
+            }
+            String dir = findValidDirectionFacade(facade.getGameSession(id));
+            facade.move(id, new MoveRequestDto(dir));
+        }
+
+        // Verify no two enemies share same cell
+        GameStateDto finalState = facade.getGame(id);
+        List<PositionDto> enemyPositions = finalState.enemyPositions();
+        for (int i = 0; i < enemyPositions.size(); i++) {
+            for (int j = i + 1; j < enemyPositions.size(); j++) {
+                assertNotEquals(enemyPositions.get(i), enemyPositions.get(j));
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("deterministic spawn at facade level")
+    void testDeterministicSpawnFacade() {
+        GameFacade facade1 = newFacade(42L);
+        GameFacade facade2 = newFacade(42L);
+
+        facade1.saveMazeTemplate("det-1", 42L, 12, 12);
+        facade2.saveMazeTemplate("det-1", 42L, 12, 12);
+
+        GameStateDto session1 = facade1.startGame(new StartGameRequestDto("det-1", Level.EASY, 42L));
+        GameStateDto session2 = facade2.startGame(new StartGameRequestDto("det-1", Level.EASY, 42L));
+
+        assertEquals(session1.enemyPositions(), session2.enemyPositions());
+    }
+
+    private String findValidDirectionFacade(GameSession session) {
+        Position pos = session.getHeroPos();
+        Maze maze = session.getMaze();
+
+        for (Direction dir : Direction.values()) {
+            int nextX = pos.getX() + dir.dx();
+            int nextY = pos.getY() + dir.dy();
+            if (nextX >= 0 && nextX < maze.getWidth()
+                    && nextY >= 0 && nextY < maze.getHeight()) {
+                CellType cellType = maze.getCell(new Position(nextX, nextY)).getType();
+                if (cellType != CellType.WALL) {
+                    return dir.name();
+                }
+            }
+        }
+        throw new IllegalStateException("No valid move from " + session.getHeroPos());
     }
 }
