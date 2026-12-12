@@ -29,9 +29,8 @@
             <app-button-primary  label="Load selected Game" size="lg"
                 (click)="$event.stopPropagation()" 
                 [disable]="(selectedGame() == null)"
-                [routerLink]="['/new-game']"
-                [state]="{ template: selectedGame() ?? undefined}"
-            />
+                [routerLink]="selectedGame() == null ? null : ['/play', selectedGame()?.id]"
+           />
         </div>
     </ng-container>
 </app-menu-panel>

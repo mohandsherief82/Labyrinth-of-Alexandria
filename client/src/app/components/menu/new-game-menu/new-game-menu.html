@@ -27,9 +27,9 @@
                 @for (lvl of levels; track lvl) {
                     <label class="diff-btn">
                         <input type="radio" name="level" [value]="lvl" [(ngModel)]="level" />
-                        <span class="type" [style.color]="levelsHints[$index].titleColor">{{ lvl }}</span>
+                        <span class="type" [style.color]="levelHints[lvl].titleColor">{{ lvl }}</span>
                         <img [src]="'/game/enemy/' + lvl.toLowerCase() + '.png'">
-                        <span class="hint">{{ levelsHints[$index].description }}</span>
+                        <span class="hint">{{ levelHints[lvl].description }}</span>
                     </label>
                 }
             </div>
@@ -44,7 +44,7 @@
                 <input type="text" 
                     [(ngModel)]="width"
                     [disabled]="template()!=undefined" 
-                    (change)="width.set(clamp(width(), widthLimit[0], widthLimit[1]))"
+                    (change)="width.set(clamp(width(), limits.width.min, limits.width.max))"
                 />
 
                 <span> X </span>
@@ -52,7 +52,7 @@
                 <input type="text" 
                     [(ngModel)]="height" 
                     [disabled]="template()!=undefined" 
-                    (change)="height.set(clamp(height(), heightLimit[0], heightLimit[1]))"
+                    (change)="height.set(clamp(height(), limits.height.min, limits.height.max))"
                 />
 
             </div>

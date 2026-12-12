@@ -3,12 +3,12 @@ import { Location } from "@angular/common";
 import { ButtonPrimary } from "../../shared/button-primary/button-primary";
 import { Router, RouterLink } from "@angular/router";
 import { FormsModule } from "@angular/forms";
-import { Level } from "../../../models/level.enum";
+import { Level, LEVEL_HINTS } from "../../../models/level.enum";
 import { GameService } from "../../../services/game.service";
 import { StartGameRequestDto } from "../../../models/start-game-request";
 import { MenuPanel } from "../../shared/menu-panel/menu-panel";
 import { BackDirective } from "../../shared/back.directive";
-import { MazeSummaryDto, MazeTemplateRequest } from "../../../models/maze";
+import { MAZE_LIMITS, MazeSummaryDto, MazeTemplateRequest } from "../../../models/maze";
 import { timeout } from "rxjs";
 
 @Component({
@@ -23,23 +23,8 @@ export class NewGameMenu {
     private readonly location = inject(Location);
 
     readonly levels = Object.values(Level);
-    readonly levelsHints = [
-        {
-            description: "Guardians roam the maze randomally.",
-            titleColor: "#78afa5",
-        },
-        {
-            description: "Guardians hunt you when you get close.",
-            titleColor: "#d9b96e",
-        },
-        {
-            description: "Guardians always track you.",
-            titleColor: "#ce7963",
-        },
-    ];
-
-    readonly widthLimit = [10, 40];;
-    readonly heightLimit = [10, 40];
+    readonly levelHints = LEVEL_HINTS;
+    readonly limits = MAZE_LIMITS;
 
     template = signal(
         (this.location.getState() as { template?: MazeSummaryDto } | null)?.template
@@ -60,8 +45,8 @@ export class NewGameMenu {
     templateReq = computed<MazeTemplateRequest>(() => ({
         id: this.mazeId().slice(0, 30).trim(),
         seed: this.parseSeed(this.seed()) ?? 0,
-        width: this.clamp(this.width(), this.widthLimit[0], this.widthLimit[1]),
-        height: this.clamp(this.height(), this.heightLimit[0], this.heightLimit[1]),
+        width: this.clamp(this.width(), this.limits.width.min, this.limits.width.max),
+        height: this.clamp(this.height(), this.limits.height.min, this.limits.height.max),
     }));
 
     constructor() {
