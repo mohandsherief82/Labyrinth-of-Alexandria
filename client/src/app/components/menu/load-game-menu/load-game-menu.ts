@@ -19,7 +19,6 @@ export class LoadGameMenu {
     
     selectedGame = signal<SavedSession | null>(null);
     games = signal<SavedSession[]>([]);
-    
 
     constructor() {
         this.gameService.listGames().subscribe((data) => {
@@ -31,6 +30,19 @@ export class LoadGameMenu {
         });
     }
 
+    deleteGame(game : SavedSession | null) {
+        if (game != null) {
+            this.gameService.deleteGame(game.id).subscribe({
+                next: () => {
+                    this.games.set(this.games().filter((v) => v.id != game.id));
+                    this.selectedGame.set(null);
+                }
+            });
+        }
+    }
+
+    // Helper function to view the time
+    
     timeAgo(date: Date): string {
         let seconds = Math.floor((Date.now() - date.getTime()) / 1000);
         if (seconds < 60) return 'Just now';
@@ -51,14 +63,5 @@ export class LoadGameMenu {
         }
 
         return 'Just now';
-    }
-
-    deleteGame(game : SavedSession | null) {
-        if (game != null) {
-            this.gameService.deleteGame(game.id).subscribe();
-
-            this.games.set(this.games().filter((v) => v.id != game.id));
-            this.selectedGame.set(null);
-        }
     }
 }

@@ -50,6 +50,23 @@ input[type="text"]:focus {
     gap: 2rem;
 }
 
+.invalid {
+    animation: 450ms invalid ease-in-out;
+}
+
+@keyframes invalid {
+    20%, 60%  {
+        padding-left: 2.1rem;
+    }
+    40%, 80% {
+        padding-left: 0.9rem;
+    }
+
+    0%, 100% {
+        padding-left: 1.5rem;
+    }
+}
+
 /* Difficulity */
 
 .right {
@@ -128,8 +145,8 @@ input[type="text"]:focus {
 
 /* Override width on the global style on text inputs */
 .dimensions > input {
-    width: 4.5rem;
     aspect-ratio: 1/1;
+    padding: 0.5rem;
     text-align: center;
 }
 
