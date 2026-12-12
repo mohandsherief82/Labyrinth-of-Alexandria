@@ -2,6 +2,7 @@ package com.alexu.cse223.labyrinth.repository;
 
 import com.alexu.cse223.labyrinth.domain.model.GameSession;
 import com.alexu.cse223.labyrinth.domain.model.MazeTemplate;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
 
 import java.util.Map;
 import java.util.Objects;
@@ -24,6 +25,7 @@ public class GameRegistry {
 
     private final Map<String, GameSession> sessions = new ConcurrentHashMap<>();
     private final Map<String, MazeTemplate> mazeTemplates = new ConcurrentHashMap<>();
+    private final Map<String, Maze> loadedMazes = new ConcurrentHashMap<>();
 
     private GameRegistry() {
         if (instance != null) {
@@ -141,7 +143,10 @@ public class GameRegistry {
     public boolean deleteMazeTemplate(String id) {
         Objects.requireNonNull(id, "id must not be null");
 
-        return mazeTemplates.remove(id) != null;
+        boolean removedTemplate = mazeTemplates.remove(id) != null;
+        boolean removedMaze = loadedMazes.remove(id) != null;
+
+        return removedTemplate || removedMaze;
     }
 
     /**
@@ -150,7 +155,10 @@ public class GameRegistry {
      * @return a snapshot of the ids; changing it does not affect the registry
      */
     public Set<String> getMazeIds() {
-        return Set.copyOf(mazeTemplates.keySet());
+        Set<String> ids = new java.util.HashSet<>(mazeTemplates.keySet());
+        ids.addAll(loadedMazes.keySet());
+
+        return Set.copyOf(ids);
     }
 
     /**
@@ -169,5 +177,31 @@ public class GameRegistry {
     public void clear() {
         sessions.clear();
         mazeTemplates.clear();
+        loadedMazes.clear();
+    }
+
+    /**
+     * Registers an already loaded maze in the catalogue.
+     *
+     * @param id the maze identifier
+     * @param maze the loaded maze
+     */
+    public void registerLoadedMaze(String id, Maze maze) {
+        Objects.requireNonNull(id, "id must not be null");
+        Objects.requireNonNull(maze, "maze must not be null");
+
+        loadedMazes.put(id, maze);
+    }
+
+    /**
+     * Finds an already loaded maze by id.
+     *
+     * @param id the maze identifier
+     * @return the loaded maze, or null if it does not exist
+     */
+    public Maze getLoadedMaze(String id) {
+        Objects.requireNonNull(id, "id must not be null");
+
+        return loadedMazes.get(id);
     }
 }

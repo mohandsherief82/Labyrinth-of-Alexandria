@@ -10,6 +10,10 @@ import com.alexu.cse223.labyrinth.domain.creation.factories.MediumLevelFactory;
 import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
 import com.alexu.cse223.labyrinth.domain.events.EventPublisher;
 import com.alexu.cse223.labyrinth.domain.model.Level;
+import com.alexu.cse223.labyrinth.adapter.JsonMazeAdapter;
+import com.alexu.cse223.labyrinth.adapter.MazeFileGenerator;
+import com.alexu.cse223.labyrinth.adapter.TextMazeAdapter;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
 import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
 import com.alexu.cse223.labyrinth.repository.GameRegistry;
@@ -17,6 +21,10 @@ import com.alexu.cse223.labyrinth.facade.GameFacade;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.stream.Stream;
 
 /**
  * Spring configuration bean definitions for the Labyrinth of Alexandria game.
@@ -37,7 +45,43 @@ public class AppConfig {
      */
     @Bean
     public GameRegistry gameRegistry() {
-        return GameRegistry.getInstance();
+        GameRegistry registry = GameRegistry.getInstance();
+
+        TextMazeAdapter textAdapter = new TextMazeAdapter();
+        JsonMazeAdapter jsonAdapter = new JsonMazeAdapter();
+
+        Path directory = MazeFileGenerator.getMazeDirectory();
+
+        try {
+            Files.createDirectories(directory);
+
+            try (Stream<Path> files = Files.list(directory)) {
+                for (Path file : files.filter(Files::isRegularFile).sorted().toList()) {
+                    String fileName = file.getFileName().toString();
+                    String id = fileName.substring(0, fileName.lastIndexOf('.'));
+
+                    Maze maze;
+
+                    if (fileName.endsWith(".txt")) {
+                        maze = textAdapter.load(file);
+                    } else if (fileName.endsWith(".json")) {
+                        maze = jsonAdapter.load(file);
+                    } else {
+                        continue;
+                    }
+
+                    registry.registerLoadedMaze(id, maze);
+                }
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not load maze files", e);
+        }
+
+        if (registry.getMazeIds().isEmpty()) {
+            throw new IllegalStateException("No maze files found in the mazes folder");
+        }
+
+        return registry;
     }
 
     /**

@@ -8,9 +8,14 @@ import com.alexu.cse223.labyrinth.domain.events.GemSpawned;
 import com.alexu.cse223.labyrinth.domain.events.Lost;
 import com.alexu.cse223.labyrinth.domain.events.Moved;
 import com.alexu.cse223.labyrinth.domain.events.WellEvent;
+import com.alexu.cse223.labyrinth.domain.model.Level;
 import com.alexu.cse223.labyrinth.domain.events.Won;
+
+import java.util.Objects;
+
 import com.alexu.cse223.labyrinth.api.dto.HudDto;
 import com.alexu.cse223.labyrinth.api.dto.PositionDto;
+import com.alexu.cse223.labyrinth.domain.model.Position;
 import lombok.Setter;
 
 /**
@@ -25,6 +30,13 @@ import lombok.Setter;
  */
 public class HudProjector implements GameEventListener {
 
+    private final String gameId;
+    private final Level level;
+
+    public HudProjector(String gameId, Level level) {
+        this.gameId = Objects.requireNonNull(gameId);
+        this.level = Objects.requireNonNull(level);
+    }
     /**
      * -- SETTER --
      *  Sets the hero's lives (used on game start or restart).
@@ -32,6 +44,7 @@ public class HudProjector implements GameEventListener {
      * @param lives starting lives
      */
     @Setter
+    
     private int lives = 3;
     private int x = 1;
     private int y = 1;
@@ -48,15 +61,17 @@ public class HudProjector implements GameEventListener {
 
     @Override
     public void onEvent(Event event) {
-        if (event instanceof Moved moved) {
+        if (!gameId.equals(event.getGameId())) {
+            return;
+        }
+        
+        if (event instanceof Moved) {
             turnNumber++;
         } else if (event instanceof WellEvent) {
             lives = Math.max(lives - 1, 0);
         } else if (event instanceof EnemyHit) {
             lives = Math.max(lives - 1, 0);
-            x = 1;
-            y = 1;
-        } else if (event instanceof GemCollected) {
+        }else if (event instanceof GemCollected) {
             gemsCollected++;
             lives = Math.min(lives + 1, 5);
         } else if (event instanceof GemSpawned) {
@@ -83,6 +98,18 @@ public class HudProjector implements GameEventListener {
      * @return the current HUD snapshot
      */
     public HudDto toDto() {
-        return new HudDto(lives, new PositionDto(x, y), turnNumber, compassBearing, gemsCollected, null);
+        return new HudDto(lives, new PositionDto(x, y), turnNumber, compassBearing, gemsCollected, level);
+    }
+
+    /**
+     * Resets the HUD to its initial state.
+     */
+    public void reset(Position entrance) {
+        lives = 3;
+        x = entrance.getX();
+        y = entrance.getY();
+        turnNumber = 0;
+        gemsCollected = 0;
+        compassBearing = 0.0;   // handled at game facade
     }
 }

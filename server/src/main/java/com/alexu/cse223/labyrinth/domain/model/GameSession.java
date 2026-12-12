@@ -83,15 +83,13 @@ public class GameSession {
     final double gemRate;
 
     final List<Enemy> enemies = new ArrayList<>();
+    final List<Position> initialEnemyPositions = new ArrayList<>();
     final List<Gem> gems = new ArrayList<>();
 
     final LevelContentFactory factory;
-
-    // Used to indicate possible positions where a gem can get spawned.
-    final List<Position> candidates = new ArrayList<>();
     
     @Getter
-    final Instant start;
+    Instant start;
     @Getter
     GameState state = GameState.IN_PROGRESS;
     @Getter
@@ -130,6 +128,7 @@ public class GameSession {
 
         for (Enemy e : enemies) {
             this.enemies.add(Objects.requireNonNull(e));
+            initialEnemyPositions.add(e.getPosition());
         }
 
         this.start = Instant.now();
@@ -139,16 +138,6 @@ public class GameSession {
 
         this.enemyCount=enemycount;
         this.factory=factory;
-
-        for (int y = 0; y < maze.getHeight(); y++) {
-            for (int x = 0; x < maze.getWidth(); x++) {
-                Position pos = new Position(x, y);
-
-                if (Objects.equals(maze.getCell(pos).getType(), CellType.FLOOR)){
-                    candidates.add(pos);
-                }
-            }
-        }
     }
 
     /**
@@ -227,5 +216,22 @@ public class GameSession {
         }
         state = result;
         endTime = Instant.now();
+    }
+
+    /**
+     * Restores the session to its initial state.
+     */
+    public void reset() {
+        hero.reset();
+
+        for (int i = 0; i < enemies.size(); i++) {
+            enemies.get(i).move(initialEnemyPositions.get(i));
+        }
+
+        gems.clear();
+        turn = 0;
+        state = GameState.IN_PROGRESS;
+        endTime = null;
+        start = Instant.now();
     }
 }

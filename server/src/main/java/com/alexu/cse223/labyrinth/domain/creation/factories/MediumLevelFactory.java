@@ -43,4 +43,9 @@ public class MediumLevelFactory extends BaseLevelContentFactory {
     protected int getMaxSpawnDistance() {
         return 10;
     }
+
+    @Override
+    public LevelContentFactory createNew(long seed) {
+        return new MediumLevelFactory(seed);
+    }
 }

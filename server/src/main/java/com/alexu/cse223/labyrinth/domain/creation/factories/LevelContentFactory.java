@@ -47,4 +47,12 @@ public interface LevelContentFactory {
      * @throws NullPointerException if {@code maze} is {@code null}
      */
     void setMaze(Maze maze);
+
+    /**
+     * Creates an independent factory using the given seed.
+     *
+     * @param seed the seed used for spawn selection
+     * @return a new factory instance
+     */
+    LevelContentFactory createNew(long seed);
 }

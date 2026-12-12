@@ -1,18 +1,16 @@
+
 package com.alexu.cse223.labyrinth.facade;
 
 import com.alexu.cse223.labyrinth.api.dto.GameEventDto;
 import com.alexu.cse223.labyrinth.api.dto.GameStateDto;
-import com.alexu.cse223.labyrinth.api.dto.HudDto;
-import com.alexu.cse223.labyrinth.api.dto.MazeSummaryDto;
 import com.alexu.cse223.labyrinth.api.dto.MoveRequestDto;
 import com.alexu.cse223.labyrinth.api.dto.StartGameRequestDto;
+import com.alexu.cse223.labyrinth.domain.creation.ConcreteLevelRegistry;
 import com.alexu.cse223.labyrinth.domain.creation.LevelRegistry;
 import com.alexu.cse223.labyrinth.domain.creation.MazeBuilder;
 import com.alexu.cse223.labyrinth.domain.creation.MazeGenerator;
-import com.alexu.cse223.labyrinth.domain.creation.ConcreteLevelRegistry;
 import com.alexu.cse223.labyrinth.domain.creation.factories.EasyLevelFactory;
 import com.alexu.cse223.labyrinth.domain.creation.factories.HardLevelFactory;
-import com.alexu.cse223.labyrinth.domain.creation.factories.LevelContentFactory;
 import com.alexu.cse223.labyrinth.domain.creation.factories.MediumLevelFactory;
 import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
 import com.alexu.cse223.labyrinth.domain.events.EventPublisher;
@@ -31,11 +29,11 @@ import com.alexu.cse223.labyrinth.domain.model.cells.Floor;
 import com.alexu.cse223.labyrinth.domain.model.cells.Well;
 import com.alexu.cse223.labyrinth.repository.GameRegistry;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import java.time.Instant;
-import java.util.Map;
+import org.junit.jupiter.api.io.TempDir;
+import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -50,6 +48,14 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class GameFacadeTest {
 
+    @TempDir
+    Path tempDir;
+
+    @BeforeEach
+    void setUp() {
+        GameRegistry.getInstance().clear();
+    }
+
     private GameFacade newFacade(long seed) {
         GameRegistry registry = GameRegistry.getInstance();
         LevelRegistry levelRegistry = ConcreteLevelRegistry.getInstance();
@@ -63,13 +69,15 @@ class GameFacadeTest {
         levelRegistry.register(Level.MEDIUM, new MediumLevelFactory(randomizer.nextLong()));
         levelRegistry.register(Level.HARD, new HardLevelFactory(randomizer.nextLong()));
 
-        return new GameFacade(registry, levelRegistry, eventPublisher, engine, mazeGenerator, seed);
+        return new GameFacade(registry, levelRegistry, eventPublisher, engine, mazeGenerator, seed, tempDir);
     }
 
     @Test
     @DisplayName("startGame creates a session with hero at entrance and enemies spawned")
     void testStartGameCreatesSession() {
         GameFacade facade = newFacade(42L);
+
+        facade.saveMazeTemplate("maze-1", 42L, 12, 12);
 
         StartGameRequestDto req = new StartGameRequestDto("maze-1", Level.EASY, 42L);
         GameStateDto session = facade.startGame(req);
@@ -86,6 +94,10 @@ class GameFacadeTest {
     @DisplayName("startGame with different levels produces different enemy counts or strategies")
     void testStartGameDifferentLevels() {
         GameFacade facade = newFacade(42L);
+
+        facade.saveMazeTemplate("maze-easy", 42L, 12, 12);
+        facade.saveMazeTemplate("maze-medium", 42L, 12, 12);
+        facade.saveMazeTemplate("maze-hard", 42L, 12, 12);
 
         GameStateDto easy = facade.startGame(new StartGameRequestDto("maze-easy", Level.EASY, 1L));
         GameStateDto medium = facade.startGame(new StartGameRequestDto("maze-medium", Level.MEDIUM, 1L));
@@ -104,6 +116,8 @@ class GameFacadeTest {
     void testStartGameWithoutSeed() {
         GameFacade facade = newFacade(42L);
 
+        facade.saveMazeTemplate("maze-noseed", 42L, 12, 12);
+
         StartGameRequestDto req = new StartGameRequestDto("maze-noseed", Level.EASY, null);
         GameStateDto session = facade.startGame(req);
 
@@ -116,9 +130,17 @@ class GameFacadeTest {
     void testStartGameNullLevel() {
         GameFacade facade = newFacade(42L);
 
-        assertThrows(NullPointerException.class, () -> {
-            facade.startGame(new StartGameRequestDto("maze-bad", null, 1L));
-        });
+        facade.saveMazeTemplate("maze-bad", 42L, 12, 12);
+
+        assertThrows(NullPointerException.class, () -> facade.startGame(new StartGameRequestDto("maze-bad", null, 1L)));
+    }
+
+    @Test
+    @DisplayName("startGame rejects an unknown maze id")
+    void testStartGameUnknownMaze() {
+        GameFacade facade = newFacade(42L);
+
+        assertThrows(IllegalArgumentException.class, () -> facade.startGame(new StartGameRequestDto("unknown", Level.EASY, 42L)));
     }
 
     @Test
@@ -184,6 +206,18 @@ class GameFacadeTest {
     }
 
     @Test
+    @DisplayName("generateMaze returns the registered loaded maze")
+    void testGenerateMazeLoadedMaze() {
+        GameFacade facade = newFacade(42L);
+
+        Maze maze = buildOpenMazeWithTarget(new Floor(new Position(2, 1)), new Position(6, 6));
+
+        GameRegistry.getInstance().registerLoadedMaze("loaded-maze", maze);
+
+        assertSame(maze, facade.generateMaze("loaded-maze"));
+    }
+
+    @Test
     @DisplayName("saveSession returns false for unknown session")
     void testSaveSessionUnknown() {
         GameFacade facade = newFacade(42L);
@@ -208,6 +242,7 @@ class GameFacadeTest {
                 builder.setCell(new Floor(new Position(x, y)));
             }
         }
+
         builder.setCell(new Entrance(new Position(1, 1)));
         builder.setCell(new Exit(exitPos));
         builder.setCell(targetCell);
