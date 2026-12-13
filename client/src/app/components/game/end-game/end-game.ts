@@ -14,7 +14,6 @@ export class EndGame {
     restart = output();
 
     formatTime(ms = 0): string {
-        alert(this.state());
         const totalSeconds = Math.floor(ms / 1000);
         const minutes = Math.floor(totalSeconds / 60);
         const seconds = totalSeconds % 60;

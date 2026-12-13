@@ -33,7 +33,8 @@ app-menu-card .left > .id {
 }
 
 app-menu-card .right {
-    gap: 0.5rem;
+    gap: .5rem;
+    margin-right: 4px;
 }
 
 app-menu-card .right img {

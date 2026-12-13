@@ -15,6 +15,7 @@ export interface StartGameRequestDto {
     seed?: number;
     width: number;
     height: number;
+    ignoreId: boolean;
 }
 
 export interface SavedSession {
