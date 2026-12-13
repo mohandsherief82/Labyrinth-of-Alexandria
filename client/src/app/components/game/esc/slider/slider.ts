@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, input, model, viewChild } from "@angular/core";
+import { Component, computed, ElementRef, input, model, output, viewChild } from "@angular/core";
 
 @Component({
     imports: [],
@@ -11,6 +11,8 @@ export class Slider {
     max = input<number>(10);
     step = input<number>(1);
     value = model<number>(50);
+
+    moving = model<boolean>();
 
     private readonly track = viewChild.required<ElementRef<HTMLElement>>("track");
     private isDragging = false;
@@ -28,17 +30,20 @@ export class Slider {
         this.isDragging = true;
         this.track().nativeElement.setPointerCapture(event.pointerId);
         this.updateFromClientY(event.clientY);
+        this.moving.set(false);
     }
-
+    
     onPointerMove(event: PointerEvent): void {
         if (!this.isDragging) return;
         this.updateFromClientY(event.clientY);
+        this.moving.set(true);
     }
-
+    
     onPointerUp(event: PointerEvent): void {
         if (!this.isDragging) return;
         this.isDragging = false;
         this.track().nativeElement.releasePointerCapture(event.pointerId);
+        this.moving.set(false);
     }
 
     private updateFromClientY(clientY: number): void {

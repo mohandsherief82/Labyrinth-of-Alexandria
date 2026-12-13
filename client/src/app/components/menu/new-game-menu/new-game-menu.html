@@ -4,19 +4,18 @@
         <div class="left">
             <div class="field">
                 <span class="label">Maze Template Name</span>
-                <input type="text" maxlength="30" [class.invalid] = "runInvalidAnimation()"
-                    [(ngModel)]="mazeId" 
-                    name="playerName" 
+                <input type="text" maxlength="30" [class.invalid] = "runInvalidAnimation() == 'name'"
+                    [(ngModel)]="mazeId" name="playerName" 
                     [disabled]="template()!=undefined" 
                     (change)="mazeId().trim() == ''? mazeId.set('New Maze') : ''" 
                 />
             </div>
 
             <div class="field">
-                <span class="label">Seed <span class="hint">(Leave empty for random)</span></span>
+                <span class="label">Seed <span class="hint">(Cannot be empty when saving a template)</span></span>
                 <input type="text" [(ngModel)]="seed" name="seed"
-                    [disabled]="template() != undefined";
-                    [placeholder]="template()? `Using ${template()?.id}'s seed` : 'Random seed..'"; 
+                    [disabled]="template() != undefined"; [class.invalid] = "runInvalidAnimation() == 'seed'"
+                    [placeholder]="template()? `Using ${template()?.id}'s seed` : 'Random seed...'"; 
                 />
             </div>
         </div>
@@ -38,7 +37,7 @@
 
     <div class="field-row">
         <div class="field">
-            <span class="label">Dimensions <span class="hint">(10-40)</span></span>
+            <span class="label">Dimensions <span class="hint">({{limits.width.min}}-{{limits.width.max}})</span></span>
             <div class="dimensions">
 
                 <input type="text" 

@@ -41,6 +41,7 @@ export class NewGameMenu {
         mazeId: this.mazeId().slice(0, 30).trim(),
         width: this.clamp(this.width(), this.limits.width.min, this.limits.width.max),
         height: this.clamp(this.height(), this.limits.height.min, this.limits.height.max),
+        ignoreId: this.template() === undefined,
     }));
 
     templateReq = computed<MazeTemplateRequest>(() => ({
@@ -54,7 +55,7 @@ export class NewGameMenu {
         this.location.replaceState(this.location.path());
     }
 
-    runInvalidAnimation = signal(false);
+    runInvalidAnimation = signal<string | null>(null);
     saveTemplateText = signal("Save Template")
     startGameText = signal("Start New Game")
 
@@ -86,23 +87,33 @@ export class NewGameMenu {
     }
 
     saveTemplate() {
-        if (this.isValidMazeName(this.mazeId())) {
-            this.gameService.saveTemplate(this.templateReq()).subscribe({
-                next: () => {
-                    this.buttonTextChange(this.saveTemplateText, "Saved!", "Save Template");
-                },
-                error: (error) => {
-                    console.error("Could not save template:", error);
-                    this.buttonTextChange(this.saveTemplateText, "Couldn't Save", "Save Template");
-                }
-            });
-
-        } else {
-            this.runInvalidAnimation.set(false);
+        if (!this.isValidMazeName(this.mazeId())) {
+            this.runInvalidAnimation.set(null);
             requestAnimationFrame(() => {
-                this.runInvalidAnimation.set(true);
+                this.runInvalidAnimation.set('name');
             })
+
+            return;
         }
+        
+        if (this.seed() == null || this.seed() == "") {
+            this.runInvalidAnimation.set(null);
+            requestAnimationFrame(() => {
+                this.runInvalidAnimation.set('seed');
+            })
+    
+            return;
+        }
+
+        this.gameService.saveTemplate(this.templateReq()).subscribe({
+            next: () => {
+                this.buttonTextChange(this.saveTemplateText, "Saved!", "Save Template");
+            },
+            error: (error) => {
+                console.error("Could not save template:", error);
+                this.buttonTextChange(this.saveTemplateText, "Couldn't Save", "Save Template");
+            }
+        });
     }
 
     // Validations

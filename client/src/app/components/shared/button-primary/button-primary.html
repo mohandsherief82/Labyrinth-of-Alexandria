@@ -1,4 +1,4 @@
-<button (click)="clicked.emit()" [class]="size()" [disabled]="disable()">
+<button (click)="clicked.emit()" [class]="size()" [disabled]="disable()" [style.--height]="height() + 'px'">
     {{ label() }}
 </button>
 

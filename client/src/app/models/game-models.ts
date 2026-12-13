@@ -15,11 +15,21 @@ export interface StartGameRequestDto {
     seed?: number;
     width: number;
     height: number;
+    ignoreId: boolean;
+}
+
+export interface SaveGameRequest {
+    saveName: string;
 }
 
 export interface SavedSession {
     id: string;
+    name: string;
     savedAt: Date;
+}
+export interface SavedSessionInfo {
+    sessionId: string;
+    savedAt: String;
 }
 
 export interface PositionDto {
@@ -47,8 +57,8 @@ export interface GameStateDto {
     enemyPositions: PositionDto[];
     gemPositions: PositionDto[];
     hud: HudDto;
-    events: GameEventDto[];
     elapsedTime: number;
+    events: GameEventDto[];
 }
 
 export interface tile {
@@ -59,3 +69,24 @@ export interface tile {
     variant: string;
     decor?: string;
 }
+
+export const FLOOR_DECORS: string[] = [
+    'floor_bush',
+    'floor_pebbles',
+    'floor_bones',
+    'floor_skull',
+    'floor_pottery',
+    'floor_sand',
+    'floor_crack',
+];
+
+export const WALL_DECORS: string[] = [
+    'wall_torch',
+    'wall_vine',
+    'wall_cracks',
+    'wall_eye_carving',
+    'wall_key',
+    'wall_chain',
+    'wall_cobweb',
+    'wall_moss',
+];

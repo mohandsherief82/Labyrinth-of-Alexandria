@@ -8,7 +8,7 @@ export interface MazeSummaryDto {
 
 export interface MazeTemplateRequest {
     id: string;
-    seed: number;
+    seed?: number;
     width: number;
     height: number;
 }

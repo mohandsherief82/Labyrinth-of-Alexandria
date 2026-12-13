@@ -63,7 +63,8 @@ export class Game {
             this.location.replaceState(this.location.path());
         } else {
             this.gameService.listGames().subscribe((saved) => {
-                this.isSaved.set(this.gameId in saved);
+                const sessions = Object.entries(saved).map(([name, session]) => (session.sessionId));
+                this.isSaved.set(sessions.includes(this.gameId));
             });
         }
     }
@@ -97,14 +98,14 @@ export class Game {
     }
 
     save() {
-        this.gameService.saveGame(this.gameId).subscribe({
+        this.gameService.saveGame(this.gameId, {saveName : this.gameId.replaceAll('-', '')}).subscribe({
             next: (data) => {
                 this.buttonTextChange(this.saveGameText, 'Saved!', 'Save Session')
                 this.isSaved.set(true);
             },
             error: (err) => {
                 console.error("Couldn't Save Game", err);
-                this.buttonTextChange(this.saveGameText, "Couldn't Save Session!", 'Save Session')
+                this.buttonTextChange(this.saveGameText, "Couldn't Save!", 'Save Session')
             }
         });
     }
