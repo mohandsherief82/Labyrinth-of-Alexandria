@@ -32,7 +32,7 @@ export class GameService {
     }
     
     deleteTemplate(id: string) {
-        return this.http.delete(`${this.url}/mazes/templates/${id}`);
+        return this.http.delete(`${this.url}/mazes/templates/${encodeURIComponent(id)}`);
     }
     
     

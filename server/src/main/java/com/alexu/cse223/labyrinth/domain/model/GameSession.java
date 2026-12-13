@@ -115,6 +115,8 @@ public class GameSession {
      * @param maxGems    the most gems allowed on the board at once
      * @param gemRate    the probability of a gem spawning each turn, from 0 to 1
      * @throws NullPointerException if any object argument, or any enemy, is null
+     * @param enemycount number of enemies
+     * @param factory    level content factory
      */
     public GameSession(Maze maze, Level level, RandomSource random, Hero hero, int maxGems, double gemRate, Enemy[] enemies, int enemycount, LevelContentFactory factory) {
         this.maze = Objects.requireNonNull(maze);
@@ -196,6 +198,11 @@ public class GameSession {
      */
     public void advanceTurn() { turn++; }
     
+    /**
+     * Returns the hero's current position.
+     *
+     * @return the hero position
+     */
     public Position getHeroPos(){
         return hero.getPosition();
     }
@@ -219,14 +226,21 @@ public class GameSession {
     }
 
     /**
+     * Restores every enemy to the position where it spawned at the start of the game.
+     * This is used after enemy contact and during a full game restart.
+     */
+    public void resetEnemyPositions() {
+        for (int i = 0; i < enemies.size(); i++) {
+            enemies.get(i).move(initialEnemyPositions.get(i));
+        }
+    }
+
+    /**
      * Restores the session to its initial state.
      */
     public void reset() {
         hero.reset();
-
-        for (int i = 0; i < enemies.size(); i++) {
-            enemies.get(i).move(initialEnemyPositions.get(i));
-        }
+        resetEnemyPositions();
 
         gems.clear();
         turn = 0;

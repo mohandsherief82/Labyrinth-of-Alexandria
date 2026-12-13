@@ -8,6 +8,12 @@ import com.alexu.cse223.labyrinth.domain.model.Position;
 public class Moved extends DomainEvent {
     private Position movPos;
 
+    /**
+     * Creates a Moved event.
+     *
+     * @param id  the game session ID
+     * @param pos the new position
+     */
     public Moved(String id,Position pos) {
         super(id);
         this.movPos = pos;

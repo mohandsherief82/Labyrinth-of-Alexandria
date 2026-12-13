@@ -21,6 +21,6 @@ export interface MazeTemplateDto {
 }
 
 export const MAZE_LIMITS = {
-    width: { min: 10, max: 40 },
-    height: { min: 10, max: 40 },
+    width: { min: 8, max: 40 },
+    height: { min: 8, max: 40 },
 }

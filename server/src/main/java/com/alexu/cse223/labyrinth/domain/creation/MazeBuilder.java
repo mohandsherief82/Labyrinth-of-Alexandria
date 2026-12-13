@@ -82,6 +82,7 @@ public class MazeBuilder {
 
     /**
      * Connects all enemy accessible areas by breaking only the walls needed.
+     * @return this builder
      */
     public MazeBuilder connectEnemyRegions() {
         Position entrance = findEntrance();

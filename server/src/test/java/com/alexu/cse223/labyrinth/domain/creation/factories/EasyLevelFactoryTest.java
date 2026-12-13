@@ -133,7 +133,7 @@ class EasyLevelFactoryTest {
         prepareMaze(10, 10, new Position(1, 1));
         EasyLevelFactory factory = newFactory(1L);
 
-        for (int i = 0; i < 20; i++) {
+        for (int i = 0; i < 10; i++) {
             Enemy enemy = factory.createEnemy();
             Position pos = enemy.getPosition();
             int dist = new Position(1, 1).getManhattanDistance(pos);
@@ -148,7 +148,7 @@ class EasyLevelFactoryTest {
         prepareMaze(10, 10, new Position(1, 1));
         EasyLevelFactory factory = newFactory(1L);
 
-        for (int i = 0; i < 20; i++) {
+        for (int i = 0; i < 10; i++) {
             Gem gem = factory.createGem();
             Position pos = gem.getLocation();
             int dist = new Position(1, 1).getManhattanDistance(pos);

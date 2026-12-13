@@ -32,6 +32,12 @@ public class HudProjector implements GameEventListener {
     private final String gameId;
     private final Level level;
 
+    /**
+     * Creates a HudProjector for the given game session and difficulty level.
+     *
+     * @param gameId the game session ID
+     * @param level  the difficulty level
+     */
     public HudProjector(String gameId, Level level) {
         this.gameId = Objects.requireNonNull(gameId);
         this.level = Objects.requireNonNull(level);
@@ -102,6 +108,7 @@ public class HudProjector implements GameEventListener {
 
     /**
      * Resets the HUD to its initial state.
+     * @param entrance the entrance position to reset to
      */
     public void reset(Position entrance) {
         lives = 3;

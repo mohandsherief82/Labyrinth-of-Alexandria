@@ -1,5 +1,8 @@
 package com.alexu.cse223.labyrinth.domain.events;
 
+/**
+ * Event published when the hero collects a gem.
+ */
 public class GemCollected extends DomainEvent {
 
     /**

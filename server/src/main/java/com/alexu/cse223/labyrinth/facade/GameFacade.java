@@ -18,6 +18,7 @@ import com.alexu.cse223.labyrinth.domain.events.Lost;
 import com.alexu.cse223.labyrinth.domain.events.Won;
 import com.alexu.cse223.labyrinth.domain.events.listener.HudProjector;
 import com.alexu.cse223.labyrinth.domain.model.CellType;
+import com.alexu.cse223.labyrinth.domain.model.Compass;
 import com.alexu.cse223.labyrinth.domain.model.Direction;
 import com.alexu.cse223.labyrinth.domain.model.Enemy;
 import com.alexu.cse223.labyrinth.domain.model.GameSession;
@@ -26,11 +27,11 @@ import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.MazeTemplate;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
-import com.alexu.cse223.labyrinth.repository.GameRepository;
-import com.alexu.cse223.labyrinth.domain.model.Compass;
 import com.alexu.cse223.labyrinth.adapter.MazeFileGenerator;
+import com.alexu.cse223.labyrinth.repository.GameRepository;
 
 import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -68,20 +69,20 @@ public class GameFacade {
 
     /**
      * Saved session information: the session ID and when it was saved.
+     * @param sessionId the saved session ID
+     * @param savedAt   the timestamp when it was saved
      */
     public record SavedSessionInfo(String sessionId, Instant savedAt) {}
 
     /**
      * Constructs the facade with all required dependencies injected.
      *
-     * @param registry      the game session and maze template registry
+     * @param registry the game session and maze template registry
      * @param levelRegistry the difficulty level to factory registry
      * @param eventPublisher the domain event publisher for observer notification
-     * @param engine        the game turn engine
+     * @param engine the game turn engine
      * @param mazeGenerator the procedural maze generator
-     * @param seed          the RNG seed used to initialise the facade's internal
-     *                      random source. This seed is used to generate random
-     *                      seeds for new games when the client does not supply one.
+     * @param seed the RNG seed used to initialise the facade's internal random source
      * @throws NullPointerException if any dependency is {@code null}
      */
     public GameFacade(GameRepository registry,
@@ -94,6 +95,18 @@ public class GameFacade {
                 seed, MazeFileGenerator.getMazeDirectory());
     }
 
+    /**
+     * Constructs the facade with a custom maze directory.
+     *
+     * @param registry the game session and maze template registry
+     * @param levelRegistry the difficulty level to factory registry
+     * @param eventPublisher the domain event publisher for observer notification
+     * @param engine the game turn engine
+     * @param mazeGenerator the procedural maze generator
+     * @param seed the RNG seed used to initialise the facade's internal random source
+     * @param mazeDirectory the directory used to store maze template files
+     * @throws NullPointerException if any dependency is {@code null}
+     */
     public GameFacade(GameRepository registry,
                       LevelRegistry levelRegistry,
                       EventPublisher eventPublisher,
@@ -121,20 +134,10 @@ public class GameFacade {
         List<MazeSummaryDto> summaries = new ArrayList<>();
 
         for (String id : registry.getMazeIds()) {
-            Maze maze = registry.getLoadedMaze(id);
+            Maze maze = generateMaze(id);
 
             if (maze == null) {
-                MazeTemplate template = registry.getMazeTemplate(id);
-
-                if (template == null) {
-                    continue;
-                }
-
-                maze = mazeGenerator.generate(
-                        template.seed(),
-                        template.width(),
-                        template.height()
-                );
+                continue;
             }
 
             summaries.add(
@@ -152,73 +155,73 @@ public class GameFacade {
     }
 
     /**
-     * Registers a maze template in the catalogue so it can be selected when
-     * starting a game. The template is only stored after a maze has been
-     * successfully generated from the seed, ensuring that invalid seeds are
-     * never persisted.
+     * Registers a maze template in the catalogue and saves it as a JSON file.
+     * The template is only stored after a maze has been successfully generated
+     * from the seed, ensuring that invalid seeds are never persisted.
      *
-     * @param id    the unique maze identifier; must not be {@code null}
-     * @param seed  the RNG seed used to generate the maze
+     * @param id the unique maze identifier; must not be {@code null}
+     * @param seed the RNG seed used to generate the maze
      * @param width number of columns (between 8 and 40)
      * @param height number of rows (between 8 and 40)
-     * @throws NullPointerException     if {@code id} is {@code null}
-     * @throws IllegalArgumentException if the seed cannot generate a valid maze
-     *                                  or dimensions are outside 8-40
+     * @throws NullPointerException if {@code id} is {@code null}
+     * @throws IllegalArgumentException if the id already exists, the seed cannot
+     *                                  generate a valid maze, or dimensions are outside 8-40
      */
     public void saveMazeTemplate(String id, long seed, int width, int height) {
-        Objects.requireNonNull(id, "id must not be null");
 
-        // Validate that the seed can generate a valid maze before persisting
+        if (registry.getMazeIds().contains(id)
+                || Files.exists(mazeDirectory.resolve(id + ".json"))
+                || Files.exists(mazeDirectory.resolve(id + ".txt"))) {
+            throw new IllegalArgumentException("A maze with id '" + id + "' already exists");
+        }
+
+        Maze maze = mazeGenerator.generate(seed, width, height);
+        Path file = mazeDirectory.resolve(id + ".json");
+
         try {
-            mazeGenerator.generate(seed, width, height);
-            // If we get here, the maze generated successfully
+            Files.createDirectories(mazeDirectory);
+            Files.createFile(file);
+
+            MazeFileGenerator.saveJsonMaze(maze, file);
             registry.registerMazeTemplate(id, seed, width, height);
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException(
-                    "Seed " + seed + " cannot generate a valid maze with dimensions " +
-                            width + "x" + height + ": " + e.getMessage(), e);
+
+        } catch (FileAlreadyExistsException e) {
+            throw new IllegalArgumentException("A maze with id '" + id + "' already exists");
+
+        } catch (IOException e) {
+            try {
+                Files.deleteIfExists(file);
+            } catch (IOException cleanupError) {
+                e.addSuppressed(cleanupError);
+            }
+
+            throw new IllegalStateException("Could not save maze template: " + id, e);
+
+        } catch (RuntimeException e) {
+            try {
+                Files.deleteIfExists(file);
+            } catch (IOException cleanupError) {
+                e.addSuppressed(cleanupError);
+            }
+
+            throw e;
         }
     }
 
     /**
-     * Deletes a maze template from the catalogue.
+     * Generates a maze from a registered template or returns an already loaded maze.
      *
-     * @param id the template id; must not be {@code null}
-     * @return {@code true} if a template was removed, {@code false} if none had that id
-     * @throws NullPointerException if {@code id} is {@code null}
-     */
-    public boolean deleteMazeTemplate(String id) {
-        Objects.requireNonNull(id, "id must not be null");
-        return registry.deleteMazeTemplate(id);
-    }
-
-    /**
-     * Finds a maze template by id.
-     *
-     * @param id the template id; must not be {@code null}
-     * @return the {@link MazeTemplate}, or {@code null} if there is none with that id
-     * @throws NullPointerException if {@code id} is {@code null}
-     */
-    public MazeTemplate getMazeTemplate(String id) {
-        Objects.requireNonNull(id, "id must not be null");
-        return registry.getMazeTemplate(id);
-    }
-
-    /**
-     * Generates a {@link Maze} from a registered template on demand. Because the
-     * generator is deterministic, the same template always produces the same maze.
-     *
-     * @param id the template id; must not be {@code null}
-     * @return the generated {@link Maze}, or {@code null} if no template exists
+     * @param id the maze template identifier
+     * @return the generated or loaded maze, or {@code null} if it does not exist
      * @throws NullPointerException if {@code id} is {@code null}
      */
     public Maze generateMaze(String id) {
         Objects.requireNonNull(id, "id must not be null");
 
-        Maze loadedMaze = registry.getLoadedMaze(id);
+        Maze maze = registry.getLoadedMaze(id);
 
-        if (loadedMaze != null) {
-            return loadedMaze;
+        if (maze != null) {
+            return maze;
         }
 
         MazeTemplate template = registry.getMazeTemplate(id);
@@ -237,50 +240,52 @@ public class GameFacade {
     /**
      * Initializes and registers a new game session using the requested maze and difficulty level.
      * If a maze template exists for the given maze id, it is used to generate the maze;
-     * otherwise a new maze is generated procedurally from the provided seed.
+     * otherwise a new maze is generated procedurally from the provided seed and dimensions.
      *
      * @param req start-game parameters including maze ID, difficulty level, and optional seed
      * @return the newly created {@link GameStateDto} positioned at the maze entrance
-     * @throws NullPointerException     if {@code req} or {@code req.level()} is {@code null}
+     * @throws NullPointerException if {@code req} or {@code req.level()} is {@code null}
      * @throws IllegalArgumentException if no factory is registered for the given level
      */
     public GameStateDto startGame(StartGameRequestDto req) {
         Objects.requireNonNull(req, "request must not be null");
         Objects.requireNonNull(req.level(), "level must not be null");
+        validateStartGameRequest(req);
 
         long seed = req.seed() != null ? req.seed() : seededRandomSource.nextLong();
 
-        // Obtain the selected maze
-        Maze maze = registry.getLoadedMaze(req.mazeId());
-        boolean generatedMaze = false;
+        Maze maze;
 
-        if (maze == null) {
-            MazeTemplate template = registry.getMazeTemplate(req.mazeId());
+        if (req.ignoreId()) {
+            maze = mazeGenerator.generate(seed, req.width(), req.height());
+        }
+        else {
+            maze = registry.getLoadedMaze(req.mazeId());
+            if (maze == null) {
+                MazeTemplate template = registry.getMazeTemplate(req.mazeId());
 
-            if (template == null) {
-                throw new IllegalArgumentException("Unknown maze id: " + req.mazeId());
+                if (template != null) {
+                    maze = mazeGenerator.generate(
+                            template.seed(),
+                            template.width(),
+                            template.height());
+                }
+                else {
+                    maze = mazeGenerator.generate(seed, req.width(), req.height());
+                }
             }
-
-            maze = mazeGenerator.generate(
-                    template.seed(),
-                    template.width(),
-                    template.height()
-            );
-
-            generatedMaze = true;
         }
 
-        // Create hero at the maze entrance
         Hero hero = new Hero(3, maze.getEntrance());
 
-        // Look up the factory for this difficulty level
         LevelContentFactory factory = levelRegistry.getFactory(req.level());
+
         if (factory == null) {
             throw new IllegalArgumentException("No factory registered for level: " + req.level());
         }
+
         factory = factory.createNew(seed);
 
-        // Build the session via the builder
         GameSession session = new GameSessionBuilder(
                 req.level(),
                 new SeededRandomSource(seed),
@@ -294,33 +299,61 @@ public class GameFacade {
                 .build();
 
         String sessionId = session.getId();
-        if (generatedMaze) {
-            try {
-                int number = 1;
-                while (Files.exists(mazeDirectory.resolve("maze" + number + ".json"))) {
-                    number++;
-                }
-                MazeFileGenerator.saveJsonMaze(maze, mazeDirectory.resolve("maze" + number + ".json"));
 
-            } catch (IOException e) {
-                throw new IllegalStateException("Could not save generated maze", e);
-            }
-        }
-        
-        // Register the session under its own id (from GameSession) and create its HUD projector
+        // Starting a game does not save a maze file.
+        // Only saveMazeTemplate() writes a file when requested by the user.
         registry.registerSession(session);
-        HudProjector projector = new HudProjector(session.getId(), session.getLevel());
+
+        HudProjector projector = new HudProjector(
+                session.getId(),
+                session.getLevel()
+        );
 
         projector.setLives(hero.getLives());
-        projector.setPosition(hero.getPosition().getX(), hero.getPosition().getY());
-        projector.setCompassBearing(Compass.bearingDegrees(hero.getPosition(), Compass.nearestExit(hero.getPosition(), maze.getExits())));
+        projector.setPosition(
+                hero.getPosition().getX(),
+                hero.getPosition().getY()
+        );
+
+        projector.setCompassBearing(Compass.bearingDegrees(
+                hero.getPosition(),
+                Compass.nearestExit(hero.getPosition(), maze.getExits())
+        ));
 
         hudProjectors.put(sessionId, projector);
-
-        // Subscribe the projector to game events
         eventPublisher.subscribe(projector);
 
         return toGameStateDto(session, sessionId, List.of(), null);
+    }
+
+    /**
+     * Validates the maze information supplied by the frontend.
+     *
+     * @param req the start-game request
+     */
+    private void validateStartGameRequest(StartGameRequestDto req) {
+        Objects.requireNonNull(req.mazeId(), "mazeId must not be null");
+
+        if (req.mazeId().isBlank()) {
+            throw new IllegalArgumentException("Maze name must not be blank");
+        }
+
+        if ((req.width() == null) != (req.height() == null)) {
+            throw new IllegalArgumentException("Both maze width and height must be supplied");
+        }
+
+        if (registry.getLoadedMaze(req.mazeId()) == null
+                && registry.getMazeTemplate(req.mazeId()) == null
+                && req.width() == null) {
+            throw new IllegalArgumentException(
+                    "Unknown maze id. Supply width and height to generate a new maze");
+        }
+
+        if (req.width() != null
+                && (req.width() < 8 || req.width() > 40
+                || req.height() < 8 || req.height() > 40)) {
+            throw new IllegalArgumentException("Maze dimensions must be between 8 and 40");
+        }
     }
 
     /**
@@ -344,8 +377,8 @@ public class GameFacade {
     /**
      * Applies one hero movement step in the specified direction and returns the resulting game state.
      *
-     * @param id   unique id of the active game session
-     * @param req  movement payload containing the cardinal direction
+     * @param id unique id of the active game session
+     * @param req movement payload containing the cardinal direction
      * @return updated {@link GameStateDto} reflecting the hero's new position and emitted turn events
      * @throws NullPointerException if {@code id} or {@code req} is {@code null}
      * @throws IllegalArgumentException if the direction is not one of UP, DOWN, LEFT, RIGHT
@@ -353,8 +386,6 @@ public class GameFacade {
     public GameStateDto move(String id, MoveRequestDto req) {
         Objects.requireNonNull(id, "id must not be null");
         Objects.requireNonNull(req, "request must not be null");
-
-        // TODO: Needs fixing.
 
         GameSession session = registry.getSession(id);
         if (session == null) {
@@ -364,16 +395,19 @@ public class GameFacade {
         Direction dir = parseDirection(req.direction());
         List<DomainEvent> domainEvents = engine.playTurn(session, dir);
 
-        // Update the HUD after the turn
         HudProjector projector = hudProjectors.get(id);
         if (projector != null) {
             Position heroPos = session.getHeroPos();
             projector.setPosition(heroPos.getX(), heroPos.getY());
-            projector.setCompassBearing(Compass.bearingDegrees(heroPos, Compass.nearestExit(heroPos, session.getMaze().getExits())));
+            projector.setCompassBearing(Compass.bearingDegrees(
+                    heroPos,
+                    Compass.nearestExit(heroPos, session.getMaze().getExits())
+            ));
         }
 
         List<GameEventDto> eventDtos = new ArrayList<>();
         Long elapsedTime = null;
+
         for (DomainEvent domainEvent : domainEvents) {
             if (domainEvent instanceof Won won) {
                 elapsedTime = won.getElapsedTime();
@@ -429,24 +463,24 @@ public class GameFacade {
         HudProjector projector = hudProjectors.get(id);
         if (projector != null) {
             projector.reset(entrance);
-            projector.setCompassBearing(Compass.bearingDegrees(entrance, Compass.nearestExit(entrance, session.getMaze().getExits())));
+            projector.setCompassBearing(Compass.bearingDegrees(
+                    entrance,
+                    Compass.nearestExit(entrance, session.getMaze().getExits())
+            ));
         }
 
         return toGameStateDto(session, id, List.of(new GameEventDto("GameRestarted")), null);
     }
 
     /**
-     * Saves the entire game session state, including the hero position, enemies on the
-     * board, and the last played time. The session is already held in memory by the
-     * registry; this method records the save timestamp so the session can be identified
-     * as saved and resumed later.
+     * Saves the session information in memory so it can be identified as saved.
      *
-     * @param id         unique id of the game session to save; must not be {@code null}
-     * @param saveName   user-specified name for this saved session; must not be {@code null},
-     *                   must be between 5 and 30 characters, and contain only letters,
-     *                   digits, and spaces
+     * @param id unique id of the game session to save; must not be {@code null}
+     * @param saveName user-specified name for this saved session; must not be {@code null},
+     *                 must be between 5 and 30 characters, and contain only letters,
+     *                 digits, and spaces
      * @return {@code true} if the session was saved, {@code false} if no session exists
-     * @throws NullPointerException     if {@code id} or {@code saveName} is {@code null}
+     * @throws NullPointerException if {@code id} or {@code saveName} is {@code null}
      * @throws IllegalArgumentException if {@code saveName} is shorter than 5 or longer
      *                                  than 30 characters, or contains characters other
      *                                  than letters, digits, and spaces
@@ -457,12 +491,12 @@ public class GameFacade {
 
         if (saveName.length() < 5 || saveName.length() > 30) {
             throw new IllegalArgumentException(
-                "Save name must be between 5 and 30 characters long, got: " + saveName.length());
+                    "Save name must be between 5 and 30 characters long, got: " + saveName.length());
         }
 
         if (!saveName.matches("^[a-zA-Z0-9 ]+$")) {
             throw new IllegalArgumentException(
-                "Save name must contain only letters, digits, and spaces: " + saveName);
+                    "Save name must contain only letters, digits, and spaces: " + saveName);
         }
 
         GameSession session = registry.getSession(id);
@@ -536,14 +570,12 @@ public class GameFacade {
 
         for (Enemy enemy : session.getEnemies()) {
             Position pos = enemy.getPosition();
-
             enemyDtos.add(new PositionDto(pos.getX(), pos.getY()));
         }
 
         List<PositionDto> gemDtos = new ArrayList<>();
         for (var gem : session.getGems()) {
             Position pos = gem.getLocation();
-
             gemDtos.add(new PositionDto(pos.getX(), pos.getY()));
         }
 
@@ -575,7 +607,38 @@ public class GameFacade {
         );
     }
 
+    /**
+     * Looks up a game session by ID.
+     *
+     * @param id the session ID
+     * @return the matching GameSession
+     */
     protected GameSession getGameSession(String id) {
         return this.registry.getSession(id);
+    }
+
+    /**
+     * Deletes a saved maze template from both the catalogue and the mazes folder.
+     *
+     * @param id the template id
+     * @return true if a template was removed, false if none had that id
+     * @throws NullPointerException if {@code id} is {@code null}
+     */
+    public boolean deleteMazeTemplate(String id) {
+        Objects.requireNonNull(id, "id must not be null");
+
+        if (!registry.getMazeIds().contains(id)) {
+            return false;
+        }
+
+        try {
+            Files.deleteIfExists(mazeDirectory.resolve(id + ".json"));
+            Files.deleteIfExists(mazeDirectory.resolve(id + ".txt"));
+
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not delete maze template: " + id, e);
+        }
+
+        return registry.deleteMazeTemplate(id);
     }
 }

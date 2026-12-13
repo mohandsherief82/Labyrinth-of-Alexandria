@@ -64,50 +64,70 @@ public abstract class BaseLevelContentFactory implements LevelContentFactory {
      */
     @Override
     public Gem createGem() {
-        Position pos = selectSpawn();
+        Position pos = selectSpawn(false);
         this.taken.add(pos);
+
         return new Gem(pos);
     }
 
     /**
-     * Selects a valid spawn position. Candidates are cells that allow enemies,
-     * excluding the entrance and already-taken cells, filtered by this
-     * factory's distance band from the entrance. If the band is empty, falls
-     * back to any valid candidate so the game never fails to start.
+     * Selects a valid enemy spawn position. Enemy positions must be at least
+     * five Manhattan-distance cells from the entrance. The difficulty band is
+     * preferred, but if that band is empty, another cell at least five cells
+     * away may be used.
      *
-     * @return a valid {@link Position} for spawning
-     * @throws IllegalStateException if the maze has not been set or no valid
-     *                               spawn cell exists
+     * @return a valid position for an enemy
+     * @throws IllegalStateException if no valid enemy spawn cell exists
      */
     protected Position selectSpawn() {
+        return selectSpawn(true);
+    }
+
+    /**
+     * Selects a spawn position for an enemy or gem.
+     *
+     * @param enemy true when selecting an enemy position
+     * @return a valid position
+     * @throws IllegalStateException if no valid position exists
+     */
+    private Position selectSpawn(boolean enemy) {
         if (maze == null) {
             throw new IllegalStateException("Maze must be set before spawning");
         }
 
         Position entrance = maze.getEntrance();
-
         List<Position> candidates = new ArrayList<>();
+
         for (int x = 0; x < maze.getWidth(); x++) {
             for (int y = 0; y < maze.getHeight(); y++) {
                 Position pos = new Position(x, y);
                 Cell cell = maze.getCell(pos);
-                if (cell.allowsEnemy() && !pos.equals(entrance) && !taken.contains(pos)) {
+
+                int distance = entrance.getManhattanDistance(pos);
+
+                if (cell.allowsEnemy()
+                        && !pos.equals(entrance)
+                        && !taken.contains(pos)
+                        && (!enemy || distance >= 5)) {
                     candidates.add(pos);
                 }
             }
         }
 
         if (candidates.isEmpty()) {
+            if (enemy) {
+                throw new IllegalStateException("No valid enemy spawn cell is at least 5 cells from the entrance");
+            }
             throw new IllegalStateException("No valid spawn cells available");
         }
 
-        int minDist = getMinSpawnDistance();
+        int minDist = enemy ? Math.max(5, getMinSpawnDistance()) : getMinSpawnDistance();
         int maxDist = getMaxSpawnDistance();
 
         List<Position> inBand = new ArrayList<>();
         for (Position pos : candidates) {
-            int dist = entrance.getManhattanDistance(pos);
-            if (dist >= minDist && dist <= maxDist) {
+            int distance = entrance.getManhattanDistance(pos);
+            if (distance >= minDist && distance <= maxDist) {
                 inBand.add(pos);
             }
         }

@@ -157,7 +157,8 @@ public class GameController {
      * Saves the entire game session state, including hero position, enemies on the board,
      * and the last played time.
      *
-     * @param id unique identifier of the game session to save
+     * @param id      unique identifier of the game session to save
+     * @param request save request containing the save name
      * @return HTTP {@code 200 OK} with {@code true} if saved, {@code false} if session not found
      */
     @PostMapping("/games/{id}/save")

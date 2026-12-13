@@ -568,14 +568,17 @@ class GameControllerTest {
         assertNotNull(enemyPos);
     }
 
+
     @Test
     @DisplayName("POST /api/games/{id}/moves same seed produces identical results at every step")
     void testDeterministicReplay() {
-        GameController controller1 = newController(42L);
-        GameController controller2 = newController(42L);
+        GameController controller = newController(42L);
 
-        GameStateDto session1 = controller1.startGame(new StartGameRequestDto("maze-1", Level.EASY, 42L)).getBody();
-        GameStateDto session2 = controller2.startGame(new StartGameRequestDto("maze-1", Level.EASY, 42L)).getBody();
+        GameStateDto session1 = controller.startGame(
+                new StartGameRequestDto("maze-1", Level.EASY, 42L)).getBody();
+
+        GameStateDto session2 = controller.startGame(
+                new StartGameRequestDto("maze-1", Level.EASY, 42L)).getBody();
 
         assertStatesMatch(session1, session2);
 
@@ -586,13 +589,16 @@ class GameControllerTest {
             if (!"IN_PROGRESS".equals(state1.state()) || !"IN_PROGRESS".equals(state2.state())) {
                 break;
             }
+
             String dir = findValidDirection(state1);
-            state1 = controller1.move(state1.gameId(), new MoveRequestDto(dir)).getBody();
-            state2 = controller2.move(state2.gameId(), new MoveRequestDto(dir)).getBody();
+
+            state1 = controller.move(state1.gameId(), new MoveRequestDto(dir)).getBody();
+            state2 = controller.move(state2.gameId(), new MoveRequestDto(dir)).getBody();
 
             assertStatesMatch(state1, state2);
         }
     }
+
 
     private void assertStatesMatch(GameStateDto a, GameStateDto b) {
         assertEquals(a.heroPosition(), b.heroPosition());

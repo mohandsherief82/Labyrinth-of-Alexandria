@@ -10,9 +10,11 @@ export interface HudDto {
 }
 
 export interface StartGameRequestDto {
-    mazeId: string,
-    level: Level,
-    seed?: number
+    mazeId: string;
+    level: Level;
+    seed?: number;
+    width: number;
+    height: number;
 }
 
 export interface SavedSession {

@@ -9,6 +9,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * In-memory implementation of {@link GameRepository}.
+ */
 public class InMemoryGameRepository implements GameRepository {
     private static volatile InMemoryGameRepository instance;
 

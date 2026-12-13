@@ -5,6 +5,11 @@ package com.alexu.cse223.labyrinth.domain.events;
  */
 public class WellDomainEvent extends DomainEvent {
 
+    /**
+     * Creates a WellDomainEvent.
+     *
+     * @param id the game session ID
+     */
     public WellDomainEvent(String id) {
         super(id);
     }

@@ -6,6 +6,11 @@ package com.alexu.cse223.labyrinth.domain.events;
  */
 public class TeleportedThroughLoophole extends DomainEvent {
 
+    /**
+     * Creates a TeleportedThroughLoophole event.
+     *
+     * @param id the game session ID
+     */
     public TeleportedThroughLoophole(String id) {
         super(id);
     }

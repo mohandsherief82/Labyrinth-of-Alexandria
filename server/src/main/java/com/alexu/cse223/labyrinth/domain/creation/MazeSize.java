@@ -8,9 +8,12 @@ import lombok.Getter;
 @Getter
 public enum MazeSize {
 
-    SMALL(1, 1),         // 8x8 - 13x13
-    MEDIUM(2, 2),        // 14x14 - 27x27
-    LARGE(3, 3);         // 28x28 - 40x40
+    /** Small maze (8x8 to 13x13). */
+    SMALL(1, 1),
+    /** Medium maze (14x14 to 27x27). */
+    MEDIUM(2, 2),
+    /** Large maze (28x28 to 40x40). */
+    LARGE(3, 3);
 
     private static final int SMALL_MAX_AREA = 13 * 13;
     private static final int MEDIUM_MAX_AREA = 27 * 27;

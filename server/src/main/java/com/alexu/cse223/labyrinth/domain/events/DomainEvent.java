@@ -36,6 +36,11 @@ public abstract class DomainEvent {
         return "event";
     }
 
+    /**
+     * Returns a short human-readable summary of this event.
+     *
+     * @return event summary string
+     */
     public String summary() {
         return null;
     }

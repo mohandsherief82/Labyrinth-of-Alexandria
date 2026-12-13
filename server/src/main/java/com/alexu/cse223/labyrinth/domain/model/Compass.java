@@ -6,6 +6,9 @@ import java.util.List;
  * Calculates clockwise compass bearing angles (in degrees) for the HUD arrow.
  */
 public final class Compass {
+
+    private Compass() {
+    }
     /**
      * Returns the angle from one position to another.
      *

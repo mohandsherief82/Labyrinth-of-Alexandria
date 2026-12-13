@@ -6,7 +6,7 @@ import com.alexu.cse223.labyrinth.domain.model.Level;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 class ConcreteLevelRegistryTest {
@@ -23,8 +23,10 @@ class ConcreteLevelRegistryTest {
     }
 
     @Test
-    @DisplayName("returns null for an unregistered level")
-    void testUnregisteredLevel() {
-        assertNull(ConcreteLevelRegistry.getInstance().getFactory(Level.MEDIUM));
+    @DisplayName("does not accept a null level")
+    void testNullLevel() {
+        ConcreteLevelRegistry registry = ConcreteLevelRegistry.getInstance();
+
+        assertThrows(NullPointerException.class, () -> registry.getFactory(null));
     }
 }

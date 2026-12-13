@@ -46,6 +46,7 @@ public class GameEngine {
      * compare each event's game id with its own game's id.
      *
      * @throws NullPointerException if the publisher is {@code null}
+     * @param publisher the domain event publisher
      */
     public GameEngine(EventPublisher publisher) {
         if (publisher == null) {
@@ -107,17 +108,23 @@ public class GameEngine {
             return domainEvents;
         }
  
-        // The hero may have walked into an enemy
-        resolveContact(hero, session.getEnemies(), session.getId(), domainEvents);
+        // The hero may have walked into an enemy. If hit, enemies return to
+        // their original positions and do not move again during this turn.
+        boolean enemyHit = resolveContact(session, domainEvents);
+
         if (endIfOver(session, domainEvents, null, null)) {
             return domainEvents;
         }
- 
-        // Enemies move, then collisions are checked again
-        moveEnemies(session);
-        resolveContact(hero, session.getEnemies(), session.getId(), domainEvents);
-        if (endIfOver(session, domainEvents, null, null)) {
-            return domainEvents;
+
+        // Enemies move only when the hero was not hit by the first contact check.
+        if (!enemyHit) {
+            moveEnemies(session);
+
+            resolveContact(session, domainEvents);
+
+            if (endIfOver(session, domainEvents, null, null)) {
+                return domainEvents;
+            }
         }
  
         // The world may spawn a gem
@@ -141,18 +148,29 @@ public class GameEngine {
         return null;
     }
  
-    /** Costs one life if any enemy shares the hero's cell, however many there are. */
-    private void resolveContact(Hero hero, List<Enemy> enemies, String id, List<DomainEvent> domainEvents) {
-        Position at = hero.getPosition();
+    /**
+     * Costs one life if an enemy shares the hero's cell and restores every enemy
+     * to its initial spawn position.
+     *
+     * @param session the game session whose hero and enemies are checked
+     * @param domainEvents events produced during this turn
+     * @return true when the hero was hit by an enemy
+     */
+    private boolean resolveContact(GameSession session, List<DomainEvent> domainEvents) {
+        Position at = session.getHero().getPosition();
 
-        for (Enemy e : enemies) {
-            if (e.getPosition().equals(at)) {
-                hero.loseLife();
-                emit(domainEvents,new EnemyHit(id));
-                
-                return;
+        for (Enemy enemy : session.getEnemies()) {
+            if (enemy.getPosition().equals(at)) {
+                session.getHero().loseLife();
+                session.resetEnemyPositions();
+
+                emit(domainEvents, new EnemyHit(session.getId()));
+
+                return true;
             }
         }
+
+        return false;
     }
  
     /**

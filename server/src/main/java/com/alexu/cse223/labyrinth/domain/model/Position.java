@@ -26,6 +26,12 @@ public class Position {
      */
     private final int y;
 
+    /**
+     * Creates a new Position at the given coordinates.
+     *
+     * @param x the horizontal coordinate
+     * @param y the vertical coordinate
+     */
     public Position(int x, int y) {
         this.x = x;
         this.y = y;

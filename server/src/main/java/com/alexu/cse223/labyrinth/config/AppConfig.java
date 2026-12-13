@@ -26,8 +26,6 @@ import org.springframework.context.annotation.Configuration;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.stream.Stream;
 
 /**
@@ -62,27 +60,32 @@ public class AppConfig {
             try (Stream<Path> files = Files.list(directory)) {
                 for (Path file : files.filter(Files::isRegularFile).sorted().toList()) {
                     String fileName = file.getFileName().toString();
+
+                    if (!fileName.endsWith(".txt") && !fileName.endsWith(".json")) {
+                        continue;
+                    }
+
                     String id = fileName.substring(0, fileName.lastIndexOf('.'));
+
+                    if (registry.getMazeIds().contains(id)) {
+                        throw new IllegalStateException("More than one maze file uses the id: " + id);
+                    }
 
                     Maze maze;
 
                     if (fileName.endsWith(".txt")) {
                         maze = textAdapter.load(file);
-                    } else if (fileName.endsWith(".json")) {
+                    } 
+                    else {
                         maze = jsonAdapter.load(file);
-                    } else {
-                        continue;
                     }
 
                     registry.registerLoadedMaze(id, maze);
                 }
             }
-        } catch (IOException e) {
-            throw new IllegalStateException("Could not load maze files", e);
         }
-
-        if (registry.getMazeIds().isEmpty()) {
-            throw new IllegalStateException("No maze files found in the mazes folder");
+        catch (IOException e) {
+            throw new IllegalStateException("Could not load maze files", e);
         }
 
         return registry;

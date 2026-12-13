@@ -15,6 +15,8 @@ import com.alexu.cse223.labyrinth.domain.creation.factories.HardLevelFactory;
 import com.alexu.cse223.labyrinth.domain.creation.factories.MediumLevelFactory;
 import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
 import com.alexu.cse223.labyrinth.domain.events.EventPublisher;
+import com.alexu.cse223.labyrinth.domain.model.CellType;
+import com.alexu.cse223.labyrinth.domain.model.Direction;
 import com.alexu.cse223.labyrinth.domain.model.Enemy;
 import com.alexu.cse223.labyrinth.domain.model.GameSession;
 import com.alexu.cse223.labyrinth.domain.model.Hero;
@@ -24,16 +26,12 @@ import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
 import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
 import com.alexu.cse223.labyrinth.domain.model.cells.Cell;
-import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.cells.Entrance;
 import com.alexu.cse223.labyrinth.domain.model.cells.Exit;
 import com.alexu.cse223.labyrinth.domain.model.cells.Floor;
+import com.alexu.cse223.labyrinth.domain.model.cells.Loophole;
 import com.alexu.cse223.labyrinth.domain.model.cells.Wall;
 import com.alexu.cse223.labyrinth.domain.model.cells.Well;
-import com.alexu.cse223.labyrinth.domain.model.cells.Loophole;
-import com.alexu.cse223.labyrinth.domain.model.Direction;
-import com.alexu.cse223.labyrinth.domain.model.CellType;
-import com.alexu.cse223.labyrinth.api.dto.PositionDto;
 import com.alexu.cse223.labyrinth.repository.GameRepository;
 import com.alexu.cse223.labyrinth.repository.InMemoryGameRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -41,12 +39,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -55,9 +50,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * {@code GameFacade} receives all its dependencies through constructor injection.
  *
  * <p>Note: {@link GameFacade#startGame} stores the session under
- * {@link com.alexu.cse223.labyrinth.domain.model.GameSession#getId()} and returns
- * that same id as {@link GameStateDto#gameId()}. Tests that look up by ID after
- * startGame use the returned gameId directly.</p>
+ * {@link GameSession#getId()} and returns that same id as {@link GameStateDto#gameId()}.
+ * Tests that look up by ID after startGame use the returned gameId directly.</p>
  */
 class GameFacadeTest {
 
@@ -149,11 +143,16 @@ class GameFacadeTest {
     }
 
     @Test
-    @DisplayName("startGame rejects an unknown maze id")
+    @DisplayName("startGame rejects unknown maze without dimensions and generates one with dimensions")
     void testStartGameUnknownMaze() {
         GameFacade facade = newFacade(42L);
 
         assertThrows(IllegalArgumentException.class, () -> facade.startGame(new StartGameRequestDto("unknown", Level.EASY, 42L)));
+        GameStateDto session = facade.startGame(new StartGameRequestDto("unknown", Level.EASY, 42L, 12, 15, false));
+
+        assertNotNull(session);
+        assertEquals(Level.EASY, session.level());
+        assertEquals("IN_PROGRESS", session.state());
     }
 
     @Test
@@ -163,7 +162,7 @@ class GameFacadeTest {
 
         facade.saveMazeTemplate("template-1", 42L, 12, 12);
 
-        var template = facade.getMazeTemplate("template-1");
+        var template = InMemoryGameRepository.getInstance().getMazeTemplate("template-1");
         assertNotNull(template);
         assertEquals(42L, template.seed());
         assertEquals(12, template.width());
@@ -176,11 +175,11 @@ class GameFacadeTest {
         GameFacade facade = newFacade(42L);
 
         facade.saveMazeTemplate("template-del", 42L, 12, 12);
-        assertNotNull(facade.getMazeTemplate("template-del"));
+        assertNotNull(InMemoryGameRepository.getInstance().getMazeTemplate("template-del"));
 
         boolean deleted = facade.deleteMazeTemplate("template-del");
         assertTrue(deleted);
-        assertNull(facade.getMazeTemplate("template-del"));
+        assertNull(InMemoryGameRepository.getInstance().getMazeTemplate("template-del"));
     }
 
     @Test
@@ -202,7 +201,7 @@ class GameFacadeTest {
         GameFacade facade = newFacade(42L);
 
         facade.saveMazeTemplate("gen-1", 42L, 12, 12);
-        var maze = facade.generateMaze("gen-1");
+        Maze maze = facade.generateMaze("gen-1");
 
         assertNotNull(maze);
         assertEquals(12, maze.getWidth());
@@ -214,7 +213,7 @@ class GameFacadeTest {
     void testGenerateMazeUnknown() {
         GameFacade facade = newFacade(42L);
 
-        var maze = facade.generateMaze("unknown");
+        Maze maze = facade.generateMaze("unknown");
         assertNull(maze);
     }
 
@@ -223,7 +222,7 @@ class GameFacadeTest {
     void testGenerateMazeLoadedMaze() {
         GameFacade facade = newFacade(42L);
 
-        Maze maze = buildOpenMazeWithTarget(new Floor(new Position(2, 1)), new Position(6, 6));
+        Maze maze = buildOpenMazeWithTarget(new Floor(new Position(2, 1)),new Position(6, 6));
 
         InMemoryGameRepository.getInstance().registerLoadedMaze("loaded-maze", maze);
 
@@ -344,8 +343,8 @@ class GameFacadeTest {
         builder.setCell(new Wall(new Position(2, 2)));
         builder.setCell(new Exit(new Position(6, 6)));
 
-        builder.build();
-        facade.saveMazeTemplate("wall-maze-facade", 42L, 8, 8);
+        Maze maze = builder.build();
+        InMemoryGameRepository.getInstance().registerLoadedMaze("wall-maze-facade", maze);
 
         StartGameRequestDto request = new StartGameRequestDto("wall-maze-facade", Level.HARD, 42L);
         GameStateDto session = facade.startGame(request);
@@ -386,10 +385,10 @@ class GameFacadeTest {
         wellBuilder.setCell(new Well(new Position(4, 1)));
         wellBuilder.setCell(new Well(new Position(3, 2)));
         wellBuilder.setCell(new Exit(new Position(6, 6)));
-        wellBuilder.build();
-        facade.saveMazeTemplate("well-maze-facade", 42L, 8, 8);
+        Maze maze = wellBuilder.build();
+        InMemoryGameRepository.getInstance().registerLoadedMaze("well-maze-facade", maze);
 
-        StartGameRequestDto wellRequest = new StartGameRequestDto("well-maze-facade", Level.HARD, 42L);
+        StartGameRequestDto wellRequest = new StartGameRequestDto("well-maze-facade",Level.HARD, 42L);
         GameStateDto wellSession = facade.startGame(wellRequest);
         String wellId = wellSession.gameId();
 
@@ -425,8 +424,8 @@ class GameFacadeTest {
         loopholeBuilder.setCell(new Entrance(new Position(1, 1)));
         loopholeBuilder.setCell(new Loophole(new Position(3, 1), new Position(5, 5)));
         loopholeBuilder.setCell(new Exit(new Position(6, 6)));
-        loopholeBuilder.build();
-        facade.saveMazeTemplate("loophole-maze-facade", 42L, 8, 8);
+        Maze maze = loopholeBuilder.build();
+        InMemoryGameRepository.getInstance().registerLoadedMaze("loophole-maze-facade", maze);
 
         StartGameRequestDto loopholeRequest = new StartGameRequestDto("loophole-maze-facade", Level.HARD, 42L);
         GameStateDto loopholeSession = facade.startGame(loopholeRequest);
@@ -484,10 +483,10 @@ class GameFacadeTest {
         GameFacade facade2 = newFacade(42L);
 
         facade1.saveMazeTemplate("det-1", 42L, 12, 12);
-        facade2.saveMazeTemplate("det-1", 42L, 12, 12);
+        facade2.saveMazeTemplate("det-2", 42L, 12, 12);
 
         GameStateDto session1 = facade1.startGame(new StartGameRequestDto("det-1", Level.EASY, 42L));
-        GameStateDto session2 = facade2.startGame(new StartGameRequestDto("det-1", Level.EASY, 42L));
+        GameStateDto session2 = facade2.startGame(new StartGameRequestDto("det-2", Level.EASY, 42L));
 
         assertEquals(session1.enemyPositions(), session2.enemyPositions());
     }

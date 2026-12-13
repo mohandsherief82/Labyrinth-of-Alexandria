@@ -12,6 +12,12 @@ public class Enemy {
     private Position position;
     private final EnemyMovementStrategy strategy;
 
+    /**
+     * Creates an enemy at the given position with the given movement strategy.
+     *
+     * @param pos   the initial position
+     * @param strat the movement strategy
+     */
     public Enemy(Position pos, EnemyMovementStrategy strat) {
         this.position = pos;
         this.strategy = strat;
@@ -20,6 +26,10 @@ public class Enemy {
     /**
      * Asks the strategy to choose the next position.
      * Does not move the enemy.
+     *
+     * @param maze         the maze reader for walkability checks
+     * @param heroPosition the hero's current position
+     * @return the chosen next position
      */
     public Position nextMove(MazeReader maze, Position heroPosition) {
         return strategy.nextMove(position, maze, heroPosition);
@@ -27,6 +37,8 @@ public class Enemy {
 
     /**
      * Applies a move approved by the game engine.
+     *
+     * @param nextPosition the new position
      */
     public void move(Position nextPosition) {
         this.position = nextPosition;

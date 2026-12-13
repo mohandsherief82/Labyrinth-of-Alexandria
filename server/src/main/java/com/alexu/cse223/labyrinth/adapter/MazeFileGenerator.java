@@ -14,6 +14,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Utility for writing generated mazes to text/JSON files.
+ */
 public final class MazeFileGenerator {
 
     private MazeFileGenerator() {

@@ -1,14 +1,13 @@
-import { Component, computed, inject, linkedSignal, Signal, signal, WritableSignal } from "@angular/core";
+import { Component, computed, inject, linkedSignal, signal, WritableSignal } from "@angular/core";
 import { Location } from "@angular/common";
 import { ButtonPrimary } from "../../shared/button-primary/button-primary";
-import { Router, RouterLink } from "@angular/router";
+import { Router } from "@angular/router";
 import { FormsModule } from "@angular/forms";
 import { Level, LEVEL_HINTS } from "../../../models/level.enum";
 import { GameService } from "../../../services/game.service";
 import { MenuPanel } from "../../shared/menu-panel/menu-panel";
 import { BackDirective } from "../../shared/back.directive";
 import { MAZE_LIMITS, MazeSummaryDto, MazeTemplateRequest } from "../../../models/maze";
-import { timeout } from "rxjs";
 import { StartGameRequestDto } from "../../../models/game-models";
 
 @Component({
@@ -40,6 +39,8 @@ export class NewGameMenu {
         level: this.level(),
         seed: this.parseSeed(this.seed()),
         mazeId: this.mazeId().slice(0, 30).trim(),
+        width: this.clamp(this.width(), this.limits.width.min, this.limits.width.max),
+        height: this.clamp(this.height(), this.limits.height.min, this.limits.height.max),
     }));
 
     templateReq = computed<MazeTemplateRequest>(() => ({
@@ -77,7 +78,8 @@ export class NewGameMenu {
                 this.router.navigate([`/play/${data.gameId}`], {state: {isNew: true}} );
             },
 
-            error: () => {
+            error: (error) => {
+                console.error("Could not start game:", error);
                 this.buttonTextChange(this.startGameText, "Couldn't Start Game", "Start New Game");
             }
         });
@@ -89,12 +91,12 @@ export class NewGameMenu {
                 next: () => {
                     this.buttonTextChange(this.saveTemplateText, "Saved!", "Save Template");
                 },
-
-                error: () => {
+                error: (error) => {
+                    console.error("Could not save template:", error);
                     this.buttonTextChange(this.saveTemplateText, "Couldn't Save", "Save Template");
                 }
             });
-            
+
         } else {
             this.runInvalidAnimation.set(false);
             requestAnimationFrame(() => {
@@ -102,10 +104,8 @@ export class NewGameMenu {
             })
         }
     }
-    
 
     // Validations
-
     // convert any given seed to a valid number
     parseSeed(raw: string){
         const s = raw.trim();

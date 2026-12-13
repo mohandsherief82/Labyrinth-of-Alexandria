@@ -1,7 +1,6 @@
 package com.alexu.cse223.labyrinth.repository;
 
 import com.alexu.cse223.labyrinth.domain.model.GameSession;
-import com.alexu.cse223.labyrinth.repository.InMemoryGameRepository;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
