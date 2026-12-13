@@ -12,25 +12,37 @@ public class Enemy {
     private Position position;
     private final EnemyMovementStrategy strategy;
 
-<span class="fc" id="L15">    public Enemy(Position pos, EnemyMovementStrategy strat) {</span>
-<span class="fc" id="L16">        this.position = pos;</span>
-<span class="fc" id="L17">        this.strategy = strat;</span>
-<span class="fc" id="L18">    }</span>
+    /**
+     * Creates an enemy at the given position with the given movement strategy.
+     *
+     * @param pos   the initial position
+     * @param strat the movement strategy
+     */
+<span class="fc" id="L21">    public Enemy(Position pos, EnemyMovementStrategy strat) {</span>
+<span class="fc" id="L22">        this.position = pos;</span>
+<span class="fc" id="L23">        this.strategy = strat;</span>
+<span class="fc" id="L24">    }</span>
 
     /**
      * Asks the strategy to choose the next position.
      * Does not move the enemy.
+     *
+     * @param maze         the maze reader for walkability checks
+     * @param heroPosition the hero's current position
+     * @return the chosen next position
      */
     public Position nextMove(MazeReader maze, Position heroPosition) {
-<span class="fc" id="L25">        return strategy.nextMove(position, maze, heroPosition);</span>
+<span class="fc" id="L35">        return strategy.nextMove(position, maze, heroPosition);</span>
     }
 
     /**
      * Applies a move approved by the game engine.
+     *
+     * @param nextPosition the new position
      */
     public void move(Position nextPosition) {
-<span class="fc" id="L32">        this.position = nextPosition;</span>
-<span class="fc" id="L33">    }</span>
+<span class="fc" id="L44">        this.position = nextPosition;</span>
+<span class="fc" id="L45">    }</span>
 
     /**
      * Restores the enemy to its original position.
@@ -38,7 +50,7 @@ public class Enemy {
      * @param position the original position
      */
     public void reset(Position position) {
-<span class="nc" id="L41">        this.position = position;</span>
-<span class="nc" id="L42">    }</span>
+<span class="nc" id="L53">        this.position = position;</span>
+<span class="nc" id="L54">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

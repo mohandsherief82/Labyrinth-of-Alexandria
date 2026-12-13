@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameLogListener.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.events.listener</a> &gt; <span class="el_source">GameLogListener.java</span></div><h1>GameLogListener.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.events.listener;
+
+import com.alexu.cse223.labyrinth.domain.events.DomainEvent;
+
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+
+/**
+ * Listener that logs domain events for debugging and auditing.
+ */
+<span class="nc" id="L11">public class GameLogListener implements GameEventListener {</span>
+<span class="nc" id="L12">    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern(&quot;HH:mm:ss.SSS&quot;);</span>
+
+    @Override
+    public void onEvent(DomainEvent domainEvent) {
+<span class="nc" id="L16">        String timestamp = LocalTime.now().format(TIME_FORMAT);</span>
+<span class="nc" id="L17">        String formatted = String.format(&quot;[%s] [%-6s] [%-14s] %s&quot;,</span>
+                timestamp,
+<span class="nc" id="L19">                domainEvent.getGameId(),</span>
+<span class="nc" id="L20">                domainEvent.getType(),</span>
+<span class="nc" id="L21">                domainEvent.summary());</span>
+
+<span class="nc" id="L23">        System.out.println(formatted);</span>
+<span class="nc" id="L24">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

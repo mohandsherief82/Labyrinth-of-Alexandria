@@ -5,7 +5,10 @@ import java.util.List;
 /**
  * Calculates clockwise compass bearing angles (in degrees) for the HUD arrow.
  */
-<span class="nc" id="L8">public final class Compass {</span>
+public final class Compass {
+
+    private Compass() {
+    }
     /**
      * Returns the angle from one position to another.
      *
@@ -14,13 +17,13 @@ import java.util.List;
      * @return degrees from 0 to 360 (0 = up, 90 = right, 180 = down, 270 = left)
      */
     public static double bearingDegrees(Position from, Position to) {
-<span class="fc" id="L17">        int dx = to.getX() - from.getX();</span>
-<span class="fc" id="L18">        int dy = to.getY() - from.getY();</span>
+<span class="fc" id="L20">        int dx = to.getX() - from.getX();</span>
+<span class="fc" id="L21">        int dy = to.getY() - from.getY();</span>
 
-<span class="fc" id="L20">        double angle = Math.toDegrees(Math.atan2(dy, dx));</span>
+<span class="fc" id="L23">        double angle = Math.toDegrees(Math.atan2(dy, dx));</span>
 
         // move clockwise as y inc going down, +90 to shift all angles by 90 (east at 90), +360 to handle negative angles
-<span class="fc" id="L23">        return (angle + 90.0 + 360.0) % 360.0;</span>
+<span class="fc" id="L26">        return (angle + 90.0 + 360.0) % 360.0;</span>
     }
 
     /**
@@ -31,15 +34,15 @@ import java.util.List;
      * @return the closest exit
      */
     public static Position nearestExit(Position from, List&lt;Position&gt; exits) {
-<span class="fc" id="L34">        Position best = exits.get(0);</span>
+<span class="fc" id="L37">        Position best = exits.get(0);</span>
 
-<span class="fc bfc" id="L36" title="All 2 branches covered.">        for (Position exit : exits) {</span>
-<span class="fc bfc" id="L37" title="All 2 branches covered.">            if (from.getSquareDistance(exit) &lt; from.getSquareDistance(best)) {</span>
-<span class="fc" id="L38">                best = exit;</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        for (Position exit : exits) {</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">            if (from.getSquareDistance(exit) &lt; from.getSquareDistance(best)) {</span>
+<span class="fc" id="L41">                best = exit;</span>
             }
-<span class="fc" id="L40">        }</span>
+<span class="fc" id="L43">        }</span>
 
-<span class="fc" id="L42">        return best;</span>
+<span class="fc" id="L45">        return best;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

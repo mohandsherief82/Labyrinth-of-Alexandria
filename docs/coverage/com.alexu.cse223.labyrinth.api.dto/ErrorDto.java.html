@@ -6,51 +6,61 @@ import java.time.Instant;
  * Stub DTO representing a structured error response.
  * To be used once exception handling is wired to controllers.
  */
-<span class="nc" id="L9">public class ErrorDto {</span>
+<span class="fc" id="L9">public class ErrorDto {</span>
     private Instant timestamp;
     private int status;
     private String error;
     private String message;
     private String path;
 
+    /** @return the error timestamp */
     public Instant getTimestamp() {
-<span class="nc" id="L17">        return timestamp;</span>
+<span class="fc" id="L18">        return timestamp;</span>
     }
 
+    /** @param timestamp the error timestamp */
     public void setTimestamp(Instant timestamp) {
-<span class="nc" id="L21">        this.timestamp = timestamp;</span>
-<span class="nc" id="L22">    }</span>
+<span class="fc" id="L23">        this.timestamp = timestamp;</span>
+<span class="fc" id="L24">    }</span>
 
+    /** @return the HTTP status code */
     public int getStatus() {
-<span class="nc" id="L25">        return status;</span>
+<span class="fc" id="L28">        return status;</span>
     }
 
+    /** @param status the HTTP status code */
     public void setStatus(int status) {
-<span class="nc" id="L29">        this.status = status;</span>
-<span class="nc" id="L30">    }</span>
+<span class="fc" id="L33">        this.status = status;</span>
+<span class="fc" id="L34">    }</span>
 
+    /** @return the HTTP error reason */
     public String getError() {
-<span class="nc" id="L33">        return error;</span>
+<span class="fc" id="L38">        return error;</span>
     }
 
+    /** @param error the HTTP error reason */
     public void setError(String error) {
-<span class="nc" id="L37">        this.error = error;</span>
-<span class="nc" id="L38">    }</span>
+<span class="fc" id="L43">        this.error = error;</span>
+<span class="fc" id="L44">    }</span>
 
+    /** @return the error message */
     public String getMessage() {
-<span class="nc" id="L41">        return message;</span>
+<span class="fc" id="L48">        return message;</span>
     }
 
+    /** @param message the error message */
     public void setMessage(String message) {
-<span class="nc" id="L45">        this.message = message;</span>
-<span class="nc" id="L46">    }</span>
+<span class="fc" id="L53">        this.message = message;</span>
+<span class="fc" id="L54">    }</span>
 
+    /** @return the request path */
     public String getPath() {
-<span class="nc" id="L49">        return path;</span>
+<span class="fc" id="L58">        return path;</span>
     }
 
+    /** @param path the request path */
     public void setPath(String path) {
-<span class="nc" id="L53">        this.path = path;</span>
-<span class="nc" id="L54">    }</span>
+<span class="fc" id="L63">        this.path = path;</span>
+<span class="fc" id="L64">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

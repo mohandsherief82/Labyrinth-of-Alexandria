@@ -64,56 +64,76 @@ public abstract class BaseLevelContentFactory implements LevelContentFactory {
      */
     @Override
     public Gem createGem() {
-<span class="fc" id="L67">        Position pos = selectSpawn();</span>
+<span class="fc" id="L67">        Position pos = selectSpawn(false);</span>
 <span class="fc" id="L68">        this.taken.add(pos);</span>
-<span class="fc" id="L69">        return new Gem(pos);</span>
+
+<span class="fc" id="L70">        return new Gem(pos);</span>
     }
 
     /**
-     * Selects a valid spawn position. Candidates are cells that allow enemies,
-     * excluding the entrance and already-taken cells, filtered by this
-     * factory's distance band from the entrance. If the band is empty, falls
-     * back to any valid candidate so the game never fails to start.
+     * Selects a valid enemy spawn position. Enemy positions must be at least
+     * five Manhattan-distance cells from the entrance. The difficulty band is
+     * preferred, but if that band is empty, another cell at least five cells
+     * away may be used.
      *
-     * @return a valid {@link Position} for spawning
-     * @throws IllegalStateException if the maze has not been set or no valid
-     *                               spawn cell exists
+     * @return a valid position for an enemy
+     * @throws IllegalStateException if no valid enemy spawn cell exists
      */
     protected Position selectSpawn() {
-<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (maze == null) {</span>
-<span class="fc" id="L84">            throw new IllegalStateException(&quot;Maze must be set before spawning&quot;);</span>
+<span class="fc" id="L83">        return selectSpawn(true);</span>
+    }
+
+    /**
+     * Selects a spawn position for an enemy or gem.
+     *
+     * @param enemy true when selecting an enemy position
+     * @return a valid position
+     * @throws IllegalStateException if no valid position exists
+     */
+    private Position selectSpawn(boolean enemy) {
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        if (maze == null) {</span>
+<span class="fc" id="L95">            throw new IllegalStateException(&quot;Maze must be set before spawning&quot;);</span>
         }
 
-<span class="fc" id="L87">        Position entrance = maze.getEntrance();</span>
+<span class="fc" id="L98">        Position entrance = maze.getEntrance();</span>
+<span class="fc" id="L99">        List&lt;Position&gt; candidates = new ArrayList&lt;&gt;();</span>
 
-<span class="fc" id="L89">        List&lt;Position&gt; candidates = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L90" title="All 2 branches covered.">        for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
-<span class="fc bfc" id="L91" title="All 2 branches covered.">            for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
-<span class="fc" id="L92">                Position pos = new Position(x, y);</span>
-<span class="fc" id="L93">                Cell cell = maze.getCell(pos);</span>
-<span class="fc bfc" id="L94" title="All 6 branches covered.">                if (cell.allowsEnemy() &amp;&amp; !pos.equals(entrance) &amp;&amp; !taken.contains(pos)) {</span>
-<span class="fc" id="L95">                    candidates.add(pos);</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
+<span class="fc" id="L103">                Position pos = new Position(x, y);</span>
+<span class="fc" id="L104">                Cell cell = maze.getCell(pos);</span>
+
+<span class="fc" id="L106">                int distance = entrance.getManhattanDistance(pos);</span>
+
+<span class="fc bfc" id="L108" title="All 2 branches covered.">                if (cell.allowsEnemy()</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">                        &amp;&amp; !pos.equals(entrance)</span>
+<span class="fc bfc" id="L110" title="All 6 branches covered.">                        &amp;&amp; !taken.contains(pos)</span>
+                        &amp;&amp; (!enemy || distance &gt;= 5)) {
+<span class="fc" id="L112">                    candidates.add(pos);</span>
                 }
             }
         }
 
-<span class="pc bpc" id="L100" title="1 of 2 branches missed.">        if (candidates.isEmpty()) {</span>
-<span class="nc" id="L101">            throw new IllegalStateException(&quot;No valid spawn cells available&quot;);</span>
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">        if (candidates.isEmpty()) {</span>
+<span class="nc bnc" id="L118" title="All 2 branches missed.">            if (enemy) {</span>
+<span class="nc" id="L119">                throw new IllegalStateException(&quot;No valid enemy spawn cell is at least 5 cells from the entrance&quot;);</span>
+            }
+<span class="nc" id="L121">            throw new IllegalStateException(&quot;No valid spawn cells available&quot;);</span>
         }
 
-<span class="fc" id="L104">        int minDist = getMinSpawnDistance();</span>
-<span class="fc" id="L105">        int maxDist = getMaxSpawnDistance();</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        int minDist = enemy ? Math.max(5, getMinSpawnDistance()) : getMinSpawnDistance();</span>
+<span class="fc" id="L125">        int maxDist = getMaxSpawnDistance();</span>
 
-<span class="fc" id="L107">        List&lt;Position&gt; inBand = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L108" title="All 2 branches covered.">        for (Position pos : candidates) {</span>
-<span class="fc" id="L109">            int dist = entrance.getManhattanDistance(pos);</span>
-<span class="fc bfc" id="L110" title="All 4 branches covered.">            if (dist &gt;= minDist &amp;&amp; dist &lt;= maxDist) {</span>
-<span class="fc" id="L111">                inBand.add(pos);</span>
+<span class="fc" id="L127">        List&lt;Position&gt; inBand = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        for (Position pos : candidates) {</span>
+<span class="fc" id="L129">            int distance = entrance.getManhattanDistance(pos);</span>
+<span class="fc bfc" id="L130" title="All 4 branches covered.">            if (distance &gt;= minDist &amp;&amp; distance &lt;= maxDist) {</span>
+<span class="fc" id="L131">                inBand.add(pos);</span>
             }
-<span class="fc" id="L113">        }</span>
+<span class="fc" id="L133">        }</span>
 
-<span class="fc bfc" id="L115" title="All 2 branches covered.">        List&lt;Position&gt; pool = inBand.isEmpty() ? candidates : inBand;</span>
-<span class="fc" id="L116">        return pool.get(randomizer.nextInt(pool.size()));</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">        List&lt;Position&gt; pool = inBand.isEmpty() ? candidates : inBand;</span>
+<span class="fc" id="L136">        return pool.get(randomizer.nextInt(pool.size()));</span>
     }
 
     /**

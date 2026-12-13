@@ -12,11 +12,13 @@ import com.alexu.cse223.labyrinth.domain.creation.LevelRegistry;
 import com.alexu.cse223.labyrinth.domain.creation.MazeGenerator;
 import com.alexu.cse223.labyrinth.domain.creation.factories.LevelContentFactory;
 import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
-import com.alexu.cse223.labyrinth.domain.events.Event;
+import com.alexu.cse223.labyrinth.domain.events.DomainEvent;
 import com.alexu.cse223.labyrinth.domain.events.EventPublisher;
 import com.alexu.cse223.labyrinth.domain.events.Lost;
 import com.alexu.cse223.labyrinth.domain.events.Won;
+import com.alexu.cse223.labyrinth.domain.events.listener.HudProjector;
 import com.alexu.cse223.labyrinth.domain.model.CellType;
+import com.alexu.cse223.labyrinth.domain.model.Compass;
 import com.alexu.cse223.labyrinth.domain.model.Direction;
 import com.alexu.cse223.labyrinth.domain.model.Enemy;
 import com.alexu.cse223.labyrinth.domain.model.GameSession;
@@ -25,11 +27,11 @@ import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.MazeTemplate;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
-import com.alexu.cse223.labyrinth.repository.GameRepository;
-import com.alexu.cse223.labyrinth.domain.model.Compass;
 import com.alexu.cse223.labyrinth.adapter.MazeFileGenerator;
+import com.alexu.cse223.labyrinth.repository.GameRepository;
 
 import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -62,25 +64,25 @@ public class GameFacade {
     private final SeededRandomSource seededRandomSource;
     private final Path mazeDirectory;
 
-<span class="fc" id="L65">    private final Map&lt;String, HudProjector&gt; hudProjectors = new ConcurrentHashMap&lt;&gt;();</span>
-<span class="fc" id="L66">    private final Map&lt;String, SavedSessionInfo&gt; savedSessions = new ConcurrentHashMap&lt;&gt;();</span>
+<span class="fc" id="L67">    private final Map&lt;String, HudProjector&gt; hudProjectors = new ConcurrentHashMap&lt;&gt;();</span>
+<span class="fc" id="L68">    private final Map&lt;String, SavedSessionInfo&gt; savedSessions = new ConcurrentHashMap&lt;&gt;();</span>
 
     /**
      * Saved session information: the session ID and when it was saved.
+     * @param sessionId the saved session ID
+     * @param savedAt   the timestamp when it was saved
      */
-<span class="fc" id="L71">    public record SavedSessionInfo(String sessionId, Instant savedAt) {}</span>
+<span class="fc" id="L75">    public record SavedSessionInfo(String sessionId, Instant savedAt) {}</span>
 
     /**
      * Constructs the facade with all required dependencies injected.
      *
-     * @param registry      the game session and maze template registry
+     * @param registry the game session and maze template registry
      * @param levelRegistry the difficulty level to factory registry
      * @param eventPublisher the domain event publisher for observer notification
-     * @param engine        the game turn engine
+     * @param engine the game turn engine
      * @param mazeGenerator the procedural maze generator
-     * @param seed          the RNG seed used to initialise the facade's internal
-     *                      random source. This seed is used to generate random
-     *                      seeds for new games when the client does not supply one.
+     * @param seed the RNG seed used to initialise the facade's internal random source
      * @throws NullPointerException if any dependency is {@code null}
      */
     public GameFacade(GameRepository registry,
@@ -89,25 +91,37 @@ public class GameFacade {
                       GameEngine engine,
                       MazeGenerator mazeGenerator,
                       long seed) {
-<span class="nc" id="L92">        this(registry, levelRegistry, eventPublisher, engine, mazeGenerator,</span>
-<span class="nc" id="L93">                seed, MazeFileGenerator.getMazeDirectory());</span>
-<span class="nc" id="L94">    }</span>
+<span class="nc" id="L94">        this(registry, levelRegistry, eventPublisher, engine, mazeGenerator,</span>
+<span class="nc" id="L95">                seed, MazeFileGenerator.getMazeDirectory());</span>
+<span class="nc" id="L96">    }</span>
 
+    /**
+     * Constructs the facade with a custom maze directory.
+     *
+     * @param registry the game session and maze template registry
+     * @param levelRegistry the difficulty level to factory registry
+     * @param eventPublisher the domain event publisher for observer notification
+     * @param engine the game turn engine
+     * @param mazeGenerator the procedural maze generator
+     * @param seed the RNG seed used to initialise the facade's internal random source
+     * @param mazeDirectory the directory used to store maze template files
+     * @throws NullPointerException if any dependency is {@code null}
+     */
     public GameFacade(GameRepository registry,
                       LevelRegistry levelRegistry,
                       EventPublisher eventPublisher,
                       GameEngine engine,
                       MazeGenerator mazeGenerator,
                       long seed,
-<span class="fc" id="L102">                      Path mazeDirectory) {</span>
-<span class="fc" id="L103">        this.registry = Objects.requireNonNull(registry, &quot;registry must not be null&quot;);</span>
-<span class="fc" id="L104">        this.levelRegistry = Objects.requireNonNull(levelRegistry, &quot;levelRegistry must not be null&quot;);</span>
-<span class="fc" id="L105">        this.eventPublisher = Objects.requireNonNull(eventPublisher, &quot;eventPublisher must not be null&quot;);</span>
-<span class="fc" id="L106">        this.engine = Objects.requireNonNull(engine, &quot;engine must not be null&quot;);</span>
-<span class="fc" id="L107">        this.mazeGenerator = Objects.requireNonNull(mazeGenerator, &quot;mazeGenerator must not be null&quot;);</span>
-<span class="fc" id="L108">        this.mazeDirectory = Objects.requireNonNull(mazeDirectory, &quot;mazeDirectory must not be null&quot;);</span>
-<span class="fc" id="L109">        this.seededRandomSource = new SeededRandomSource(seed);</span>
-<span class="fc" id="L110">    }</span>
+<span class="fc" id="L116">                      Path mazeDirectory) {</span>
+<span class="fc" id="L117">        this.registry = Objects.requireNonNull(registry, &quot;registry must not be null&quot;);</span>
+<span class="fc" id="L118">        this.levelRegistry = Objects.requireNonNull(levelRegistry, &quot;levelRegistry must not be null&quot;);</span>
+<span class="fc" id="L119">        this.eventPublisher = Objects.requireNonNull(eventPublisher, &quot;eventPublisher must not be null&quot;);</span>
+<span class="fc" id="L120">        this.engine = Objects.requireNonNull(engine, &quot;engine must not be null&quot;);</span>
+<span class="fc" id="L121">        this.mazeGenerator = Objects.requireNonNull(mazeGenerator, &quot;mazeGenerator must not be null&quot;);</span>
+<span class="fc" id="L122">        this.mazeDirectory = Objects.requireNonNull(mazeDirectory, &quot;mazeDirectory must not be null&quot;);</span>
+<span class="fc" id="L123">        this.seededRandomSource = new SeededRandomSource(seed);</span>
+<span class="fc" id="L124">    }</span>
 
     /**
      * Returns summary metadata for all maze templates currently registered in the
@@ -117,210 +131,230 @@ public class GameFacade {
      * @return list of available {@link MazeSummaryDto} entries; never {@code null}
      */
     public List&lt;MazeSummaryDto&gt; listMazes() {
-<span class="fc" id="L120">        List&lt;MazeSummaryDto&gt; summaries = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L134">        List&lt;MazeSummaryDto&gt; summaries = new ArrayList&lt;&gt;();</span>
 
-<span class="fc bfc" id="L122" title="All 2 branches covered.">        for (String id : registry.getMazeIds()) {</span>
-<span class="fc" id="L123">            Maze maze = registry.getLoadedMaze(id);</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        for (String id : registry.getMazeIds()) {</span>
+<span class="fc" id="L137">            Maze maze = generateMaze(id);</span>
 
-<span class="pc bpc" id="L125" title="1 of 2 branches missed.">            if (maze == null) {</span>
-<span class="fc" id="L126">                MazeTemplate template = registry.getMazeTemplate(id);</span>
-
-<span class="pc bpc" id="L128" title="1 of 2 branches missed.">                if (template == null) {</span>
-<span class="nc" id="L129">                    continue;</span>
-                }
-
-<span class="fc" id="L132">                maze = mazeGenerator.generate(</span>
-<span class="fc" id="L133">                        template.seed(),</span>
-<span class="fc" id="L134">                        template.width(),</span>
-<span class="fc" id="L135">                        template.height()</span>
-                );
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">            if (maze == null) {</span>
+<span class="nc" id="L140">                continue;</span>
             }
 
-<span class="fc" id="L139">            summaries.add(</span>
+<span class="fc" id="L143">            summaries.add(</span>
                     new MazeSummaryDto(
                             id,
-<span class="fc" id="L142">                            maze.getWidth(),</span>
-<span class="fc" id="L143">                            maze.getHeight(),</span>
-<span class="fc" id="L144">                            maze.getExits().size(),</span>
-<span class="fc" id="L145">                            maze.getLoopholePairs().size() / 2</span>
+<span class="fc" id="L146">                            maze.getWidth(),</span>
+<span class="fc" id="L147">                            maze.getHeight(),</span>
+<span class="fc" id="L148">                            maze.getExits().size(),</span>
+<span class="fc" id="L149">                            maze.getLoopholePairs().size() / 2</span>
                     )
             );
-<span class="fc" id="L148">        }</span>
+<span class="fc" id="L152">        }</span>
 
-<span class="fc" id="L150">        return summaries;</span>
+<span class="fc" id="L154">        return summaries;</span>
     }
 
     /**
-     * Registers a maze template in the catalogue so it can be selected when
-     * starting a game. The template is only stored after a maze has been
-     * successfully generated from the seed, ensuring that invalid seeds are
-     * never persisted.
+     * Registers a maze template in the catalogue and saves it as a JSON file.
+     * The template is only stored after a maze has been successfully generated
+     * from the seed, ensuring that invalid seeds are never persisted.
      *
-     * @param id    the unique maze identifier; must not be {@code null}
-     * @param seed  the RNG seed used to generate the maze
+     * @param id the unique maze identifier; must not be {@code null}
+     * @param seed the RNG seed used to generate the maze
      * @param width number of columns (between 8 and 40)
      * @param height number of rows (between 8 and 40)
-     * @throws NullPointerException     if {@code id} is {@code null}
-     * @throws IllegalArgumentException if the seed cannot generate a valid maze
-     *                                  or dimensions are outside 8-40
+     * @throws NullPointerException if {@code id} is {@code null}
+     * @throws IllegalArgumentException if the id already exists, the seed cannot
+     *                                  generate a valid maze, or dimensions are outside 8-40
      */
     public void saveMazeTemplate(String id, long seed, int width, int height) {
-<span class="fc" id="L168">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
 
-        // Validate that the seed can generate a valid maze before persisting
+<span class="pc bpc" id="L172" title="1 of 2 branches missed.">        if (registry.getMazeIds().contains(id)</span>
+<span class="pc bpc" id="L173" title="1 of 2 branches missed.">                || Files.exists(mazeDirectory.resolve(id + &quot;.json&quot;))</span>
+<span class="pc bpc" id="L174" title="1 of 2 branches missed.">                || Files.exists(mazeDirectory.resolve(id + &quot;.txt&quot;))) {</span>
+<span class="nc" id="L175">            throw new IllegalArgumentException(&quot;A maze with id '&quot; + id + &quot;' already exists&quot;);</span>
+        }
+
+<span class="fc" id="L178">        Maze maze = mazeGenerator.generate(seed, width, height);</span>
+<span class="fc" id="L179">        Path file = mazeDirectory.resolve(id + &quot;.json&quot;);</span>
+
         try {
-<span class="fc" id="L172">            mazeGenerator.generate(seed, width, height);</span>
-            // If we get here, the maze generated successfully
-<span class="fc" id="L174">            registry.registerMazeTemplate(id, seed, width, height);</span>
-<span class="nc" id="L175">        } catch (IllegalArgumentException e) {</span>
-<span class="nc" id="L176">            throw new IllegalArgumentException(</span>
-                    &quot;Seed &quot; + seed + &quot; cannot generate a valid maze with dimensions &quot; +
-<span class="nc" id="L178">                            width + &quot;x&quot; + height + &quot;: &quot; + e.getMessage(), e);</span>
-<span class="fc" id="L179">        }</span>
-<span class="fc" id="L180">    }</span>
+<span class="fc" id="L182">            Files.createDirectories(mazeDirectory);</span>
+<span class="fc" id="L183">            Files.createFile(file);</span>
+
+<span class="fc" id="L185">            MazeFileGenerator.saveJsonMaze(maze, file);</span>
+<span class="fc" id="L186">            registry.registerMazeTemplate(id, seed, width, height);</span>
+
+<span class="nc" id="L188">        } catch (FileAlreadyExistsException e) {</span>
+<span class="nc" id="L189">            throw new IllegalArgumentException(&quot;A maze with id '&quot; + id + &quot;' already exists&quot;);</span>
+
+<span class="nc" id="L191">        } catch (IOException e) {</span>
+            try {
+<span class="nc" id="L193">                Files.deleteIfExists(file);</span>
+<span class="nc" id="L194">            } catch (IOException cleanupError) {</span>
+<span class="nc" id="L195">                e.addSuppressed(cleanupError);</span>
+<span class="nc" id="L196">            }</span>
+
+<span class="nc" id="L198">            throw new IllegalStateException(&quot;Could not save maze template: &quot; + id, e);</span>
+
+<span class="nc" id="L200">        } catch (RuntimeException e) {</span>
+            try {
+<span class="nc" id="L202">                Files.deleteIfExists(file);</span>
+<span class="nc" id="L203">            } catch (IOException cleanupError) {</span>
+<span class="nc" id="L204">                e.addSuppressed(cleanupError);</span>
+<span class="nc" id="L205">            }</span>
+
+<span class="nc" id="L207">            throw e;</span>
+<span class="fc" id="L208">        }</span>
+<span class="fc" id="L209">    }</span>
 
     /**
-     * Deletes a maze template from the catalogue.
+     * Generates a maze from a registered template or returns an already loaded maze.
      *
-     * @param id the template id; must not be {@code null}
-     * @return {@code true} if a template was removed, {@code false} if none had that id
-     * @throws NullPointerException if {@code id} is {@code null}
-     */
-    public boolean deleteMazeTemplate(String id) {
-<span class="fc" id="L190">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
-<span class="fc" id="L191">        return registry.deleteMazeTemplate(id);</span>
-    }
-
-    /**
-     * Finds a maze template by id.
-     *
-     * @param id the template id; must not be {@code null}
-     * @return the {@link MazeTemplate}, or {@code null} if there is none with that id
-     * @throws NullPointerException if {@code id} is {@code null}
-     */
-    public MazeTemplate getMazeTemplate(String id) {
-<span class="fc" id="L202">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
-<span class="fc" id="L203">        return registry.getMazeTemplate(id);</span>
-    }
-
-    /**
-     * Generates a {@link Maze} from a registered template on demand. Because the
-     * generator is deterministic, the same template always produces the same maze.
-     *
-     * @param id the template id; must not be {@code null}
-     * @return the generated {@link Maze}, or {@code null} if no template exists
+     * @param id the maze template identifier
+     * @return the generated or loaded maze, or {@code null} if it does not exist
      * @throws NullPointerException if {@code id} is {@code null}
      */
     public Maze generateMaze(String id) {
-<span class="fc" id="L215">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
+<span class="fc" id="L219">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
 
-<span class="fc" id="L217">        Maze loadedMaze = registry.getLoadedMaze(id);</span>
+<span class="fc" id="L221">        Maze maze = registry.getLoadedMaze(id);</span>
 
-<span class="fc bfc" id="L219" title="All 2 branches covered.">        if (loadedMaze != null) {</span>
-<span class="fc" id="L220">            return loadedMaze;</span>
+<span class="fc bfc" id="L223" title="All 2 branches covered.">        if (maze != null) {</span>
+<span class="fc" id="L224">            return maze;</span>
         }
 
-<span class="fc" id="L223">        MazeTemplate template = registry.getMazeTemplate(id);</span>
+<span class="fc" id="L227">        MazeTemplate template = registry.getMazeTemplate(id);</span>
 
-<span class="fc bfc" id="L225" title="All 2 branches covered.">        if (template == null) {</span>
-<span class="fc" id="L226">            return null;</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">        if (template == null) {</span>
+<span class="fc" id="L230">            return null;</span>
         }
 
-<span class="fc" id="L229">        return mazeGenerator.generate(</span>
-<span class="fc" id="L230">                template.seed(),</span>
-<span class="fc" id="L231">                template.width(),</span>
-<span class="fc" id="L232">                template.height()</span>
+<span class="fc" id="L233">        return mazeGenerator.generate(</span>
+<span class="fc" id="L234">                template.seed(),</span>
+<span class="fc" id="L235">                template.width(),</span>
+<span class="fc" id="L236">                template.height()</span>
         );
     }
 
     /**
      * Initializes and registers a new game session using the requested maze and difficulty level.
      * If a maze template exists for the given maze id, it is used to generate the maze;
-     * otherwise a new maze is generated procedurally from the provided seed.
+     * otherwise a new maze is generated procedurally from the provided seed and dimensions.
      *
      * @param req start-game parameters including maze ID, difficulty level, and optional seed
      * @return the newly created {@link GameStateDto} positioned at the maze entrance
-     * @throws NullPointerException     if {@code req} or {@code req.level()} is {@code null}
+     * @throws NullPointerException if {@code req} or {@code req.level()} is {@code null}
      * @throws IllegalArgumentException if no factory is registered for the given level
      */
     public GameStateDto startGame(StartGameRequestDto req) {
-<span class="fc" id="L247">        Objects.requireNonNull(req, &quot;request must not be null&quot;);</span>
-<span class="fc" id="L248">        Objects.requireNonNull(req.level(), &quot;level must not be null&quot;);</span>
+<span class="fc" id="L251">        Objects.requireNonNull(req, &quot;request must not be null&quot;);</span>
+<span class="fc" id="L252">        Objects.requireNonNull(req.level(), &quot;level must not be null&quot;);</span>
+<span class="fc" id="L253">        validateStartGameRequest(req);</span>
 
-<span class="fc bfc" id="L250" title="All 2 branches covered.">        long seed = req.seed() != null ? req.seed() : seededRandomSource.nextLong();</span>
+<span class="fc bfc" id="L255" title="All 2 branches covered.">        long seed = req.seed() != null ? req.seed() : seededRandomSource.nextLong();</span>
 
-        // Obtain the selected maze
-<span class="fc" id="L253">        Maze maze = registry.getLoadedMaze(req.mazeId());</span>
-<span class="fc" id="L254">        boolean generatedMaze = false;</span>
+        Maze maze;
 
-<span class="pc bpc" id="L256" title="1 of 2 branches missed.">        if (maze == null) {</span>
-<span class="fc" id="L257">            MazeTemplate template = registry.getMazeTemplate(req.mazeId());</span>
+<span class="pc bpc" id="L259" title="1 of 2 branches missed.">        if (req.ignoreId()) {</span>
+<span class="nc" id="L260">            maze = mazeGenerator.generate(seed, req.width(), req.height());</span>
+        }
+        else {
+<span class="fc" id="L263">            maze = registry.getLoadedMaze(req.mazeId());</span>
+<span class="fc bfc" id="L264" title="All 2 branches covered.">            if (maze == null) {</span>
+<span class="fc" id="L265">                MazeTemplate template = registry.getMazeTemplate(req.mazeId());</span>
 
-<span class="fc bfc" id="L259" title="All 2 branches covered.">            if (template == null) {</span>
-<span class="fc" id="L260">                throw new IllegalArgumentException(&quot;Unknown maze id: &quot; + req.mazeId());</span>
+<span class="fc bfc" id="L267" title="All 2 branches covered.">                if (template != null) {</span>
+<span class="fc" id="L268">                    maze = mazeGenerator.generate(</span>
+<span class="fc" id="L269">                            template.seed(),</span>
+<span class="fc" id="L270">                            template.width(),</span>
+<span class="fc" id="L271">                            template.height());</span>
+                }
+                else {
+<span class="fc" id="L274">                    maze = mazeGenerator.generate(seed, req.width(), req.height());</span>
+                }
             }
-
-<span class="fc" id="L263">            maze = mazeGenerator.generate(</span>
-<span class="fc" id="L264">                    template.seed(),</span>
-<span class="fc" id="L265">                    template.width(),</span>
-<span class="fc" id="L266">                    template.height()</span>
-            );
-
-<span class="fc" id="L269">            generatedMaze = true;</span>
         }
 
-        // Create hero at the maze entrance
-<span class="fc" id="L273">        Hero hero = new Hero(3, maze.getEntrance());</span>
+<span class="fc" id="L279">        Hero hero = new Hero(3, maze.getEntrance());</span>
 
-        // Look up the factory for this difficulty level
-<span class="fc" id="L276">        LevelContentFactory factory = levelRegistry.getFactory(req.level());</span>
-<span class="pc bpc" id="L277" title="1 of 2 branches missed.">        if (factory == null) {</span>
-<span class="nc" id="L278">            throw new IllegalArgumentException(&quot;No factory registered for level: &quot; + req.level());</span>
+<span class="fc" id="L281">        LevelContentFactory factory = levelRegistry.getFactory(req.level());</span>
+
+<span class="pc bpc" id="L283" title="1 of 2 branches missed.">        if (factory == null) {</span>
+<span class="nc" id="L284">            throw new IllegalArgumentException(&quot;No factory registered for level: &quot; + req.level());</span>
         }
-<span class="fc" id="L280">        factory = factory.createNew(seed);</span>
 
-        // Build the session via the builder
-<span class="fc" id="L283">        GameSession session = new GameSessionBuilder(</span>
-<span class="fc" id="L284">                req.level(),</span>
+<span class="fc" id="L287">        factory = factory.createNew(seed);</span>
+
+<span class="fc" id="L289">        GameSession session = new GameSessionBuilder(</span>
+<span class="fc" id="L290">                req.level(),</span>
                 new SeededRandomSource(seed),
                 hero
-<span class="fc" id="L287">        ).setMaze(maze)</span>
-<span class="fc" id="L288">                .factory(factory)</span>
-<span class="fc" id="L289">                .setEnemyCount(2)</span>
-<span class="fc" id="L290">                .setMaxGems(3)</span>
-<span class="fc" id="L291">                .setGemRate(0.15)</span>
-<span class="fc" id="L292">                .addEnemies()</span>
-<span class="fc" id="L293">                .build();</span>
+<span class="fc" id="L293">        ).setMaze(maze)</span>
+<span class="fc" id="L294">                .factory(factory)</span>
+<span class="fc" id="L295">                .setEnemyCount(2)</span>
+<span class="fc" id="L296">                .setMaxGems(3)</span>
+<span class="fc" id="L297">                .setGemRate(0.15)</span>
+<span class="fc" id="L298">                .addEnemies()</span>
+<span class="fc" id="L299">                .build();</span>
 
-<span class="fc" id="L295">        String sessionId = session.getId();</span>
-<span class="pc bpc" id="L296" title="1 of 2 branches missed.">        if (generatedMaze) {</span>
-            try {
-<span class="fc" id="L298">                int number = 1;</span>
-<span class="fc bfc" id="L299" title="All 2 branches covered.">                while (Files.exists(mazeDirectory.resolve(&quot;maze&quot; + number + &quot;.json&quot;))) {</span>
-<span class="fc" id="L300">                    number++;</span>
-                }
-<span class="fc" id="L302">                MazeFileGenerator.saveJsonMaze(maze, mazeDirectory.resolve(&quot;maze&quot; + number + &quot;.json&quot;));</span>
+<span class="fc" id="L301">        String sessionId = session.getId();</span>
 
-<span class="nc" id="L304">            } catch (IOException e) {</span>
-<span class="nc" id="L305">                throw new IllegalStateException(&quot;Could not save generated maze&quot;, e);</span>
-<span class="fc" id="L306">            }</span>
-        }
-        
-        // Register the session under its own id (from GameSession) and create its HUD projector
-<span class="fc" id="L310">        registry.registerSession(session);</span>
-<span class="fc" id="L311">        HudProjector projector = new HudProjector(session.getId(), session.getLevel());</span>
+        // Starting a game does not save a maze file.
+        // Only saveMazeTemplate() writes a file when requested by the user.
+<span class="fc" id="L305">        registry.registerSession(session);</span>
 
-<span class="fc" id="L313">        projector.setLives(hero.getLives());</span>
-<span class="fc" id="L314">        projector.setPosition(hero.getPosition().getX(), hero.getPosition().getY());</span>
-<span class="fc" id="L315">        projector.setCompassBearing(Compass.bearingDegrees(hero.getPosition(), Compass.nearestExit(hero.getPosition(), maze.getExits())));</span>
+<span class="fc" id="L307">        HudProjector projector = new HudProjector(</span>
+<span class="fc" id="L308">                session.getId(),</span>
+<span class="fc" id="L309">                session.getLevel()</span>
+        );
 
-<span class="fc" id="L317">        hudProjectors.put(sessionId, projector);</span>
+<span class="fc" id="L312">        projector.setLives(hero.getLives());</span>
+<span class="fc" id="L313">        projector.setPosition(</span>
+<span class="fc" id="L314">                hero.getPosition().getX(),</span>
+<span class="fc" id="L315">                hero.getPosition().getY()</span>
+        );
 
-        // Subscribe the projector to game events
-<span class="fc" id="L320">        eventPublisher.subscribe(projector);</span>
+<span class="fc" id="L318">        projector.setCompassBearing(Compass.bearingDegrees(</span>
+<span class="fc" id="L319">                hero.getPosition(),</span>
+<span class="fc" id="L320">                Compass.nearestExit(hero.getPosition(), maze.getExits())</span>
+        ));
 
-<span class="fc" id="L322">        return toGameStateDto(session, sessionId, List.of(), null);</span>
+<span class="fc" id="L323">        hudProjectors.put(sessionId, projector);</span>
+<span class="fc" id="L324">        eventPublisher.subscribe(projector);</span>
+
+<span class="fc" id="L326">        return toGameStateDto(session, sessionId, List.of(), null);</span>
     }
+
+    /**
+     * Validates the maze information supplied by the frontend.
+     *
+     * @param req the start-game request
+     */
+    private void validateStartGameRequest(StartGameRequestDto req) {
+<span class="fc" id="L335">        Objects.requireNonNull(req.mazeId(), &quot;mazeId must not be null&quot;);</span>
+
+<span class="pc bpc" id="L337" title="1 of 2 branches missed.">        if (req.mazeId().isBlank()) {</span>
+<span class="nc" id="L338">            throw new IllegalArgumentException(&quot;Maze name must not be blank&quot;);</span>
+        }
+
+<span class="pc bpc" id="L341" title="1 of 6 branches missed.">        if ((req.width() == null) != (req.height() == null)) {</span>
+<span class="nc" id="L342">            throw new IllegalArgumentException(&quot;Both maze width and height must be supplied&quot;);</span>
+        }
+
+<span class="fc bfc" id="L345" title="All 2 branches covered.">        if (registry.getLoadedMaze(req.mazeId()) == null</span>
+<span class="fc bfc" id="L346" title="All 2 branches covered.">                &amp;&amp; registry.getMazeTemplate(req.mazeId()) == null</span>
+<span class="fc bfc" id="L347" title="All 2 branches covered.">                &amp;&amp; req.width() == null) {</span>
+<span class="fc" id="L348">            throw new IllegalArgumentException(</span>
+                    &quot;Unknown maze id. Supply width and height to generate a new maze&quot;);
+        }
+
+<span class="fc bfc" id="L352" title="All 2 branches covered.">        if (req.width() != null</span>
+<span class="pc bpc" id="L353" title="2 of 4 branches missed.">                &amp;&amp; (req.width() &lt; 8 || req.width() &gt; 40</span>
+<span class="pc bpc" id="L354" title="2 of 4 branches missed.">                || req.height() &lt; 8 || req.height() &gt; 40)) {</span>
+<span class="nc" id="L355">            throw new IllegalArgumentException(&quot;Maze dimensions must be between 8 and 40&quot;);</span>
+        }
+<span class="fc" id="L357">    }</span>
 
     /**
      * Fetches the current state snapshot of a registered game session.
@@ -330,62 +364,63 @@ public class GameFacade {
      * @throws NullPointerException if {@code id} is {@code null}
      */
     public GameStateDto getGame(String id) {
-<span class="fc" id="L333">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
-<span class="fc" id="L334">        GameSession session = registry.getSession(id);</span>
+<span class="fc" id="L367">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
+<span class="fc" id="L368">        GameSession session = registry.getSession(id);</span>
 
-<span class="fc bfc" id="L336" title="All 2 branches covered.">        if (session == null) {</span>
-<span class="fc" id="L337">            return null;</span>
+<span class="fc bfc" id="L370" title="All 2 branches covered.">        if (session == null) {</span>
+<span class="fc" id="L371">            return null;</span>
         }
 
-<span class="fc" id="L340">        return toGameStateDto(session, id, List.of(), null);</span>
+<span class="fc" id="L374">        return toGameStateDto(session, id, List.of(), null);</span>
     }
 
     /**
      * Applies one hero movement step in the specified direction and returns the resulting game state.
      *
-     * @param id   unique id of the active game session
-     * @param req  movement payload containing the cardinal direction
+     * @param id unique id of the active game session
+     * @param req movement payload containing the cardinal direction
      * @return updated {@link GameStateDto} reflecting the hero's new position and emitted turn events
      * @throws NullPointerException if {@code id} or {@code req} is {@code null}
      * @throws IllegalArgumentException if the direction is not one of UP, DOWN, LEFT, RIGHT
      */
     public GameStateDto move(String id, MoveRequestDto req) {
-<span class="fc" id="L353">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
-<span class="fc" id="L354">        Objects.requireNonNull(req, &quot;request must not be null&quot;);</span>
+<span class="fc" id="L387">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
+<span class="fc" id="L388">        Objects.requireNonNull(req, &quot;request must not be null&quot;);</span>
 
-        // TODO: Needs fixing.
-
-<span class="fc" id="L358">        GameSession session = registry.getSession(id);</span>
-<span class="fc bfc" id="L359" title="All 2 branches covered.">        if (session == null) {</span>
-<span class="fc" id="L360">            return null;</span>
+<span class="fc" id="L390">        GameSession session = registry.getSession(id);</span>
+<span class="fc bfc" id="L391" title="All 2 branches covered.">        if (session == null) {</span>
+<span class="fc" id="L392">            return null;</span>
         }
 
-<span class="fc" id="L363">        Direction dir = parseDirection(req.direction());</span>
-<span class="fc" id="L364">        List&lt;Event&gt; events = engine.playTurn(session, dir);</span>
+<span class="fc" id="L395">        Direction dir = parseDirection(req.direction());</span>
+<span class="fc" id="L396">        List&lt;DomainEvent&gt; domainEvents = engine.playTurn(session, dir);</span>
 
-        // Update the HUD after the turn
-<span class="fc" id="L367">        HudProjector projector = hudProjectors.get(id);</span>
-<span class="fc bfc" id="L368" title="All 2 branches covered.">        if (projector != null) {</span>
-<span class="fc" id="L369">            Position heroPos = session.getHeroPos();</span>
-<span class="fc" id="L370">            projector.setPosition(heroPos.getX(), heroPos.getY());</span>
-<span class="fc" id="L371">            projector.setCompassBearing(Compass.bearingDegrees(heroPos, Compass.nearestExit(heroPos, session.getMaze().getExits())));</span>
+<span class="fc" id="L398">        HudProjector projector = hudProjectors.get(id);</span>
+<span class="fc bfc" id="L399" title="All 2 branches covered.">        if (projector != null) {</span>
+<span class="fc" id="L400">            Position heroPos = session.getHeroPos();</span>
+<span class="fc" id="L401">            projector.setPosition(heroPos.getX(), heroPos.getY());</span>
+<span class="fc" id="L402">            projector.setCompassBearing(Compass.bearingDegrees(</span>
+                    heroPos,
+<span class="fc" id="L404">                    Compass.nearestExit(heroPos, session.getMaze().getExits())</span>
+            ));
         }
 
-<span class="fc" id="L374">        List&lt;GameEventDto&gt; eventDtos = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L375">        Long elapsedTime = null;</span>
-<span class="fc bfc" id="L376" title="All 2 branches covered.">        for (Event event : events) {</span>
-<span class="fc bfc" id="L377" title="All 2 branches covered.">            if (event instanceof Won won) {</span>
-<span class="fc" id="L378">                elapsedTime = won.getElapsedTime();</span>
-<span class="fc" id="L379">                eventDtos.add(new GameEventDto(&quot;Won&quot;, elapsedTime));</span>
-<span class="fc bfc" id="L380" title="All 2 branches covered.">            } else if (event instanceof Lost lost) {</span>
-<span class="fc" id="L381">                elapsedTime = lost.getElapsedTime();</span>
-<span class="fc" id="L382">                eventDtos.add(new GameEventDto(&quot;Lost&quot;, elapsedTime));</span>
+<span class="fc" id="L408">        List&lt;GameEventDto&gt; eventDtos = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L409">        Long elapsedTime = null;</span>
+
+<span class="fc bfc" id="L411" title="All 2 branches covered.">        for (DomainEvent domainEvent : domainEvents) {</span>
+<span class="fc bfc" id="L412" title="All 2 branches covered.">            if (domainEvent instanceof Won won) {</span>
+<span class="fc" id="L413">                elapsedTime = won.getElapsedTime();</span>
+<span class="fc" id="L414">                eventDtos.add(new GameEventDto(&quot;Won&quot;, elapsedTime));</span>
+<span class="fc bfc" id="L415" title="All 2 branches covered.">            } else if (domainEvent instanceof Lost lost) {</span>
+<span class="fc" id="L416">                elapsedTime = lost.getElapsedTime();</span>
+<span class="fc" id="L417">                eventDtos.add(new GameEventDto(&quot;Lost&quot;, elapsedTime));</span>
             } else {
-<span class="fc" id="L384">                eventDtos.add(new GameEventDto(event.getClass().getSimpleName()));</span>
+<span class="fc" id="L419">                eventDtos.add(new GameEventDto(domainEvent.getClass().getSimpleName()));</span>
             }
-<span class="fc" id="L386">        }</span>
+<span class="fc" id="L421">        }</span>
 
-<span class="fc" id="L388">        return toGameStateDto(session, id, eventDtos, elapsedTime);</span>
+<span class="fc" id="L423">        return toGameStateDto(session, id, eventDtos, elapsedTime);</span>
     }
 
     /**
@@ -396,14 +431,14 @@ public class GameFacade {
      * @throws NullPointerException if {@code id} is {@code null}
      */
     public HudDto getHud(String id) {
-<span class="fc" id="L399">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
-<span class="fc" id="L400">        HudProjector projector = hudProjectors.get(id);</span>
+<span class="fc" id="L434">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
+<span class="fc" id="L435">        HudProjector projector = hudProjectors.get(id);</span>
 
-<span class="fc bfc" id="L402" title="All 2 branches covered.">        if (projector == null) {</span>
-<span class="fc" id="L403">            return null;</span>
+<span class="fc bfc" id="L437" title="All 2 branches covered.">        if (projector == null) {</span>
+<span class="fc" id="L438">            return null;</span>
         }
 
-<span class="fc" id="L406">        return projector.toDto();</span>
+<span class="fc" id="L441">        return projector.toDto();</span>
     }
 
     /**
@@ -414,63 +449,63 @@ public class GameFacade {
      * @throws NullPointerException if {@code id} is {@code null}
      */
     public GameStateDto restart(String id) {
-<span class="fc" id="L417">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
+<span class="fc" id="L452">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
 
-<span class="fc" id="L419">        GameSession session = registry.getSession(id);</span>
+<span class="fc" id="L454">        GameSession session = registry.getSession(id);</span>
 
-<span class="pc bpc" id="L421" title="1 of 2 branches missed.">        if (session == null) {</span>
-<span class="nc" id="L422">            return null;</span>
+<span class="pc bpc" id="L456" title="1 of 2 branches missed.">        if (session == null) {</span>
+<span class="nc" id="L457">            return null;</span>
         }
 
-<span class="fc" id="L425">        Position entrance = session.getMaze().getEntrance();</span>
-<span class="fc" id="L426">        session.reset();</span>
+<span class="fc" id="L460">        Position entrance = session.getMaze().getEntrance();</span>
+<span class="fc" id="L461">        session.reset();</span>
 
-<span class="fc" id="L428">        HudProjector projector = hudProjectors.get(id);</span>
-<span class="pc bpc" id="L429" title="1 of 2 branches missed.">        if (projector != null) {</span>
-<span class="fc" id="L430">            projector.reset(entrance);</span>
-<span class="fc" id="L431">            projector.setCompassBearing(Compass.bearingDegrees(entrance, Compass.nearestExit(entrance, session.getMaze().getExits())));</span>
+<span class="fc" id="L463">        HudProjector projector = hudProjectors.get(id);</span>
+<span class="pc bpc" id="L464" title="1 of 2 branches missed.">        if (projector != null) {</span>
+<span class="fc" id="L465">            projector.reset(entrance);</span>
+<span class="fc" id="L466">            projector.setCompassBearing(Compass.bearingDegrees(</span>
+                    entrance,
+<span class="fc" id="L468">                    Compass.nearestExit(entrance, session.getMaze().getExits())</span>
+            ));
         }
 
-<span class="fc" id="L434">        return toGameStateDto(session, id, List.of(new GameEventDto(&quot;GameRestarted&quot;)), null);</span>
+<span class="fc" id="L472">        return toGameStateDto(session, id, List.of(new GameEventDto(&quot;GameRestarted&quot;)), null);</span>
     }
 
     /**
-     * Saves the entire game session state, including the hero position, enemies on the
-     * board, and the last played time. The session is already held in memory by the
-     * registry; this method records the save timestamp so the session can be identified
-     * as saved and resumed later.
+     * Saves the session information in memory so it can be identified as saved.
      *
-     * @param id         unique id of the game session to save; must not be {@code null}
-     * @param saveName   user-specified name for this saved session; must not be {@code null},
-     *                   must be between 5 and 30 characters, and contain only letters,
-     *                   digits, and spaces
+     * @param id unique id of the game session to save; must not be {@code null}
+     * @param saveName user-specified name for this saved session; must not be {@code null},
+     *                 must be between 5 and 30 characters, and contain only letters,
+     *                 digits, and spaces
      * @return {@code true} if the session was saved, {@code false} if no session exists
-     * @throws NullPointerException     if {@code id} or {@code saveName} is {@code null}
+     * @throws NullPointerException if {@code id} or {@code saveName} is {@code null}
      * @throws IllegalArgumentException if {@code saveName} is shorter than 5 or longer
      *                                  than 30 characters, or contains characters other
      *                                  than letters, digits, and spaces
      */
     public boolean saveSession(String id, String saveName) {
-<span class="fc" id="L454">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
-<span class="fc" id="L455">        Objects.requireNonNull(saveName, &quot;saveName must not be null&quot;);</span>
+<span class="fc" id="L489">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
+<span class="fc" id="L490">        Objects.requireNonNull(saveName, &quot;saveName must not be null&quot;);</span>
 
-<span class="pc bpc" id="L457" title="2 of 4 branches missed.">        if (saveName.length() &lt; 5 || saveName.length() &gt; 30) {</span>
-<span class="nc" id="L458">            throw new IllegalArgumentException(</span>
-<span class="nc" id="L459">                &quot;Save name must be between 5 and 30 characters long, got: &quot; + saveName.length());</span>
+<span class="pc bpc" id="L492" title="2 of 4 branches missed.">        if (saveName.length() &lt; 5 || saveName.length() &gt; 30) {</span>
+<span class="nc" id="L493">            throw new IllegalArgumentException(</span>
+<span class="nc" id="L494">                    &quot;Save name must be between 5 and 30 characters long, got: &quot; + saveName.length());</span>
         }
 
-<span class="pc bpc" id="L462" title="1 of 2 branches missed.">        if (!saveName.matches(&quot;^[a-zA-Z0-9 ]+$&quot;)) {</span>
-<span class="nc" id="L463">            throw new IllegalArgumentException(</span>
-                &quot;Save name must contain only letters, digits, and spaces: &quot; + saveName);
+<span class="pc bpc" id="L497" title="1 of 2 branches missed.">        if (!saveName.matches(&quot;^[a-zA-Z0-9 ]+$&quot;)) {</span>
+<span class="nc" id="L498">            throw new IllegalArgumentException(</span>
+                    &quot;Save name must contain only letters, digits, and spaces: &quot; + saveName);
         }
 
-<span class="fc" id="L467">        GameSession session = registry.getSession(id);</span>
-<span class="fc bfc" id="L468" title="All 2 branches covered.">        if (session == null) {</span>
-<span class="fc" id="L469">            return false;</span>
+<span class="fc" id="L502">        GameSession session = registry.getSession(id);</span>
+<span class="fc bfc" id="L503" title="All 2 branches covered.">        if (session == null) {</span>
+<span class="fc" id="L504">            return false;</span>
         }
 
-<span class="fc" id="L472">        savedSessions.put(saveName, new SavedSessionInfo(id, Instant.now()));</span>
-<span class="fc" id="L473">        return true;</span>
+<span class="fc" id="L507">        savedSessions.put(saveName, new SavedSessionInfo(id, Instant.now()));</span>
+<span class="fc" id="L508">        return true;</span>
     }
 
     /**
@@ -480,7 +515,7 @@ public class GameFacade {
      *         the session id and save timestamp
      */
     public Map&lt;String, SavedSessionInfo&gt; getSavedSessions() {
-<span class="fc" id="L483">        return Map.copyOf(savedSessions);</span>
+<span class="fc" id="L518">        return Map.copyOf(savedSessions);</span>
     }
 
     /**
@@ -490,29 +525,29 @@ public class GameFacade {
      * @throws NullPointerException if {@code id} is {@code null}
      */
     public void delete(String id) {
-<span class="fc" id="L493">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
+<span class="fc" id="L528">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
 
-<span class="fc" id="L495">        registry.removeSession(id);</span>
+<span class="fc" id="L530">        registry.removeSession(id);</span>
 
-<span class="fc" id="L497">        HudProjector projector = hudProjectors.remove(id);</span>
-<span class="fc bfc" id="L498" title="All 2 branches covered.">        if (projector != null) {</span>
-<span class="fc" id="L499">            eventPublisher.unsubscribe(projector);</span>
+<span class="fc" id="L532">        HudProjector projector = hudProjectors.remove(id);</span>
+<span class="fc bfc" id="L533" title="All 2 branches covered.">        if (projector != null) {</span>
+<span class="fc" id="L534">            eventPublisher.unsubscribe(projector);</span>
         }
 
-<span class="pc" id="L502">        savedSessions.entrySet().removeIf(entry -&gt; entry.getValue().sessionId().equals(id));</span>
-<span class="fc" id="L503">    }</span>
+<span class="pc" id="L537">        savedSessions.entrySet().removeIf(entry -&gt; entry.getValue().sessionId().equals(id));</span>
+<span class="fc" id="L538">    }</span>
 
     // ==================== Private Helpers ====================
 
     private Direction parseDirection(String direction) {
-<span class="fc" id="L508">        Objects.requireNonNull(direction, &quot;direction must not be null&quot;);</span>
+<span class="fc" id="L543">        Objects.requireNonNull(direction, &quot;direction must not be null&quot;);</span>
 
-<span class="pc bpc" id="L510" title="3 of 5 branches missed.">        return switch (direction.toUpperCase()) {</span>
-<span class="nc" id="L511">            case &quot;UP&quot; -&gt; Direction.UP;</span>
-<span class="fc" id="L512">            case &quot;DOWN&quot; -&gt; Direction.DOWN;</span>
-<span class="nc" id="L513">            case &quot;LEFT&quot; -&gt; Direction.LEFT;</span>
-<span class="fc" id="L514">            case &quot;RIGHT&quot; -&gt; Direction.RIGHT;</span>
-<span class="nc" id="L515">            default -&gt; throw new IllegalArgumentException(&quot;Invalid direction: &quot; + direction);</span>
+<span class="pc bpc" id="L545" title="1 of 5 branches missed.">        return switch (direction.toUpperCase()) {</span>
+<span class="fc" id="L546">            case &quot;UP&quot; -&gt; Direction.UP;</span>
+<span class="fc" id="L547">            case &quot;DOWN&quot; -&gt; Direction.DOWN;</span>
+<span class="fc" id="L548">            case &quot;LEFT&quot; -&gt; Direction.LEFT;</span>
+<span class="fc" id="L549">            case &quot;RIGHT&quot; -&gt; Direction.RIGHT;</span>
+<span class="nc" id="L550">            default -&gt; throw new IllegalArgumentException(&quot;Invalid direction: &quot; + direction);</span>
         };
     }
 
@@ -520,58 +555,91 @@ public class GameFacade {
                                         String id,
                                         List&lt;GameEventDto&gt; events,
                                         Long elapsedTime) {
-<span class="fc" id="L523">        Maze maze = session.getMaze();</span>
-<span class="fc" id="L524">        String[][] cells = new String[maze.getHeight()][maze.getWidth()];</span>
+<span class="fc" id="L558">        Maze maze = session.getMaze();</span>
+<span class="fc" id="L559">        String[][] cells = new String[maze.getHeight()][maze.getWidth()];</span>
 
-<span class="fc bfc" id="L526" title="All 2 branches covered.">        for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
-<span class="fc bfc" id="L527" title="All 2 branches covered.">            for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
-<span class="fc" id="L528">                CellType type = maze.getCell(new Position(x, y)).getType();</span>
-<span class="fc" id="L529">                cells[y][x] = type.name();</span>
+<span class="fc bfc" id="L561" title="All 2 branches covered.">        for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
+<span class="fc bfc" id="L562" title="All 2 branches covered.">            for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
+<span class="fc" id="L563">                CellType type = maze.getCell(new Position(x, y)).getType();</span>
+<span class="fc" id="L564">                cells[y][x] = type.name();</span>
             }
         }
 
-<span class="fc" id="L533">        Position heroPos = session.getHeroPos();</span>
-<span class="fc" id="L534">        List&lt;PositionDto&gt; enemyDtos = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L568">        Position heroPos = session.getHeroPos();</span>
+<span class="fc" id="L569">        List&lt;PositionDto&gt; enemyDtos = new ArrayList&lt;&gt;();</span>
 
-<span class="fc bfc" id="L536" title="All 2 branches covered.">        for (Enemy enemy : session.getEnemies()) {</span>
-<span class="fc" id="L537">            Position pos = enemy.getPosition();</span>
+<span class="fc bfc" id="L571" title="All 2 branches covered.">        for (Enemy enemy : session.getEnemies()) {</span>
+<span class="fc" id="L572">            Position pos = enemy.getPosition();</span>
+<span class="fc" id="L573">            enemyDtos.add(new PositionDto(pos.getX(), pos.getY()));</span>
+<span class="fc" id="L574">        }</span>
 
-<span class="fc" id="L539">            enemyDtos.add(new PositionDto(pos.getX(), pos.getY()));</span>
-<span class="fc" id="L540">        }</span>
+<span class="fc" id="L576">        List&lt;PositionDto&gt; gemDtos = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L577" title="All 2 branches covered.">        for (var gem : session.getGems()) {</span>
+<span class="fc" id="L578">            Position pos = gem.getLocation();</span>
+<span class="fc" id="L579">            gemDtos.add(new PositionDto(pos.getX(), pos.getY()));</span>
+<span class="fc" id="L580">        }</span>
 
-<span class="fc" id="L542">        List&lt;PositionDto&gt; gemDtos = new ArrayList&lt;&gt;();</span>
-<span class="pc bpc" id="L543" title="1 of 2 branches missed.">        for (var gem : session.getGems()) {</span>
-<span class="nc" id="L544">            Position pos = gem.getLocation();</span>
-
-<span class="nc" id="L546">            gemDtos.add(new PositionDto(pos.getX(), pos.getY()));</span>
-<span class="nc" id="L547">        }</span>
-
-<span class="fc bfc" id="L549" title="All 3 branches covered.">        String state = switch (session.getState()) {</span>
-<span class="fc" id="L550">            case IN_PROGRESS -&gt; &quot;IN_PROGRESS&quot;;</span>
-<span class="fc" id="L551">            case WON -&gt; &quot;WON&quot;;</span>
-<span class="fc" id="L552">            case LOST -&gt; &quot;LOST&quot;;</span>
+<span class="fc bfc" id="L582" title="All 3 branches covered.">        String state = switch (session.getState()) {</span>
+<span class="fc" id="L583">            case IN_PROGRESS -&gt; &quot;IN_PROGRESS&quot;;</span>
+<span class="fc" id="L584">            case WON -&gt; &quot;WON&quot;;</span>
+<span class="fc" id="L585">            case LOST -&gt; &quot;LOST&quot;;</span>
         };
 
-<span class="fc" id="L555">        HudDto hud = null;</span>
-<span class="fc" id="L556">        HudProjector projector = hudProjectors.get(id);</span>
-<span class="fc bfc" id="L557" title="All 2 branches covered.">        if (projector != null) {</span>
-<span class="fc" id="L558">            hud = projector.toDto();</span>
+<span class="fc" id="L588">        HudDto hud = null;</span>
+<span class="fc" id="L589">        HudProjector projector = hudProjectors.get(id);</span>
+<span class="fc bfc" id="L590" title="All 2 branches covered.">        if (projector != null) {</span>
+<span class="fc" id="L591">            hud = projector.toDto();</span>
         }
 
-<span class="fc" id="L561">        return new GameStateDto(</span>
+<span class="fc" id="L594">        return new GameStateDto(</span>
                 id,
                 state,
-<span class="fc" id="L564">                session.getLevel(),</span>
-<span class="fc" id="L565">                maze.getWidth(),</span>
-<span class="fc" id="L566">                maze.getHeight(),</span>
+<span class="fc" id="L597">                session.getLevel(),</span>
+<span class="fc" id="L598">                maze.getWidth(),</span>
+<span class="fc" id="L599">                maze.getHeight(),</span>
                 cells,
-<span class="fc" id="L568">                new PositionDto(heroPos.getX(), heroPos.getY()),</span>
+<span class="fc" id="L601">                new PositionDto(heroPos.getX(), heroPos.getY()),</span>
                 enemyDtos,
                 gemDtos,
                 hud,
                 events,
                 elapsedTime
         );
+    }
+
+    /**
+     * Looks up a game session by ID.
+     *
+     * @param id the session ID
+     * @return the matching GameSession
+     */
+    protected GameSession getGameSession(String id) {
+<span class="fc" id="L617">        return this.registry.getSession(id);</span>
+    }
+
+    /**
+     * Deletes a saved maze template from both the catalogue and the mazes folder.
+     *
+     * @param id the template id
+     * @return true if a template was removed, false if none had that id
+     * @throws NullPointerException if {@code id} is {@code null}
+     */
+    public boolean deleteMazeTemplate(String id) {
+<span class="fc" id="L628">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
+
+<span class="pc bpc" id="L630" title="1 of 2 branches missed.">        if (!registry.getMazeIds().contains(id)) {</span>
+<span class="nc" id="L631">            return false;</span>
+        }
+
+        try {
+<span class="fc" id="L635">            Files.deleteIfExists(mazeDirectory.resolve(id + &quot;.json&quot;));</span>
+<span class="fc" id="L636">            Files.deleteIfExists(mazeDirectory.resolve(id + &quot;.txt&quot;));</span>
+
+<span class="nc" id="L638">        } catch (IOException e) {</span>
+<span class="nc" id="L639">            throw new IllegalStateException(&quot;Could not delete maze template: &quot; + id, e);</span>
+<span class="fc" id="L640">        }</span>
+
+<span class="fc" id="L642">        return registry.deleteMazeTemplate(id);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

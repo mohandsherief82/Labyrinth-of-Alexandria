@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.api</a> &gt; <span class="el_source">GameExceptionHandler.java</span></div><h1>GameExceptionHandler.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.api;
 
 import com.alexu.cse223.labyrinth.api.dto.ErrorDto;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -13,58 +14,73 @@ import java.time.Instant;
  * into structured {@link ErrorDto} responses with proper HTTP status codes.
  */
 @ControllerAdvice
-<span class="nc" id="L16">public class GameExceptionHandler {</span>
+<span class="fc" id="L17">public class GameExceptionHandler {</span>
 
     /**
      * Handles {@link IllegalArgumentException} thrown by the facade or controller
-     * (e.g., invalid direction, unknown level, invalid maze dimensions).
+     * (e.g., invalid direction, unknown level, invalid maze dimensions, or
+     * unwalkable/out-of-bounds move).
      *
-     * @param ex the exception
+     * @param ex      the exception
+     * @param request the current HTTP request
      * @return HTTP 400 with error details
      */
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity&lt;ErrorDto&gt; handleIllegalArgumentException(IllegalArgumentException ex) {
-<span class="nc" id="L27">        ErrorDto error = new ErrorDto();</span>
-<span class="nc" id="L28">        error.setTimestamp(Instant.now());</span>
-<span class="nc" id="L29">        error.setStatus(HttpStatus.BAD_REQUEST.value());</span>
-<span class="nc" id="L30">        error.setError(&quot;Bad Request&quot;);</span>
-<span class="nc" id="L31">        error.setMessage(ex.getMessage());</span>
-<span class="nc" id="L32">        error.setPath(null);</span>
-<span class="nc" id="L33">        return ResponseEntity.badRequest().body(error);</span>
+    public ResponseEntity&lt;ErrorDto&gt; handleIllegalArgumentException(IllegalArgumentException ex,
+                                                                   HttpServletRequest request) {
+<span class="fc" id="L31">        return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage(), request);</span>
     }
 
     /**
      * Handles {@link NullPointerException} thrown when required arguments are missing.
      *
-     * @param ex the exception
+     * @param ex      the exception
+     * @param request the current HTTP request
      * @return HTTP 400 with error details
      */
     @ExceptionHandler(NullPointerException.class)
-    public ResponseEntity&lt;ErrorDto&gt; handleNullPointerException(NullPointerException ex) {
-<span class="nc" id="L44">        ErrorDto error = new ErrorDto();</span>
-<span class="nc" id="L45">        error.setTimestamp(Instant.now());</span>
-<span class="nc" id="L46">        error.setStatus(HttpStatus.BAD_REQUEST.value());</span>
-<span class="nc" id="L47">        error.setError(&quot;Bad Request&quot;);</span>
-<span class="nc" id="L48">        error.setMessage(ex.getMessage());</span>
-<span class="nc" id="L49">        error.setPath(null);</span>
-<span class="nc" id="L50">        return ResponseEntity.badRequest().body(error);</span>
+    public ResponseEntity&lt;ErrorDto&gt; handleNullPointerException(NullPointerException ex,
+                                                               HttpServletRequest request) {
+<span class="fc" id="L44">        return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage(), request);</span>
+    }
+
+    /**
+     * Handles {@link IllegalStateException} thrown when an operation conflicts with
+     * current game/maze state (e.g., moving after a game has already ended).
+     *
+     * @param ex      the exception
+     * @param request the current HTTP request
+     * @return HTTP 409 with error details
+     */
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity&lt;ErrorDto&gt; handleIllegalStateException(IllegalStateException ex,
+                                                                HttpServletRequest request) {
+<span class="fc" id="L58">        return buildErrorResponse(HttpStatus.CONFLICT, ex.getMessage(), request);</span>
     }
 
     /**
      * Handles any other unexpected exceptions.
      *
-     * @param ex the exception
+     * @param ex      the exception
+     * @param request the current HTTP request
      * @return HTTP 500 with error details
      */
     @ExceptionHandler(Exception.class)
-    public ResponseEntity&lt;ErrorDto&gt; handleGenericException(Exception ex) {
-<span class="nc" id="L61">        ErrorDto error = new ErrorDto();</span>
-<span class="nc" id="L62">        error.setTimestamp(Instant.now());</span>
-<span class="nc" id="L63">        error.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());</span>
-<span class="nc" id="L64">        error.setError(&quot;Internal Server Error&quot;);</span>
-<span class="nc" id="L65">        error.setMessage(ex.getMessage());</span>
-<span class="nc" id="L66">        error.setPath(null);</span>
-<span class="nc" id="L67">        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);</span>
+    public ResponseEntity&lt;ErrorDto&gt; handleGenericException(Exception ex,
+                                                           HttpServletRequest request) {
+<span class="fc" id="L71">        return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage(), request);</span>
+    }
+
+    private ResponseEntity&lt;ErrorDto&gt; buildErrorResponse(HttpStatus status,
+                                                        String message,
+                                                        HttpServletRequest request) {
+<span class="fc" id="L77">        ErrorDto error = new ErrorDto();</span>
+<span class="fc" id="L78">        error.setTimestamp(Instant.now());</span>
+<span class="fc" id="L79">        error.setStatus(status.value());</span>
+<span class="fc" id="L80">        error.setError(status.getReasonPhrase());</span>
+<span class="fc" id="L81">        error.setMessage(message);</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">        error.setPath(request != null ? request.getRequestURI() : null);</span>
+<span class="fc" id="L83">        return ResponseEntity.status(status).body(error);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

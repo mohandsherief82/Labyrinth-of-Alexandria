@@ -6,8 +6,10 @@
  * @param id     unique maze identifier used when starting a game
  * @param width  number of columns in the maze grid (8 &amp;le; width &amp;le; 40)
  * @param height number of rows in the maze grid (8 &amp;le; height &amp;le; 40)
+ * @param numExits         number of exits in the maze
+ * @param numLoopHolePairs number of loophole pairs in the maze
  */
-<span class="fc" id="L10">public record MazeSummaryDto(</span>
+<span class="fc" id="L12">public record MazeSummaryDto(</span>
         String id,
         int width,
         int height,

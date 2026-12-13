@@ -9,18 +9,21 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * In-memory implementation of {@link GameRepository}.
+ */
 public class InMemoryGameRepository implements GameRepository {
     private static volatile InMemoryGameRepository instance;
 
-<span class="fc" id="L15">    private final Map&lt;String, GameSession&gt; sessions = new ConcurrentHashMap&lt;&gt;();</span>
-<span class="fc" id="L16">    private final Map&lt;String, MazeTemplate&gt; mazeTemplates = new ConcurrentHashMap&lt;&gt;();</span>
-<span class="fc" id="L17">    private final Map&lt;String, Maze&gt; loadedMazes = new ConcurrentHashMap&lt;&gt;();</span>
+<span class="fc" id="L18">    private final Map&lt;String, GameSession&gt; sessions = new ConcurrentHashMap&lt;&gt;();</span>
+<span class="fc" id="L19">    private final Map&lt;String, MazeTemplate&gt; mazeTemplates = new ConcurrentHashMap&lt;&gt;();</span>
+<span class="fc" id="L20">    private final Map&lt;String, Maze&gt; loadedMazes = new ConcurrentHashMap&lt;&gt;();</span>
 
-<span class="fc" id="L19">    InMemoryGameRepository() {</span>
-<span class="pc bpc" id="L20" title="1 of 2 branches missed.">        if (instance != null) {</span>
-<span class="nc" id="L21">            throw new IllegalStateException(&quot;GameRegistry already initialized&quot;);</span>
+<span class="fc" id="L22">    InMemoryGameRepository() {</span>
+<span class="pc bpc" id="L23" title="1 of 2 branches missed.">        if (instance != null) {</span>
+<span class="nc" id="L24">            throw new IllegalStateException(&quot;GameRegistry already initialized&quot;);</span>
         }
-<span class="fc" id="L23">    }</span>
+<span class="fc" id="L26">    }</span>
 
     /**
      * Gives the one registry of the application, creating it on the first call. The
@@ -30,21 +33,21 @@ public class InMemoryGameRepository implements GameRepository {
      * @return the shared instance
      */
     public static InMemoryGameRepository getInstance() {
-<span class="fc" id="L33">        InMemoryGameRepository localRef = instance;</span>
+<span class="fc" id="L36">        InMemoryGameRepository localRef = instance;</span>
 
-<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (localRef == null) {</span>
-<span class="fc" id="L36">            synchronized (GameRepository.class) {</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (localRef == null) {</span>
+<span class="fc" id="L39">            synchronized (GameRepository.class) {</span>
 
-<span class="fc" id="L38">                localRef = instance;</span>
-<span class="pc bpc" id="L39" title="1 of 2 branches missed.">                if (localRef == null) {</span>
-<span class="fc" id="L40">                    localRef = new InMemoryGameRepository();</span>
+<span class="fc" id="L41">                localRef = instance;</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">                if (localRef == null) {</span>
+<span class="fc" id="L43">                    localRef = new InMemoryGameRepository();</span>
 
-<span class="fc" id="L42">                    instance = localRef;</span>
+<span class="fc" id="L45">                    instance = localRef;</span>
                 }
-<span class="fc" id="L44">            }</span>
+<span class="fc" id="L47">            }</span>
         }
 
-<span class="fc" id="L47">        return localRef;</span>
+<span class="fc" id="L50">        return localRef;</span>
     }
 
     /**
@@ -56,12 +59,12 @@ public class InMemoryGameRepository implements GameRepository {
      */
     @Override
     public void registerSession(GameSession session) {
-<span class="fc" id="L59">        Objects.requireNonNull(session, &quot;session must not be null&quot;);</span>
+<span class="fc" id="L62">        Objects.requireNonNull(session, &quot;session must not be null&quot;);</span>
 
-<span class="fc" id="L61">        String id = Objects.requireNonNull(session.getId(), &quot;session id must not be null&quot;);</span>
+<span class="fc" id="L64">        String id = Objects.requireNonNull(session.getId(), &quot;session id must not be null&quot;);</span>
 
-<span class="fc" id="L63">        sessions.put(id, session);</span>
-<span class="fc" id="L64">    }</span>
+<span class="fc" id="L66">        sessions.put(id, session);</span>
+<span class="fc" id="L67">    }</span>
 
     /**
      * Finds a session by id.
@@ -72,9 +75,9 @@ public class InMemoryGameRepository implements GameRepository {
      */
     @Override
     public GameSession getSession(String id) {
-<span class="fc" id="L75">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
+<span class="fc" id="L78">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
 
-<span class="fc" id="L77">        return sessions.get(id);</span>
+<span class="fc" id="L80">        return sessions.get(id);</span>
     }
 
     /**
@@ -85,10 +88,10 @@ public class InMemoryGameRepository implements GameRepository {
      */
     @Override
     public void removeSession(String id) {
-<span class="fc" id="L88">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
+<span class="fc" id="L91">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
 
-<span class="fc" id="L90">        sessions.remove(id);</span>
-<span class="fc" id="L91">    }</span>
+<span class="fc" id="L93">        sessions.remove(id);</span>
+<span class="fc" id="L94">    }</span>
 
     /**
      * Registers a maze template in the catalogue. A template with the same id is
@@ -104,14 +107,14 @@ public class InMemoryGameRepository implements GameRepository {
      */
     @Override
     public void registerMazeTemplate(String id, long seed, int width, int height) {
-<span class="fc" id="L107">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
+<span class="fc" id="L110">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
 
-<span class="pc bpc" id="L109" title="4 of 8 branches missed.">        if (width &lt; 8 || width &gt; 40 || height &lt; 8 || height &gt; 40) {</span>
-<span class="nc" id="L110">            throw new IllegalArgumentException(&quot;Maze dimensions must be between 8 and 40, got: (&quot; + width + &quot;x&quot; + height + &quot;)&quot;);</span>
+<span class="pc bpc" id="L112" title="4 of 8 branches missed.">        if (width &lt; 8 || width &gt; 40 || height &lt; 8 || height &gt; 40) {</span>
+<span class="nc" id="L113">            throw new IllegalArgumentException(&quot;Maze dimensions must be between 8 and 40, got: (&quot; + width + &quot;x&quot; + height + &quot;)&quot;);</span>
         }
 
-<span class="fc" id="L113">        mazeTemplates.put(id, new MazeTemplate(seed, width, height));</span>
-<span class="fc" id="L114">    }</span>
+<span class="fc" id="L116">        mazeTemplates.put(id, new MazeTemplate(seed, width, height));</span>
+<span class="fc" id="L117">    }</span>
 
     /**
      * Finds a maze template by id.
@@ -122,9 +125,9 @@ public class InMemoryGameRepository implements GameRepository {
      */
     @Override
     public MazeTemplate getMazeTemplate(String id) {
-<span class="fc" id="L125">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
+<span class="fc" id="L128">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
 
-<span class="fc" id="L127">        return mazeTemplates.get(id);</span>
+<span class="fc" id="L130">        return mazeTemplates.get(id);</span>
     }
 
     /**
@@ -136,12 +139,12 @@ public class InMemoryGameRepository implements GameRepository {
      */
     @Override
     public boolean deleteMazeTemplate(String id) {
-<span class="fc" id="L139">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
+<span class="fc" id="L142">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
 
-<span class="pc bpc" id="L141" title="1 of 2 branches missed.">        boolean removedTemplate = mazeTemplates.remove(id) != null;</span>
-<span class="pc bpc" id="L142" title="1 of 2 branches missed.">        boolean removedMaze = loadedMazes.remove(id) != null;</span>
+<span class="pc bpc" id="L144" title="1 of 2 branches missed.">        boolean removedTemplate = mazeTemplates.remove(id) != null;</span>
+<span class="pc bpc" id="L145" title="1 of 2 branches missed.">        boolean removedMaze = loadedMazes.remove(id) != null;</span>
 
-<span class="pc bpc" id="L144" title="3 of 4 branches missed.">        return removedTemplate || removedMaze;</span>
+<span class="pc bpc" id="L147" title="3 of 4 branches missed.">        return removedTemplate || removedMaze;</span>
     }
 
     /**
@@ -151,10 +154,10 @@ public class InMemoryGameRepository implements GameRepository {
      */
     @Override
     public Set&lt;String&gt; getMazeIds() {
-<span class="fc" id="L154">        Set&lt;String&gt; ids = new java.util.HashSet&lt;&gt;(mazeTemplates.keySet());</span>
-<span class="fc" id="L155">        ids.addAll(loadedMazes.keySet());</span>
+<span class="fc" id="L157">        Set&lt;String&gt; ids = new java.util.HashSet&lt;&gt;(mazeTemplates.keySet());</span>
+<span class="fc" id="L158">        ids.addAll(loadedMazes.keySet());</span>
 
-<span class="fc" id="L157">        return Set.copyOf(ids);</span>
+<span class="fc" id="L160">        return Set.copyOf(ids);</span>
     }
 
     /**
@@ -164,7 +167,7 @@ public class InMemoryGameRepository implements GameRepository {
      */
     @Override
     public int sessionCount() {
-<span class="fc" id="L167">        return sessions.size();</span>
+<span class="fc" id="L170">        return sessions.size();</span>
     }
 
     /**
@@ -173,10 +176,10 @@ public class InMemoryGameRepository implements GameRepository {
      */
     @Override
     public void clear() {
-<span class="fc" id="L176">        sessions.clear();</span>
-<span class="fc" id="L177">        mazeTemplates.clear();</span>
-<span class="fc" id="L178">        loadedMazes.clear();</span>
-<span class="fc" id="L179">    }</span>
+<span class="fc" id="L179">        sessions.clear();</span>
+<span class="fc" id="L180">        mazeTemplates.clear();</span>
+<span class="fc" id="L181">        loadedMazes.clear();</span>
+<span class="fc" id="L182">    }</span>
 
     /**
      * Registers an already loaded maze in the catalogue.
@@ -186,11 +189,11 @@ public class InMemoryGameRepository implements GameRepository {
      */
     @Override
     public void registerLoadedMaze(String id, Maze maze) {
-<span class="fc" id="L189">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
-<span class="fc" id="L190">        Objects.requireNonNull(maze, &quot;maze must not be null&quot;);</span>
+<span class="fc" id="L192">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
+<span class="fc" id="L193">        Objects.requireNonNull(maze, &quot;maze must not be null&quot;);</span>
 
-<span class="fc" id="L192">        loadedMazes.put(id, maze);</span>
-<span class="fc" id="L193">    }</span>
+<span class="fc" id="L195">        loadedMazes.put(id, maze);</span>
+<span class="fc" id="L196">    }</span>
 
     /**
      * Finds an already loaded maze by id.
@@ -200,9 +203,9 @@ public class InMemoryGameRepository implements GameRepository {
      */
     @Override
     public Maze getLoadedMaze(String id) {
-<span class="fc" id="L203">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
+<span class="fc" id="L206">        Objects.requireNonNull(id, &quot;id must not be null&quot;);</span>
 
-<span class="fc" id="L205">        return loadedMazes.get(id);</span>
+<span class="fc" id="L208">        return loadedMazes.get(id);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

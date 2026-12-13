@@ -26,10 +26,16 @@ public class Position {
      */
 <span class="fc" id="L27">    private final int y;</span>
 
-<span class="fc" id="L29">    public Position(int x, int y) {</span>
-<span class="fc" id="L30">        this.x = x;</span>
-<span class="fc" id="L31">        this.y = y;</span>
-<span class="fc" id="L32">    }</span>
+    /**
+     * Creates a new Position at the given coordinates.
+     *
+     * @param x the horizontal coordinate
+     * @param y the vertical coordinate
+     */
+<span class="fc" id="L35">    public Position(int x, int y) {</span>
+<span class="fc" id="L36">        this.x = x;</span>
+<span class="fc" id="L37">        this.y = y;</span>
+<span class="fc" id="L38">    }</span>
 
     /**
      * Compares this {@link Position} to another object for coordinate equality.
@@ -42,15 +48,15 @@ public class Position {
      */
     @Override
     public boolean equals(Object o) {
-<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (this == o) {</span>
-<span class="fc" id="L46">            return true;</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (this == o) {</span>
+<span class="fc" id="L52">            return true;</span>
         }
 
-<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (!(o instanceof Position other)) {</span>
-<span class="fc" id="L50">            return false;</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (!(o instanceof Position other)) {</span>
+<span class="fc" id="L56">            return false;</span>
         }
 
-<span class="fc bfc" id="L53" title="All 4 branches covered.">        return this.x == other.x &amp;&amp; this.y == other.y;</span>
+<span class="fc bfc" id="L59" title="All 4 branches covered.">        return this.x == other.x &amp;&amp; this.y == other.y;</span>
     }
 
     /**
@@ -62,11 +68,11 @@ public class Position {
      * @throws NullPointerException if {@code p} is {@code null}
      */
     public int getSquareDistance(Position p) {
-<span class="fc" id="L65">        int x = p.getX(), y = p.getY();</span>
+<span class="fc" id="L71">        int x = p.getX(), y = p.getY();</span>
 
-<span class="fc" id="L67">        int diffX = this.x - x, diffY = this.y - y;</span>
+<span class="fc" id="L73">        int diffX = this.x - x, diffY = this.y - y;</span>
 
-<span class="fc" id="L69">        return diffX * diffX + diffY * diffY;</span>
+<span class="fc" id="L75">        return diffX * diffX + diffY * diffY;</span>
     }
 
     /**
@@ -78,10 +84,10 @@ public class Position {
      * @throws NullPointerException if {@code p} is {@code null}
      */
     public int getManhattanDistance(Position p) {
-<span class="fc" id="L81">        int diffX = Math.abs(this.x - p.getX());</span>
-<span class="fc" id="L82">        int diffY = Math.abs(this.y - p.getY());</span>
+<span class="fc" id="L87">        int diffX = Math.abs(this.x - p.getX());</span>
+<span class="fc" id="L88">        int diffY = Math.abs(this.y - p.getY());</span>
 
-<span class="fc" id="L84">        return diffX + diffY;</span>
+<span class="fc" id="L90">        return diffX + diffY;</span>
     }
 
     /**
@@ -92,7 +98,7 @@ public class Position {
      */
     @Override
     public String toString() {
-<span class="fc" id="L95">        return &quot;(&quot; + x + &quot;, &quot; + y + &quot;)&quot;;</span>
+<span class="fc" id="L101">        return &quot;(&quot; + x + &quot;, &quot; + y + &quot;)&quot;;</span>
     }
 
     /**
@@ -103,9 +109,9 @@ public class Position {
      */
     @Override
     public int hashCode() {
-<span class="fc" id="L106">        int result = Integer.hashCode(x);</span>
-<span class="fc" id="L107">        result = 31 * result + Integer.hashCode(y);</span>
-<span class="fc" id="L108">        return result;</span>
+<span class="fc" id="L112">        int result = Integer.hashCode(x);</span>
+<span class="fc" id="L113">        result = 31 * result + Integer.hashCode(y);</span>
+<span class="fc" id="L114">        return result;</span>
     }
 
     /**
@@ -119,7 +125,7 @@ public class Position {
      * @throws NullPointerException if {@code dir} is {@code null}
      */
     public Position neighbor(Direction dir) {
-<span class="fc" id="L122">        return new Position(this.x + dir.dx(), this.y + dir.dy());</span>
+<span class="fc" id="L128">        return new Position(this.x + dir.dx(), this.y + dir.dy());</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -157,15 +157,16 @@ public class GameController {
      * Saves the entire game session state, including hero position, enemies on the board,
      * and the last played time.
      *
-     * @param id unique identifier of the game session to save
+     * @param id      unique identifier of the game session to save
+     * @param request save request containing the save name
      * @return HTTP {@code 200 OK} with {@code true} if saved, {@code false} if session not found
      */
     @PostMapping(&quot;/games/{id}/save&quot;)
     public ResponseEntity&lt;Boolean&gt; saveSession(@PathVariable String id,
                                                @RequestBody SaveGameRequest request) {
-<span class="fc" id="L166">        Objects.requireNonNull(request, &quot;request must not be null&quot;);</span>
-<span class="fc" id="L167">        boolean saved = gameFacade.saveSession(id, request.saveName());</span>
-<span class="fc" id="L168">        return ResponseEntity.ok(saved);</span>
+<span class="fc" id="L167">        Objects.requireNonNull(request, &quot;request must not be null&quot;);</span>
+<span class="fc" id="L168">        boolean saved = gameFacade.saveSession(id, request.saveName());</span>
+<span class="fc" id="L169">        return ResponseEntity.ok(saved);</span>
     }
 
     /**
@@ -175,8 +176,8 @@ public class GameController {
      */
     @GetMapping(&quot;/games/saved&quot;)
     public ResponseEntity&lt;Map&lt;String, GameFacade.SavedSessionInfo&gt;&gt; getSavedSessions() {
-<span class="fc" id="L178">        Map&lt;String, GameFacade.SavedSessionInfo&gt; saved = gameFacade.getSavedSessions();</span>
-<span class="fc" id="L179">        return ResponseEntity.ok(saved);</span>
+<span class="fc" id="L179">        Map&lt;String, GameFacade.SavedSessionInfo&gt; saved = gameFacade.getSavedSessions();</span>
+<span class="fc" id="L180">        return ResponseEntity.ok(saved);</span>
     }
 
     /**
@@ -187,8 +188,8 @@ public class GameController {
      */
     @DeleteMapping(&quot;/games/{id}&quot;)
     public ResponseEntity&lt;Void&gt; delete(@PathVariable String id) {
-<span class="fc" id="L190">        gameFacade.delete(id);</span>
-<span class="fc" id="L191">        return ResponseEntity.noContent().build();</span>
+<span class="fc" id="L191">        gameFacade.delete(id);</span>
+<span class="fc" id="L192">        return ResponseEntity.noContent().build();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

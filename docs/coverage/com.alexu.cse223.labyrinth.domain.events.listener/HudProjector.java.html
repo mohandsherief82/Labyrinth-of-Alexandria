@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HudProjector.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth-server</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.events.listener</a> &gt; <span class="el_source">HudProjector.java</span></div><h1>HudProjector.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.events.listener;
+
+import com.alexu.cse223.labyrinth.domain.events.EnemyHit;
+import com.alexu.cse223.labyrinth.domain.events.DomainEvent;
+import com.alexu.cse223.labyrinth.domain.events.GemCollected;
+import com.alexu.cse223.labyrinth.domain.events.GemSpawned;
+import com.alexu.cse223.labyrinth.domain.events.Lost;
+import com.alexu.cse223.labyrinth.domain.events.Moved;
+import com.alexu.cse223.labyrinth.domain.events.WellDomainEvent;
+import com.alexu.cse223.labyrinth.domain.model.Level;
+import com.alexu.cse223.labyrinth.domain.events.Won;
+
+import java.util.Objects;
+
+import com.alexu.cse223.labyrinth.api.dto.HudDto;
+import com.alexu.cse223.labyrinth.api.dto.PositionDto;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import lombok.Setter;
+
+/**
+ * Observer that accumulates domain events and projects them to a {@link HudDto}.
+ * One {@code HudProjector} is created per game session and updated as events
+ * are emitted by the engine during each turn.
+ *
+ * &lt;p&gt;Implements the Observer pattern: the {@link com.alexu.cse223.labyrinth.domain.engine.GameEngine} publishes events
+ * through {@link com.alexu.cse223.labyrinth.domain.events.EventPublisher}, and this
+ * projector registers as a listener to stay in sync without the engine needing
+ * to know anything about the HUD.&lt;/p&gt;
+ */
+public class HudProjector implements GameEventListener {
+
+    private final String gameId;
+    private final Level level;
+
+    /**
+     * Creates a HudProjector for the given game session and difficulty level.
+     *
+     * @param gameId the game session ID
+     * @param level  the difficulty level
+     */
+<span class="fc" id="L41">    public HudProjector(String gameId, Level level) {</span>
+<span class="fc" id="L42">        this.gameId = Objects.requireNonNull(gameId);</span>
+<span class="fc" id="L43">        this.level = Objects.requireNonNull(level);</span>
+<span class="fc" id="L44">    }</span>
+    /**
+     * -- SETTER --
+     *  Sets the hero's lives (used on game start or restart).
+     *
+     * @param lives starting lives
+     */
+<span class="fc" id="L51">    @Setter</span>
+    
+    private int lives = 3;
+<span class="fc" id="L54">    private int x = 1;</span>
+<span class="fc" id="L55">    private int y = 1;</span>
+<span class="fc" id="L56">    private int turnNumber = 0;</span>
+    /**
+     * -- SETTER --
+     *  Sets the compass bearing toward the nearest exit.
+     *
+     * @param bearing bearing in degrees
+     */
+<span class="fc" id="L63">    @Setter</span>
+    private double compassBearing = 0.0;
+<span class="fc" id="L65">    private int gemsCollected = 0;</span>
+
+    @Override
+    public void onEvent(DomainEvent domainEvent) {
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (!gameId.equals(domainEvent.getGameId())) {</span>
+<span class="fc" id="L70">            return;</span>
+        }
+        
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        if (domainEvent instanceof Moved) {</span>
+<span class="fc" id="L74">            turnNumber++;</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        } else if (domainEvent instanceof WellDomainEvent) {</span>
+<span class="fc" id="L76">            lives = Math.max(lives - 1, 0);</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        } else if (domainEvent instanceof EnemyHit) {</span>
+<span class="fc" id="L78">            lives = Math.max(lives - 1, 0);</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        }else if (domainEvent instanceof GemCollected) {</span>
+<span class="fc" id="L80">            gemsCollected++;</span>
+<span class="fc" id="L81">            lives = Math.min(lives + 1, 5);</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        } else if (domainEvent instanceof GemSpawned) {</span>
+            // No HUD change; gem appears on board but not yet collected
+<span class="fc bfc" id="L84" title="All 4 branches covered.">        } else if (domainEvent instanceof Won || domainEvent instanceof Lost) {</span>
+            // Game over — no further HUD updates needed
+        }
+<span class="fc" id="L87">    }</span>
+
+    /**
+     * Updates the hero's position from a move event.
+     *
+     * @param x new x coordinate
+     * @param y new y coordinate
+     */
+    public void setPosition(int x, int y) {
+<span class="fc" id="L96">        this.x = x;</span>
+<span class="fc" id="L97">        this.y = y;</span>
+<span class="fc" id="L98">    }</span>
+
+    /**
+     * Projects the accumulated state to a {@link HudDto}.
+     *
+     * @return the current HUD snapshot
+     */
+    public HudDto toDto() {
+<span class="fc" id="L106">        return new HudDto(lives, new PositionDto(x, y), turnNumber, compassBearing, gemsCollected, level);</span>
+    }
+
+    /**
+     * Resets the HUD to its initial state.
+     * @param entrance the entrance position to reset to
+     */
+    public void reset(Position entrance) {
+<span class="fc" id="L114">        lives = 3;</span>
+<span class="fc" id="L115">        x = entrance.getX();</span>
+<span class="fc" id="L116">        y = entrance.getY();</span>
+<span class="fc" id="L117">        turnNumber = 0;</span>
+<span class="fc" id="L118">        gemsCollected = 0;</span>
+<span class="fc" id="L119">        compassBearing = 0.0;   // handled at game facade</span>
+<span class="fc" id="L120">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

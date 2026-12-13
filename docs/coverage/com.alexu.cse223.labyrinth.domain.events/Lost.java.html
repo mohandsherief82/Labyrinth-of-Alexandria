@@ -6,7 +6,7 @@ import lombok.Getter;
  * Domain event emitted when the hero loses after running out of lives.
  * Carries the elapsed game duration in milliseconds.
  */
-public class Lost extends Event{
+public class Lost extends DomainEvent {
 
     /** Elapsed game time in milliseconds from session start to loss. */
 <span class="fc" id="L12">    @Getter </span>
@@ -29,5 +29,11 @@ public class Lost extends Event{
 <span class="nc" id="L29">        return &quot;lost&quot;;</span>
     }
 
+    @Override
+    public String summary() {
+<span class="nc" id="L34">        return String.format(</span>
+                &quot;Game[%s]: User Lost. Elapsed time: %d&quot;,
+<span class="nc" id="L36">                gameId, elapsedTime);</span>
+    }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

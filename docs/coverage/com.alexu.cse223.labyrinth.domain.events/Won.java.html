@@ -6,7 +6,7 @@ import lombok.Getter;
  * Domain event emitted when the hero wins by reaching an exit.
  * Carries the elapsed game duration in milliseconds.
  */
-public class Won extends Event {
+public class Won extends DomainEvent {
 
     /** Elapsed game time in milliseconds from session start to win. */
 <span class="fc" id="L12">    @Getter </span>
@@ -28,5 +28,9 @@ public class Won extends Event {
 <span class="nc" id="L28">        return &quot;won&quot;;</span>
     }
 
+    @Override
+    public String summary() {
+<span class="nc" id="L33">        return String.format(&quot;Game[%s] Ended, User wins. Elapsed time: %d&quot;, gameId, elapsedTime);</span>
+    }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

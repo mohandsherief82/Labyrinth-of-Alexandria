@@ -14,6 +14,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Utility for writing generated mazes to text/JSON files.
+ */
 public final class MazeFileGenerator {
 
     private MazeFileGenerator() {
@@ -26,14 +29,14 @@ public final class MazeFileGenerator {
      * @throws IOException if a generated maze cannot be saved
      */
     public static void main(String[] args) throws IOException {
-<span class="nc" id="L29">        MazeGenerator generator = new MazeGenerator(new SeededRandomSource(0L));</span>
+<span class="nc" id="L32">        MazeGenerator generator = new MazeGenerator(new SeededRandomSource(0L));</span>
 
-<span class="nc" id="L31">        Maze firstMaze = generator.generate(42L, 27, 27);</span>
-<span class="nc" id="L32">        Maze secondMaze = generator.generate(125L, 40, 40);</span>
+<span class="nc" id="L34">        Maze firstMaze = generator.generate(42L, 27, 27);</span>
+<span class="nc" id="L35">        Maze secondMaze = generator.generate(125L, 40, 40);</span>
 
-<span class="nc" id="L34">        saveTextMaze(firstMaze, getMazeDirectory().resolve(&quot;maze1.txt&quot;));</span>
-<span class="nc" id="L35">        saveJsonMaze(secondMaze, getMazeDirectory().resolve(&quot;maze2.json&quot;));</span>
-<span class="nc" id="L36">    }</span>
+<span class="nc" id="L37">        saveTextMaze(firstMaze, getMazeDirectory().resolve(&quot;maze1.txt&quot;));</span>
+<span class="nc" id="L38">        saveJsonMaze(secondMaze, getMazeDirectory().resolve(&quot;maze2.json&quot;));</span>
+<span class="nc" id="L39">    }</span>
 
     /**
      * Finds the project level mazes folder.
@@ -41,18 +44,18 @@ public final class MazeFileGenerator {
      * @return the mazes folder path
      */
     public static Path getMazeDirectory() {
-<span class="nc" id="L44">        Path current = Path.of(&quot;&quot;).toAbsolutePath();</span>
+<span class="nc" id="L47">        Path current = Path.of(&quot;&quot;).toAbsolutePath();</span>
 
-<span class="nc bnc" id="L46" title="All 2 branches missed.">        while (current != null) {</span>
-<span class="nc bnc" id="L47" title="All 2 branches missed.">            if (Files.isDirectory(current.resolve(&quot;server&quot;))</span>
-<span class="nc bnc" id="L48" title="All 2 branches missed.">                    &amp;&amp; Files.isDirectory(current.resolve(&quot;client&quot;))) {</span>
-<span class="nc" id="L49">                return current.resolve(&quot;mazes&quot;);</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">        while (current != null) {</span>
+<span class="nc bnc" id="L50" title="All 2 branches missed.">            if (Files.isDirectory(current.resolve(&quot;server&quot;))</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">                    &amp;&amp; Files.isDirectory(current.resolve(&quot;client&quot;))) {</span>
+<span class="nc" id="L52">                return current.resolve(&quot;mazes&quot;);</span>
             }
 
-<span class="nc" id="L52">            current = current.getParent();</span>
+<span class="nc" id="L55">            current = current.getParent();</span>
         }
 
-<span class="nc" id="L55">        return Path.of(&quot;&quot;).toAbsolutePath().resolve(&quot;mazes&quot;);</span>
+<span class="nc" id="L58">        return Path.of(&quot;&quot;).toAbsolutePath().resolve(&quot;mazes&quot;);</span>
     }
 
     /**
@@ -63,45 +66,45 @@ public final class MazeFileGenerator {
      * @throws IOException if the maze cannot be saved
      */
     public static void saveTextMaze(Maze maze, Path path) throws IOException {
-<span class="nc" id="L66">        Files.createDirectories(path.getParent());</span>
+<span class="nc" id="L69">        Files.createDirectories(path.getParent());</span>
 
-<span class="nc" id="L68">        Map&lt;Position, Character&gt; loopholes = new HashMap&lt;&gt;();</span>
-<span class="nc" id="L69">        int pairNumber = 0;</span>
+<span class="nc" id="L71">        Map&lt;Position, Character&gt; loopholes = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L72">        int pairNumber = 0;</span>
 
-<span class="nc bnc" id="L71" title="All 2 branches missed.">        for (Map.Entry&lt;Position, Position&gt; entry : maze.getLoopholePairs().entrySet()) {</span>
-<span class="nc" id="L72">            Position first = entry.getKey();</span>
-<span class="nc" id="L73">            Position second = entry.getValue();</span>
+<span class="nc bnc" id="L74" title="All 2 branches missed.">        for (Map.Entry&lt;Position, Position&gt; entry : maze.getLoopholePairs().entrySet()) {</span>
+<span class="nc" id="L75">            Position first = entry.getKey();</span>
+<span class="nc" id="L76">            Position second = entry.getValue();</span>
 
-<span class="nc bnc" id="L75" title="All 2 branches missed.">            if (isSort(first, second)) {</span>
-<span class="nc" id="L76">                char digit = (char) ('0' + pairNumber);</span>
+<span class="nc bnc" id="L78" title="All 2 branches missed.">            if (isSort(first, second)) {</span>
+<span class="nc" id="L79">                char digit = (char) ('0' + pairNumber);</span>
 
-<span class="nc" id="L78">                loopholes.put(first, digit);</span>
-<span class="nc" id="L79">                loopholes.put(second, digit);</span>
-<span class="nc" id="L80">                pairNumber++;</span>
+<span class="nc" id="L81">                loopholes.put(first, digit);</span>
+<span class="nc" id="L82">                loopholes.put(second, digit);</span>
+<span class="nc" id="L83">                pairNumber++;</span>
             }
-<span class="nc" id="L82">        }</span>
+<span class="nc" id="L85">        }</span>
 
-<span class="nc" id="L84">        List&lt;String&gt; rows = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L87">        List&lt;String&gt; rows = new ArrayList&lt;&gt;();</span>
 
-<span class="nc bnc" id="L86" title="All 2 branches missed.">        for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
-<span class="nc" id="L87">            StringBuilder row = new StringBuilder();</span>
+<span class="nc bnc" id="L89" title="All 2 branches missed.">        for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
+<span class="nc" id="L90">            StringBuilder row = new StringBuilder();</span>
 
-<span class="nc bnc" id="L89" title="All 2 branches missed.">            for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
-<span class="nc" id="L90">                Position position = new Position(x, y);</span>
-<span class="nc" id="L91">                Character digit = loopholes.get(position);</span>
+<span class="nc bnc" id="L92" title="All 2 branches missed.">            for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
+<span class="nc" id="L93">                Position position = new Position(x, y);</span>
+<span class="nc" id="L94">                Character digit = loopholes.get(position);</span>
 
-<span class="nc bnc" id="L93" title="All 2 branches missed.">                if (digit != null) {</span>
-<span class="nc" id="L94">                    row.append(digit);</span>
+<span class="nc bnc" id="L96" title="All 2 branches missed.">                if (digit != null) {</span>
+<span class="nc" id="L97">                    row.append(digit);</span>
                 } else {
-<span class="nc" id="L96">                    row.append(getSymbol(maze.getCell(position).getType()));</span>
+<span class="nc" id="L99">                    row.append(getSymbol(maze.getCell(position).getType()));</span>
                 }
             }
 
-<span class="nc" id="L100">            rows.add(row.toString());</span>
+<span class="nc" id="L103">            rows.add(row.toString());</span>
         }
 
-<span class="nc" id="L103">        Files.write(path, rows);</span>
-<span class="nc" id="L104">    }</span>
+<span class="nc" id="L106">        Files.write(path, rows);</span>
+<span class="nc" id="L107">    }</span>
 
     /**
      * Saves an existing maze as a JSON file.
@@ -111,90 +114,90 @@ public final class MazeFileGenerator {
      * @throws IOException if the maze cannot be saved
      */
     public static void saveJsonMaze(Maze maze, Path path) throws IOException {
-<span class="fc" id="L114">        Files.createDirectories(path.getParent());</span>
+<span class="fc" id="L117">        Files.createDirectories(path.getParent());</span>
 
-<span class="fc" id="L116">        StringBuilder json = new StringBuilder();</span>
+<span class="fc" id="L119">        StringBuilder json = new StringBuilder();</span>
 
-<span class="fc" id="L118">        json.append(&quot;{\n&quot;);</span>
-<span class="fc" id="L119">        json.append(&quot;  \&quot;width\&quot;: &quot;).append(maze.getWidth()).append(&quot;,\n&quot;);</span>
-<span class="fc" id="L120">        json.append(&quot;  \&quot;height\&quot;: &quot;).append(maze.getHeight()).append(&quot;,\n&quot;);</span>
-<span class="fc" id="L121">        json.append(&quot;  \&quot;rows\&quot;: [\n&quot;);</span>
+<span class="fc" id="L121">        json.append(&quot;{\n&quot;);</span>
+<span class="fc" id="L122">        json.append(&quot;  \&quot;width\&quot;: &quot;).append(maze.getWidth()).append(&quot;,\n&quot;);</span>
+<span class="fc" id="L123">        json.append(&quot;  \&quot;height\&quot;: &quot;).append(maze.getHeight()).append(&quot;,\n&quot;);</span>
+<span class="fc" id="L124">        json.append(&quot;  \&quot;rows\&quot;: [\n&quot;);</span>
 
-<span class="fc bfc" id="L123" title="All 2 branches covered.">        for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
-<span class="fc" id="L124">            StringBuilder row = new StringBuilder();</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        for (int y = 0; y &lt; maze.getHeight(); y++) {</span>
+<span class="fc" id="L127">            StringBuilder row = new StringBuilder();</span>
 
-<span class="fc bfc" id="L126" title="All 2 branches covered.">            for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
-<span class="fc" id="L127">                CellType type = maze.getCell(new Position(x, y)).getType();</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">            for (int x = 0; x &lt; maze.getWidth(); x++) {</span>
+<span class="fc" id="L130">                CellType type = maze.getCell(new Position(x, y)).getType();</span>
 
-<span class="fc bfc" id="L129" title="All 2 branches covered.">                if (type == CellType.LOOPHOLE) {</span>
-<span class="fc" id="L130">                    row.append('.');</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">                if (type == CellType.LOOPHOLE) {</span>
+<span class="fc" id="L133">                    row.append('.');</span>
                 } else {
-<span class="fc" id="L132">                    row.append(getSymbol(type));</span>
+<span class="fc" id="L135">                    row.append(getSymbol(type));</span>
                 }
             }
 
-<span class="fc" id="L136">            json.append(&quot;    \&quot;&quot;).append(row).append(&quot;\&quot;&quot;);</span>
+<span class="fc" id="L139">            json.append(&quot;    \&quot;&quot;).append(row).append(&quot;\&quot;&quot;);</span>
 
-<span class="fc bfc" id="L138" title="All 2 branches covered.">            if (y &lt; maze.getHeight() - 1) {</span>
-<span class="fc" id="L139">                json.append(&quot;,&quot;);</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">            if (y &lt; maze.getHeight() - 1) {</span>
+<span class="fc" id="L142">                json.append(&quot;,&quot;);</span>
             }
 
-<span class="fc" id="L142">            json.append(&quot;\n&quot;);</span>
+<span class="fc" id="L145">            json.append(&quot;\n&quot;);</span>
         }
 
-<span class="fc" id="L145">        json.append(&quot;  ],\n&quot;);</span>
-<span class="fc" id="L146">        json.append(&quot;  \&quot;loopholes\&quot;: [\n&quot;);</span>
+<span class="fc" id="L148">        json.append(&quot;  ],\n&quot;);</span>
+<span class="fc" id="L149">        json.append(&quot;  \&quot;loopholes\&quot;: [\n&quot;);</span>
 
-<span class="fc" id="L148">        List&lt;String&gt; pairs = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L151">        List&lt;String&gt; pairs = new ArrayList&lt;&gt;();</span>
 
-<span class="fc bfc" id="L150" title="All 2 branches covered.">        for (Map.Entry&lt;Position, Position&gt; entry : maze.getLoopholePairs().entrySet()) {</span>
-<span class="fc" id="L151">            Position first = entry.getKey();</span>
-<span class="fc" id="L152">            Position second = entry.getValue();</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        for (Map.Entry&lt;Position, Position&gt; entry : maze.getLoopholePairs().entrySet()) {</span>
+<span class="fc" id="L154">            Position first = entry.getKey();</span>
+<span class="fc" id="L155">            Position second = entry.getValue();</span>
 
-<span class="fc bfc" id="L154" title="All 2 branches covered.">            if (isSort(first, second)) {</span>
-<span class="fc" id="L155">                String pair = &quot;    {\&quot;a\&quot;:{\&quot;x\&quot;:&quot; + first.getX()</span>
-<span class="fc" id="L156">                        + &quot;,\&quot;y\&quot;:&quot; + first.getY()</span>
-<span class="fc" id="L157">                        + &quot;},\&quot;b\&quot;:{\&quot;x\&quot;:&quot; + second.getX()</span>
-<span class="fc" id="L158">                        + &quot;,\&quot;y\&quot;:&quot; + second.getY() + &quot;}}&quot;;</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">            if (isSort(first, second)) {</span>
+<span class="fc" id="L158">                String pair = &quot;    {\&quot;a\&quot;:{\&quot;x\&quot;:&quot; + first.getX()</span>
+<span class="fc" id="L159">                        + &quot;,\&quot;y\&quot;:&quot; + first.getY()</span>
+<span class="fc" id="L160">                        + &quot;},\&quot;b\&quot;:{\&quot;x\&quot;:&quot; + second.getX()</span>
+<span class="fc" id="L161">                        + &quot;,\&quot;y\&quot;:&quot; + second.getY() + &quot;}}&quot;;</span>
 
-<span class="fc" id="L160">                pairs.add(pair);</span>
+<span class="fc" id="L163">                pairs.add(pair);</span>
             }
-<span class="fc" id="L162">        }</span>
+<span class="fc" id="L165">        }</span>
 
-<span class="fc bfc" id="L164" title="All 2 branches covered.">        for (int i = 0; i &lt; pairs.size(); i++) {</span>
-<span class="fc" id="L165">            json.append(pairs.get(i));</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">        for (int i = 0; i &lt; pairs.size(); i++) {</span>
+<span class="fc" id="L168">            json.append(pairs.get(i));</span>
 
-<span class="pc bpc" id="L167" title="1 of 2 branches missed.">            if (i &lt; pairs.size() - 1) {</span>
-<span class="nc" id="L168">                json.append(&quot;,&quot;);</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">            if (i &lt; pairs.size() - 1) {</span>
+<span class="fc" id="L171">                json.append(&quot;,&quot;);</span>
             }
 
-<span class="fc" id="L171">            json.append(&quot;\n&quot;);</span>
+<span class="fc" id="L174">            json.append(&quot;\n&quot;);</span>
         }
 
-<span class="fc" id="L174">        json.append(&quot;  ]\n&quot;);</span>
-<span class="fc" id="L175">        json.append(&quot;}\n&quot;);</span>
+<span class="fc" id="L177">        json.append(&quot;  ]\n&quot;);</span>
+<span class="fc" id="L178">        json.append(&quot;}\n&quot;);</span>
 
-<span class="fc" id="L177">        Files.writeString(path, json.toString());</span>
-<span class="fc" id="L178">    }</span>
+<span class="fc" id="L180">        Files.writeString(path, json.toString());</span>
+<span class="fc" id="L181">    }</span>
 
     private static boolean isSort(Position first, Position second) {
-<span class="pc bpc" id="L181" title="3 of 6 branches missed.">        return first.getX() &lt; second.getX() || (first.getX() == second.getX() &amp;&amp; first.getY() &lt; second.getY());</span>
+<span class="fc bfc" id="L184" title="All 6 branches covered.">        return first.getX() &lt; second.getX() || (first.getX() == second.getX() &amp;&amp; first.getY() &lt; second.getY());</span>
     }
 
     private static char getSymbol(CellType type) {
-<span class="pc bpc" id="L185" title="1 of 6 branches missed.">        switch (type) {</span>
+<span class="pc bpc" id="L188" title="1 of 6 branches missed.">        switch (type) {</span>
             case WALL:
-<span class="fc" id="L187">                return '#';</span>
+<span class="fc" id="L190">                return '#';</span>
             case FLOOR:
-<span class="fc" id="L189">                return '.';</span>
+<span class="fc" id="L192">                return '.';</span>
             case ENTRANCE:
-<span class="fc" id="L191">                return 'S';</span>
+<span class="fc" id="L194">                return 'S';</span>
             case EXIT:
-<span class="fc" id="L193">                return 'E';</span>
+<span class="fc" id="L196">                return 'E';</span>
             case WELL:
-<span class="fc" id="L195">                return 'W';</span>
+<span class="fc" id="L198">                return 'W';</span>
             default:
-<span class="nc" id="L197">                throw new IllegalArgumentException(&quot;Unsupported cell type: &quot; + type);</span>
+<span class="nc" id="L200">                throw new IllegalArgumentException(&quot;Unsupported cell type: &quot; + type);</span>
         }
     }
 }
