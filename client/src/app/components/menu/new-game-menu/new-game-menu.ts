@@ -25,6 +25,8 @@ export class NewGameMenu {
     readonly levelHints = LEVEL_HINTS;
     readonly limits = MAZE_LIMITS;
 
+    error = signal("");
+
     template = signal(
         (this.location.getState() as { template?: MazeSummaryDto } | null)?.template
     );
@@ -82,6 +84,7 @@ export class NewGameMenu {
             error: (error) => {
                 console.error("Could not start game:", error);
                 this.buttonTextChange(this.startGameText, "Couldn't Start Game", "Start New Game");
+                this.buttonTextChange(this.error, "Couldn't generate a valid maze, try a different seed.", "");
             }
         });
     }
@@ -112,6 +115,7 @@ export class NewGameMenu {
             error: (error) => {
                 console.error("Could not save template:", error);
                 this.buttonTextChange(this.saveTemplateText, "Couldn't Save", "Save Template");
+                this.buttonTextChange(this.error, "Couldn't generate a valid maze, try a different seed.", "");
             }
         });
     }
