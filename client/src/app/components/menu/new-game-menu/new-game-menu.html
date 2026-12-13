@@ -68,11 +68,13 @@
                     {{template()? '-': '+'}}
                 </button>
             </div>
-        </div>        
+        </div>      
+        
     </div>
-
+    
     <ng-container panel-footer>
         <app-button-primary label="Back" appBack="/" size="sm"/>
+        <div class="error"> <span> {{ error() }}</span> </div>
         <div class="action-buttons">
             <app-button-primary [label]="saveTemplateText()" (click)="saveTemplate()" size="md" [disable] = "template() != undefined" />
             
