@@ -98,11 +98,11 @@ public class Hero {
      * Places the hero at a position without applying that cell's effect, so arriving
      * through a loophole cannot trigger the partner loophole again.
      *
-     * @param newpos the destination, which must not be null
+     * @param newPos the destination, which must not be null
      * @throws NullPointerException if the destination is null
      */
-    public void teleport(Position newpos) {
-        this.pos = Objects.requireNonNull(newpos);
+    public void teleport(Position newPos) {
+        this.pos = Objects.requireNonNull(newPos);
     }
 
     /**

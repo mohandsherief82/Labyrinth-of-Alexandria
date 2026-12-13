@@ -116,12 +116,12 @@
     </mxGraphModel>
   </diagram>
   <diagram id="n465" name="CD-1">
-    <mxGraphModel dx="2275" dy="1581" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+    <mxGraphModel dx="2575" dy="1751" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="n28" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Position&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-x: int&lt;br&gt;-y: int&lt;hr size=&quot;1&quot;&gt;+getX(): int&lt;br&gt;+getY(): int&lt;br&gt;+equals(o: Object): boolean&lt;div&gt;+ getSquareDistance(p: Position): int&lt;/div&gt;&lt;div&gt;+ getManhattanDistance(p: Position): int&lt;/div&gt;" vertex="1">
-          <mxGeometry height="170" width="205" x="-540" y="-500" as="geometry" />
+        <mxCell id="n28" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Position&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-x: int&lt;br&gt;-y: int&lt;hr size=&quot;1&quot;&gt;+getX(): int&lt;br&gt;+getY(): int&lt;br&gt;+equals(o: Object): boolean&lt;div&gt;+getSquareDistance(p: Position): int&lt;/div&gt;&lt;div&gt;+getManhattanDistance(p: Position): int&lt;/div&gt;&lt;div&gt;+neighbour(dir: Direction): Position&lt;/div&gt;" vertex="1">
+          <mxGeometry height="180" width="230" x="-540" y="-500" as="geometry" />
         </mxCell>
         <mxCell id="n502" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;BaseCell&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-position: Position&lt;hr size=&quot;1&quot;/&gt;+getPosition(): Position&lt;br/&gt;+isWalkable(): boolean&lt;br/&gt;+allowsEnemy(): boolean&lt;br/&gt;+playerEffect(Hero): void" vertex="1">
           <mxGeometry height="130" width="220" x="330" y="-510" as="geometry" />
@@ -148,40 +148,40 @@
           <mxGeometry height="130" width="240" x="-50" y="-530" as="geometry" />
         </mxCell>
         <mxCell id="n31" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;Level&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;EASY&lt;br/&gt;MEDIUM&lt;br/&gt;HARD" vertex="1">
-          <mxGeometry height="100" width="110" x="-810" y="70" as="geometry" />
+          <mxGeometry height="100" width="110" x="-900" y="270" as="geometry" />
         </mxCell>
         <mxCell id="n519" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;CellType&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;WALL&lt;br/&gt;FLOOR&lt;br/&gt;ENTRANCE&lt;br/&gt;EXIT&lt;br/&gt;WELL&lt;br/&gt;LOOPHOLE" vertex="1">
           <mxGeometry height="140" width="110" x="-115" y="-295" as="geometry" />
         </mxCell>
-        <mxCell id="n32" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Maze&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-width: int&lt;br&gt;-height: int&lt;br&gt;-cells: Cell[][]&lt;br&gt;-entrance: Position&lt;br&gt;-loopholePairs: Map&lt;div&gt;-exits: List&lt;br&gt;&lt;hr size=&quot;1&quot;&gt;+getCell(pos: Position): Cell&lt;br&gt;+isWalkable(pos: Position): boolean&lt;br&gt;+getLoopholePartner(pos: Position): Position&lt;br&gt;+getEntrance(): Position&lt;br&gt;+getWidth(): int&lt;br&gt;+getHeight(): int&lt;/div&gt;&lt;div&gt;+ isInside(pos: Position): boolean&lt;/div&gt;" vertex="1">
-          <mxGeometry height="240" width="260" x="-530" y="-1050" as="geometry" />
+        <mxCell id="n32" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Maze&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-width: int&lt;br&gt;-height: int&lt;br&gt;-cells: Cell[][]&lt;br&gt;-entrance: Position&lt;br&gt;-loopholePairs: Map&lt;div&gt;-exits: List&lt;br&gt;&lt;hr size=&quot;1&quot;&gt;+getCell(pos: Position): Cell&lt;/div&gt;&lt;div&gt;+allowsEnemy(pos: Position): boolean&lt;br&gt;+getLoopholePartner(pos: Position): Position&lt;br&gt;+getEntrance(): Position&lt;br&gt;+getWidth(): int&lt;br&gt;+getHeight(): int&lt;/div&gt;&lt;div&gt;+ isInside(pos: Position): boolean&lt;/div&gt;" vertex="1">
+          <mxGeometry height="240" width="250" x="-530" y="-1050" as="geometry" />
         </mxCell>
-        <mxCell id="n33" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Hero&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-position: Position&lt;br/&gt;-lives: int&lt;br/&gt;-gemsCollected: int&lt;br/&gt;-turnCount: int&lt;hr size=&quot;1&quot;/&gt;+moveTo(pos: Position): void&lt;br/&gt;+loseLife(): void&lt;br/&gt;+gainLife(): void&lt;br/&gt;+isAlive(): boolean" vertex="1">
-          <mxGeometry height="170" width="165" x="-1120" y="-510" as="geometry" />
+        <mxCell id="n33" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Hero&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-pos: Position&lt;br&gt;-lives: int&lt;br&gt;-gems: int&lt;div&gt;+DEFAULT_LIVES: int&lt;/div&gt;&lt;div&gt;+MAX_LIVES: int&lt;/div&gt;&lt;div&gt;-initialPosition: Position&lt;br&gt;&lt;hr size=&quot;1&quot;&gt;+teleport(pos: Position): void&lt;br&gt;+loseLife(): void&lt;br&gt;+gainLife(): void&lt;br&gt;+isAlive(): boolean&lt;/div&gt;&lt;div&gt;+move(cell: Cell): void&lt;/div&gt;&lt;div&gt;+getPosition(): Position&lt;/div&gt;&lt;div&gt;+reset(): void&lt;/div&gt;" vertex="1">
+          <mxGeometry height="250" width="170" x="-1310" y="-590" as="geometry" />
         </mxCell>
-        <mxCell id="n34" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Enemy&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-position: Position&lt;br&gt;-strategy: EnemyMovementStrategy&lt;hr size=&quot;1&quot;&gt;+move(maze: MazeReader, heroPosition: Position): void&lt;br&gt;+getPosition(): Position" vertex="1">
-          <mxGeometry height="120" width="320" x="-1060" y="-755" as="geometry" />
+        <mxCell id="n34" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Enemy&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-position: Position&lt;br&gt;-strategy: EnemyMovementStrategy&lt;hr size=&quot;1&quot;&gt;+nextMove(maze: MazeReader, heroPosition: Position): Position&lt;br&gt;&lt;div&gt;+move(maze: MazeReader, heroPosition: Position): void&lt;br&gt;+getPosition(): Position&lt;div&gt;+reset(pos: Position): void&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="155" width="320" x="-1060" y="-755" as="geometry" />
         </mxCell>
         <mxCell id="n35" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Gem&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-position: Position&lt;hr size=&quot;1&quot;/&gt;+getPosition(): Position" vertex="1">
-          <mxGeometry height="100" width="130" x="-680" y="-50" as="geometry" />
+          <mxGeometry height="100" width="130" x="-580" y="150" as="geometry" />
         </mxCell>
-        <mxCell id="n36" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;RandomSource&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+nextInt(bound: int): int" vertex="1">
-          <mxGeometry height="90" width="130" x="-1110" y="-280" as="geometry" />
+        <mxCell id="n36" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;RandomSource&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;+nextInt(bound: int): int&lt;div&gt;+nextLong(): long&lt;/div&gt;&lt;div&gt;+nextDouble(): double&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="130" x="-1150" y="-230" as="geometry" />
         </mxCell>
-        <mxCell id="n37" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;SeededRandomSource&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-delegate: java.util.Random&lt;hr size=&quot;1&quot;/&gt;+nextInt(bound: int): int" vertex="1">
-          <mxGeometry height="100" width="150" x="-1240" y="-85" as="geometry" />
+        <mxCell id="n37" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;SeededRandomSource&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-delegate: java.util.Random&lt;div&gt;-seed: long&lt;br&gt;&lt;hr size=&quot;1&quot;&gt;+nextInt(bound: int): int&lt;div&gt;&lt;div&gt;+nextLong(): long&lt;/div&gt;&lt;div&gt;+nextDouble(): double&lt;/div&gt;&lt;/div&gt;&lt;div&gt;+getSeed(): long&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="160" x="-1310" y="-50" as="geometry" />
         </mxCell>
-        <mxCell id="n500" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;MazeReader&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+isWalkable(pos: Position): boolean" vertex="1">
+        <mxCell id="n500" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;MazeReader&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;+allowsEnemy(pos: Position): boolean" vertex="1">
           <mxGeometry height="90" width="150" x="-475" y="-725" as="geometry" />
         </mxCell>
         <mxCell id="n501" edge="1" parent="1" source="n32" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n500" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="n38" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;GameState&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;IN_PROGRESS&lt;br/&gt;WON&lt;br/&gt;LOST" vertex="1">
-          <mxGeometry height="100" width="110" x="-1040" y="90" as="geometry" />
+          <mxGeometry height="100" width="110" x="-1130" y="200" as="geometry" />
         </mxCell>
-        <mxCell id="n39" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;GameSession&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;-id: String&lt;br/&gt;-hero: Hero&lt;br/&gt;-maze: Maze&lt;br/&gt;-enemies: List&lt;Enemy&gt;&lt;br/&gt;-gems: List&lt;Gem&gt;&lt;br/&gt;-state: GameState&lt;br/&gt;-level: Level&lt;br/&gt;-randomSource: RandomSource&lt;br/&gt;-turnNumber: int&lt;br/&gt;-factory: LevelContentFactory&lt;hr size=&quot;1&quot;/&gt;+getState(): GameState&lt;br/&gt;+getTurnNumber(): int&lt;br/&gt;+getLevel(): Level" vertex="1">
-          <mxGeometry height="250" width="180" x="-890" y="-330" as="geometry" />
+        <mxCell id="n39" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;GameSession&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;-id: String&lt;br&gt;-hero: Hero&lt;br&gt;-maze: Maze&lt;br&gt;-enemies: List&amp;lt;Enemy&amp;gt;&lt;div&gt;-enemyCount: int&lt;/div&gt;&lt;div&gt;-maxGems: int&lt;/div&gt;&lt;div&gt;-gemRate: double&lt;br&gt;-gems: List&lt;br&gt;-state: GameState&lt;br&gt;-level: Level&lt;br&gt;-randomSource: RandomSource&lt;br&gt;-turnNumber: int&lt;br&gt;-factory: LevelContentFactory&lt;/div&gt;&lt;div&gt;-start: Instant&lt;/div&gt;&lt;div&gt;-state: GameState&lt;/div&gt;&lt;div&gt;-turn: int&lt;/div&gt;&lt;div&gt;-endTime: Instant&lt;br&gt;&lt;hr size=&quot;1&quot;&gt;+getState(): GameState&lt;br&gt;+getTurnNumber(): int&lt;br&gt;+getLevel(): Level&lt;/div&gt;&lt;div&gt;+getElapsed(): Duration&lt;/div&gt;&lt;div&gt;+getEnemies(): List&amp;lt;Enemy&amp;gt;&lt;/div&gt;&lt;div&gt;+getGems(): List&amp;lt;Gem&amp;gt;&lt;/div&gt;&lt;div&gt;+getFactory(): LevelContentFactory&lt;/div&gt;&lt;div&gt;+addGem(pos: Position): void&lt;/div&gt;&lt;div&gt;+removeGem(gem: Gem): void&lt;/div&gt;&lt;div&gt;+advanceTurn(): void&lt;/div&gt;&lt;div&gt;+getHeroPos(): Position&lt;/div&gt;&lt;div&gt;+end(result: GameResult): void&lt;/div&gt;&lt;div&gt;+reset(): void&lt;/div&gt;" vertex="1">
+          <mxGeometry height="490" width="220" x="-890" y="-330" as="geometry" />
         </mxCell>
         <mxCell id="n40" edge="1" parent="1" source="n30" style="startArrow=diamondThin;startFill=1;endArrow=none;html=1;rounded=0;fontSize=11;" target="n28" value="1&lt;br/&gt;1">
           <mxGeometry relative="1" as="geometry" />
@@ -246,14 +246,11 @@
         <mxCell id="n517" edge="1" parent="1" source="n502" style="endArrow=block;endFill=0;endSize=16;html=1;rounded=0;" target="n508" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="n509" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Compass&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;+bearingDegrees(Position, Position): double&lt;br/&gt;+nearestExit(Position, List&lt;Position&gt;): Position" vertex="1">
-          <mxGeometry height="110" width="220" x="-510" y="-220" as="geometry" />
+        <mxCell id="n509" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&lt;b&gt;Compass&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;+bearingDegrees(from: Position, to: Position): double&lt;br&gt;+nearestExit(from: Position, exits: List&amp;lt;Position&amp;gt;): Position" vertex="1">
+          <mxGeometry height="110" width="220" x="-380" y="-195" as="geometry" />
         </mxCell>
         <mxCell id="2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=6;spacingBottom=6;fontSize=12;" value="&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;br/&gt;&lt;b&gt;Direction&lt;/b&gt;&lt;hr size=&quot;1&quot;/&gt;UP&lt;br/&gt;DOWN&lt;br/&gt;LEFT&lt;br/&gt;RIGHT" vertex="1">
-          <mxGeometry height="120" width="120" x="-455" y="-50" as="geometry" />
-        </mxCell>
-        <mxCell id="n518" edge="1" parent="1" source="n509" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n28" value="">
-          <mxGeometry relative="1" as="geometry" />
+          <mxGeometry height="120" width="120" x="-370" y="-50" as="geometry" />
         </mxCell>
         <mxCell id="n519b" edge="1" parent="1" source="n30" style="endArrow=block;endFill=0;endSize=16;dashed=1;html=1;rounded=0;" target="n519" value="">
           <mxGeometry relative="1" as="geometry" />
