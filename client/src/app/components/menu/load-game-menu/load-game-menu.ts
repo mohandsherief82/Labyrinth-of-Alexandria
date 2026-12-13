@@ -22,9 +22,15 @@ export class LoadGameMenu {
 
     constructor() {
         this.gameService.listGames().subscribe((data) => {
+            const seen = new Set<string>();
+
             const sessions: SavedSession[] = Object.entries(data)
-            .map(([id, savedAt]) => ({ id, savedAt: new Date(savedAt) }))
-            .sort((a, b) => +(b.savedAt.getTime() > a.savedAt.getTime()));
+            .map(([name, session]) => ({
+                name,
+                savedAt: new Date(session.savedAt.toString()),
+                id: session.sessionId,
+            }))
+            .sort((a, b) => b.savedAt.getTime() - a.savedAt.getTime())
 
             this.games.set(sessions);
         });
@@ -34,7 +40,7 @@ export class LoadGameMenu {
         if (game != null) {
             this.gameService.deleteGame(game.id).subscribe({
                 next: () => {
-                    this.games.set(this.games().filter((v) => v.id != game.id));
+                    this.games.set(this.games().filter((v) => v.name != game.name));
                     this.selectedGame.set(null);
                 }
             });

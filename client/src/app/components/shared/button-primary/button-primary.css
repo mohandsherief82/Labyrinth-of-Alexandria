@@ -4,7 +4,7 @@ button {
     cursor: pointer;
     image-rendering: pixelated;
 
-    height: 72px;
+    height: var(--height);
     
 
     font-size: 1.35rem;

@@ -11,7 +11,7 @@
                 </span> 
                 <span> {{timeAgo(item.savedAt)}}</span>
             </div>
-            <span [title]="item.id"> #{{ item.id.slice(1,6) }}</span>  
+            <span [title]="item.id" class="right"> #{{ item.id.slice(1,6) }}</span>  
 
         </app-menu-card>
     } @empty {

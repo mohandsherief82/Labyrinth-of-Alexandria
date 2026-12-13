@@ -11,4 +11,6 @@ export class ButtonPrimary {
     clicked = output()
     size = input('lg');
     disable = input(false)
+
+    height = input(72);
 }

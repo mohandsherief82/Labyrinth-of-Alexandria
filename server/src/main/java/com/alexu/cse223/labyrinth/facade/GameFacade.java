@@ -477,21 +477,21 @@ public class GameFacade {
      *
      * @param id unique id of the game session to save; must not be {@code null}
      * @param saveName user-specified name for this saved session; must not be {@code null},
-     *                 must be between 5 and 30 characters, and contain only letters,
+     *                 must be between 5 and 32 characters, and contain only letters,
      *                 digits, and spaces
      * @return {@code true} if the session was saved, {@code false} if no session exists
      * @throws NullPointerException if {@code id} or {@code saveName} is {@code null}
      * @throws IllegalArgumentException if {@code saveName} is shorter than 5 or longer
-     *                                  than 30 characters, or contains characters other
+     *                                  than 32 characters, or contains characters other
      *                                  than letters, digits, and spaces
      */
     public boolean saveSession(String id, String saveName) {
         Objects.requireNonNull(id, "id must not be null");
         Objects.requireNonNull(saveName, "saveName must not be null");
 
-        if (saveName.length() < 5 || saveName.length() > 30) {
+        if (saveName.length() < 5 || saveName.length() > 32) {
             throw new IllegalArgumentException(
-                    "Save name must be between 5 and 30 characters long, got: " + saveName.length());
+                    "Save name must be between 5 and 32 characters long, got: " + saveName.length());
         }
 
         if (!saveName.matches("^[a-zA-Z0-9 ]+$")) {

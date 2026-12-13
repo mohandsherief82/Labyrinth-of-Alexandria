@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { MazeSummaryDto, MazeTemplateRequest } from '../models/maze';
-import { GameStateDto, MoveRequestDto, StartGameRequestDto } from '../models/game-models';
+import { GameStateDto, MoveRequestDto, SavedSession, SavedSessionInfo, SaveGameRequest, StartGameRequestDto } from '../models/game-models';
 
 @Injectable({ providedIn: 'root' })
 export class GameService {
@@ -10,15 +10,15 @@ export class GameService {
 
     
     listGames() {
-        return this.http.get<Record<string, string>>(`${this.url}/games/saved`);
+        return this.http.get<Record<string, SavedSessionInfo>>(`${this.url}/games/saved`);
     }
     
     deleteGame(id: string) {
         return this.http.delete(`${this.url}/games/${id}`);
     }
 
-    saveGame(id: string) {
-        return this.http.post(`${this.url}/games/${id}/save`, null);
+    saveGame(id: string, req: SaveGameRequest) {
+        return this.http.post(`${this.url}/games/${id}/save`, req);
     }
     
 

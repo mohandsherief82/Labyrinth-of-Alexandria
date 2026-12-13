@@ -31,3 +31,9 @@ app-menu-card .left {
 app-menu-card .left > .top {
     font-size: 1.3rem;
 }
+
+
+app-menu-card .right {
+
+    margin-right: 4px;
+}

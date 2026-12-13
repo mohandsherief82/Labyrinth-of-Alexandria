@@ -18,9 +18,18 @@ export interface StartGameRequestDto {
     ignoreId: boolean;
 }
 
+export interface SaveGameRequest {
+    saveName: string;
+}
+
 export interface SavedSession {
     id: string;
+    name: string;
     savedAt: Date;
+}
+export interface SavedSessionInfo {
+    sessionId: string;
+    savedAt: String;
 }
 
 export interface PositionDto {
