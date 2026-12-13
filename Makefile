@@ -28,11 +28,11 @@ setup-server:
 		exit 1; \
 	fi
 	@echo "Verifying Maven Wrapper..."
-	cd server && ./mvnw -v
+	cd server && mvn -v
 	@echo "Backend setup verified successfully!"
 
 server:
-	cd server && ./mvnw spring-boot:run
+	cd server && mvn spring-boot:run
 
 client:
 	cd client && ng serve
@@ -40,11 +40,11 @@ client:
 # Runs both backend and frontend concurrently
 run-all:
 	@echo "Starting Spring Boot backend and Angular frontend concurrently..."
-	@(cd server && ./mvnw spring-boot:run) & (cd client && ng serve)
+	@(cd server && mvn spring-boot:run) & (cd client && ng serve)
 
 test:
-	cd server && ./mvnw clean test jacoco:report
+	cd server && mvn clean test jacoco:report
 
 clean:
-	cd server && ./mvnw clean
+	cd server && mvn clean
 	rm -rf client/node_modules client/dist
