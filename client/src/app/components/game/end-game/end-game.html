@@ -39,7 +39,12 @@
             <img src="/game/hud/icons/clock.png " />
             <span> Time </span>
         </div>
-        <div class="value"> {{ formatTime(state()?.elapsedTime ) }} </div>
+        <div class="value"> {{ state()?.elapsedTime }} </div>
     </div>
 
+</div>
+
+<div class="btns">
+    <app-button-primary label="Restart" size="sm" (click)="restart.emit()" />
+    <app-button-primary label="Exit" size="sm" routerLink="/"  />
 </div>

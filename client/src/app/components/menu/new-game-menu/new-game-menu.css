@@ -56,14 +56,14 @@ input[type="text"]:focus {
 
 @keyframes invalid {
     20%, 60%  {
-        padding-left: 2.1rem;
+        text-indent: 0.75rem;
     }
     40%, 80% {
-        padding-left: 0.9rem;
+        text-indent: -0.75rem;
     }
 
     0%, 100% {
-        padding-left: 1.5rem;
+        text-indent: 0rem;
     }
 }
 
@@ -146,6 +146,7 @@ input[type="text"]:focus {
 /* Override width on the global style on text inputs */
 .dimensions > input {
     aspect-ratio: 1/1;
+    width: 4.5rem;
     padding: 0.5rem;
     text-align: center;
 }

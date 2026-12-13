@@ -13,7 +13,7 @@
 
     <app-end-game
         [style.display]="(gameState()?.state == 'WON' || gameState()?.state == 'LOST')? 'flex': 'none'"
-        [state]="gameState()";
+        [state]="gameState()" (restart)="restart()"
     />
 
 </div>

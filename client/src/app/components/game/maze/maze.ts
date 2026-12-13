@@ -1,5 +1,5 @@
 import { Component, computed, effect, input, signal } from "@angular/core";
-import { GameStateDto, PositionDto, tile } from "../../../models/game-models";
+import { FLOOR_DECORS, GameStateDto, PositionDto, tile, WALL_DECORS } from "../../../models/game-models";
 
 @Component({
     imports: [],
@@ -12,11 +12,14 @@ export class Maze {
     zoomLevel = input.required<number>();
     state = input.required<GameStateDto | null>();
 
-    private prevHeroPos: PositionDto | null = null;
     isSliding = signal(false);
     mazeOpacity = signal(1);
     mazeTransform = signal('translate(0, 0)');
 
+    private prevHeroPos: PositionDto | null = null;
+    private readonly floorDecors = FLOOR_DECORS;
+    private readonly wallDecors = WALL_DECORS;
+    
     tiles = computed<tile[][]>(() => {
         const result: tile[][] = [];
         let state = this.state();
@@ -119,25 +122,4 @@ export class Maze {
             this.mazeOpacity.set(1);
         });
     }
-
-    private readonly floorDecors: string[] = [
-        'floor_bush',
-        'floor_pebbles',
-        'floor_bones',
-        'floor_skull',
-        'floor_pottery',
-        'floor_sand',
-        'floor_crack',
-    ];
-
-    private readonly wallDecors: string[] = [
-        'wall_torch',
-        'wall_vine',
-        'wall_cracks',
-        'wall_eye_carving',
-        'wall_ankh_plaque',
-        'wall_chain',
-        'wall_cobweb',
-        'wall_moss',
-    ];
 }
