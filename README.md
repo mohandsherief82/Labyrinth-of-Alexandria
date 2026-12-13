@@ -308,4 +308,6 @@ The checked-in report reflects the code and test results at the time it was gene
 
 ## 11. Presentation Video
 
-**Video link:**
+**Video link:** [Demo Video]
+
+[Demo Video]: https://drive.google.com/drive/folders/1h2QuXdEjKNxqRNMgHAAyNO8pcMc0OCzA
