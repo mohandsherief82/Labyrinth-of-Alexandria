@@ -35,12 +35,12 @@ server:
 	cd server && mvn spring-boot:run
 
 client:
-	cd client && ng serve
+	cd client && npm run ng serve
 
 # Runs both backend and frontend concurrently
 run-all:
 	@echo "Starting Spring Boot backend and Angular frontend concurrently..."
-	@(cd server && mvn spring-boot:run) & (cd client && ng serve)
+	@(cd server && mvn spring-boot:run) & (cd client && npm run ng serve)
 
 test:
 	cd server && mvn clean test jacoco:report
